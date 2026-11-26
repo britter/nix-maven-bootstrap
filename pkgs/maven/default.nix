@@ -1,0 +1,84 @@
+# The Apache Maven project (github.com/apache/maven).
+#
+# Maven is a multi-module reactor: one repository produces many jars. This
+# derivation represents the project itself and carries the module jars under
+# passthru.modules. Because the project derivation is built with finalAttrs,
+# modules cross-reference jars of the same project through
+# finalAttrs.passthru.modules, e.g. for a future module:
+#
+#   passthru.modules = {
+#     maven-model = buildJavaPackage { ... };
+#     maven-settings = buildJavaPackage {
+#       ...
+#       deps = [ plexus-utils finalAttrs.passthru.modules.maven-model ];
+#     };
+#   };
+#
+# The main output is a placeholder until all modules build and this becomes
+# the distribution assembly.
+{
+  lib,
+  stdenvNoCC,
+  fetchFromGitHub,
+  buildJavaPackage,
+  plexus-utils,
+  modello,
+}:
+stdenvNoCC.mkDerivation (finalAttrs: {
+  pname = "maven";
+  version = "3.10.2";
+
+  # The monorepo source is shared by all modules; fetchFromGitHub is
+  # content-addressed, so every module unpacks the same store path.
+  src = fetchFromGitHub {
+    owner = "apache";
+    repo = "maven";
+    tag = "maven-${finalAttrs.version}";
+    hash = "sha256-QpZeaZGQRsV1NNEOvARrc/kk4uHFBj6KBcwYXLQdYME=";
+  };
+
+  dontUnpack = true;
+  dontBuild = true;
+
+  installPhase = ''
+    mkdir -p $out/lib
+
+    # The monorepo source, until this becomes the real distribution assembly
+    ln -s ${finalAttrs.src} $out/src
+
+    # Module jars: referencing finalAttrs.passthru.modules here makes this
+    # derivation depend on every module — the same dependency edge the future
+    # distribution assembly will keep using.
+    ${lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (
+        name: module: "ln -s ${module}/share/java/*.jar $out/lib/"
+      ) finalAttrs.passthru.modules
+    )}
+  '';
+
+  passthru.modules = {
+    maven-model = buildJavaPackage (moduleFinalAttrs: {
+      pname = "maven-model";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = moduleFinalAttrs.pname;
+      deps = [ plexus-utils ];
+      automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
+      inherit modello;
+      modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
+      modelloTypes = [
+        "java"
+        "xpp3-reader"
+        "xpp3-extended-reader"
+        "xpp3-writer"
+        "xpp3-extended-writer"
+      ];
+      # Model version from maven-model/pom.xml's modello-maven-plugin configuration
+      modelloVersion = "4.0.0";
+    });
+  };
+
+  meta = {
+    description = "Apache Maven project; module jars under passthru.modules";
+  };
+})

@@ -11,11 +11,10 @@ let
     inherit buildJavaPackage;
   };
 
-  maven-modules = import ./maven-modules {
-    inherit (pkgs) fetchFromGitHub;
+  maven = pkgs.callPackage ./maven {
     inherit plexus-utils buildJavaPackage modello;
   };
 in
 {
-  inherit plexus-utils modello;
-} // maven-modules
+  inherit plexus-utils modello maven;
+}
