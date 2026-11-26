@@ -7,6 +7,10 @@ let
     inherit (pkgs) lib stdenvNoCC jdk;
   };
 
+  javax-inject = pkgs.callPackage ./javax-inject {
+    inherit buildJavaPackage;
+  };
+
   plexus-utils = pkgs.callPackage ./plexus-utils {
     inherit buildJavaPackage;
   };
