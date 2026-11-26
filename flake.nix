@@ -13,5 +13,8 @@
         ];
       };
     }) inputs.nixpkgs.legacyPackages;
+    packages = builtins.mapAttrs (
+      system: pkgs: pkgs.callPackage ./pkgs { }
+    ) inputs.nixpkgs.legacyPackages;
   };
 }
