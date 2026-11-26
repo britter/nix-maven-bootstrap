@@ -61,6 +61,10 @@ let
 
       root = if (args.subdir or "") == "" then "" else args.subdir + "/";
       mainSources = "${root}src/main/java";
+      # Some modules (e.g. maven-repository-metadata) generate their entire
+      # main source set from .mdo models and have no checked-in java directory
+      mainSourcesArgs =
+        lib.optionalString (builtins.pathExists (args.src + "/${root}src/main/java")) "${mainSources} ";
 
       classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") (args.deps or [ ]);
       classpathArgs = lib.optionalString ((args.deps or [ ]) != [ ]) "-classpath ${classpath}";
@@ -79,7 +83,7 @@ let
         # build/generated-sources may stay empty when no hook generates into it
         mkdir -p build/classes build/generated-sources
 
-        find ${mainSources} build/generated-sources -name '*.java' > build/sources.txt
+        find ${mainSourcesArgs}build/generated-sources -name '*.java' > build/sources.txt
 
         javac \
           --release ${toString (args.javaRelease or 8)} \
