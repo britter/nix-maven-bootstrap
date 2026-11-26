@@ -76,6 +76,15 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # Model version from maven-model/pom.xml's modello-maven-plugin configuration
       modelloVersion = "4.0.0";
     });
+
+    maven-artifact = buildJavaPackage {
+      pname = "maven-artifact";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-artifact";
+      deps = [ plexus-utils ];
+      automaticModuleName = "org.apache.maven.maven-artifact";
+    };
   };
 
   meta = {
