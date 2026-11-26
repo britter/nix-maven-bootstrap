@@ -15,6 +15,11 @@
 #                     maven-settings.
 #   modelloTypes      list of generator ids
 #                     (default: [ "java" "xpp3-reader" "xpp3-writer" ])
+#   modelloPluralExceptions  list of "name=singular" pairs, passed as
+#                     --plural-exceptions (comma-joined). Matches the
+#                     <pluralExceptions> configuration in the module's pom;
+#                     changes the generated add/remove method names, e.g.
+#                     [ "aliases=alias" ] generates addAlias.
 #   modelloOutputDir  directory for generated sources
 #                     (default: build/generated-sources)
 #   modelloEncoding   output encoding (default: UTF-8)
@@ -52,6 +57,13 @@ modelloGenerate() {
 
     mkdir -p "$outputDir"
 
+    local pluralArgs=()
+    if [ -n "${modelloPluralExceptions:-}" ]; then
+        # Nix list attributes arrive space-separated; ModelloCli wants
+        # --plural-exceptions entries comma-separated.
+        pluralArgs+=(--plural-exceptions "${modelloPluralExceptions// /,}")
+    fi
+
     for model in "$@"; do
         echo "modello hook: generating $types for $model (version $modelloVersion) -> $outputDir"
         modello \
@@ -59,7 +71,8 @@ modelloGenerate() {
             --type "$types" \
             --dir "$outputDir" \
             --version "$modelloVersion" \
-            --encoding "${modelloEncoding-UTF-8}"
+            --encoding "${modelloEncoding-UTF-8}" \
+            "${pluralArgs[@]}"
     done
 }
 

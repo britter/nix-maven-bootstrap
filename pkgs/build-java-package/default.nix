@@ -49,6 +49,7 @@ let
       modelloModels = args.modelloModels or [ ];
       modelloTypes = args.modelloTypes or [ ];
       modelloVersion = args.modelloVersion or null;
+      modelloPluralExceptions = args.modelloPluralExceptions or [ ];
 
       jarName = args.jarName or "${args.pname}-${args.version}.jar";
 

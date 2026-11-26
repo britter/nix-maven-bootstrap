@@ -77,6 +77,24 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       modelloVersion = "4.0.0";
     });
 
+    maven-settings = buildJavaPackage (moduleFinalAttrs: {
+      pname = "maven-settings";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = moduleFinalAttrs.pname;
+      deps = [ plexus-utils ];
+      automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
+      inherit modello;
+      modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/settings.mdo" ];
+      # Goals inherited from the root pom's pluginManagement (java,
+      # xpp3-reader, xpp3-writer) = the hook default, so modelloTypes is unset
+      # Model version from maven-settings/pom.xml's modello-maven-plugin configuration
+      modelloVersion = "1.3.0";
+      # <pluralExceptions><aliases>alias</aliases></pluralExceptions> — makes
+      # the generated Server class expose addAlias, not addAliasesItem
+      modelloPluralExceptions = [ "aliases=alias" ];
+    });
+
     maven-artifact = buildJavaPackage {
       pname = "maven-artifact";
       version = finalAttrs.version;
