@@ -136,12 +136,17 @@ stdenvNoCC.mkDerivation {
   nativeBuildInputs = [ makeWrapper ];
 
   installPhase = ''
-    mkdir -p $out/bin
+    mkdir -p $out/bin $out/nix-support
 
     makeWrapper ${jdk}/bin/java $out/bin/modello \
       --add-flags "-cp" \
       --add-flags "${classpath}" \
       --add-flags "org.codehaus.modello.ModelloCli"
+
+    # Setup hook: when modello is in nativeBuildInputs, this runs the
+    # generators configured via modelloModels/modelloTypes/modelloVersion
+    # during preBuild.
+    cp ${./setup-hook.sh} $out/nix-support/setup-hook
   '';
 
   passthru = {

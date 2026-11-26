@@ -24,6 +24,18 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     modello
   ];
 
+  # Configuration for the modello setup hook
+  modelloModels = [ "maven-model/src/main/mdo/maven.mdo" ];
+  modelloTypes = [
+    "java"
+    "xpp3-reader"
+    "xpp3-extended-reader"
+    "xpp3-writer"
+    "xpp3-extended-writer"
+  ];
+  # Model version from maven-model/pom.xml's modello-maven-plugin configuration
+  modelloVersion = "4.0.0";
+
   buildPhase =
     let
       getJars = dep: "${dep}/share/java/*";
@@ -33,18 +45,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     ''
       runHook preBuild
 
-      mkdir -p build/classes build/generated-sources
+      mkdir -p build/classes
 
-      # Generate the mdo-based sources with the binary modello tool, mirroring
-      # the goals configured in maven-model/pom.xml
-      modello \
-        --model maven-model/src/main/mdo/maven.mdo \
-        --type java,xpp3-reader,xpp3-extended-reader,xpp3-writer,xpp3-extended-writer \
-        --dir build/generated-sources \
-        --version 4.0.0 \
-        --encoding UTF-8
-
-      # Main sources: Java 8
+      # Generated sources were produced by the modello setup hook during
+      # preBuild
       find maven-model/src/main/java build/generated-sources -name '*.java' > build/sources.txt
 
       javac \
