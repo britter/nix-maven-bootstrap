@@ -59,6 +59,7 @@ let
     inherit
       asm
       javax-inject
+      maven-resolver
       plexus-utils
       plexus-classworlds
       plexus-interpolation

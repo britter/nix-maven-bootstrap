@@ -30,6 +30,7 @@
   modello,
   sisu,
   slf4j-api,
+  maven-resolver,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven";
@@ -202,6 +203,41 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
       ];
       automaticModuleName = "org.apache.maven.v3.model.builder";
+    };
+
+    maven-resolver-provider = buildJavaPackage {
+      pname = "maven-resolver-provider";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-resolver-provider";
+      # Compile scope in the pom: built siblings plus the resolver modules
+      # from pkgs/maven-resolver. guice (optional, classifier "classes"),
+      # guava and failureaccess are runtime-graph declarations — provider's
+      # sources import none of them; jcl-over-slf4j is runtime too.
+      # slf4j-api comes transitively via maven-resolver-spi, maven-artifact
+      # via maven-model-builder, maven-builder-support via model-builder's
+      # ModelSource signatures, resolver-named-locks via resolver-impl — in
+      # maven's graph those are transitive; here they're explicit.
+      deps = [
+        finalAttrs.passthru.modules.maven-model
+        finalAttrs.passthru.modules.maven-model-builder
+        finalAttrs.passthru.modules.maven-builder-support
+        finalAttrs.passthru.modules.maven-artifact
+        finalAttrs.passthru.modules.maven-repository-metadata
+        maven-resolver.passthru.modules.maven-resolver-api
+        maven-resolver.passthru.modules.maven-resolver-spi
+        maven-resolver.passthru.modules.maven-resolver-util
+        maven-resolver.passthru.modules.maven-resolver-named-locks
+        maven-resolver.passthru.modules.maven-resolver-impl
+        maven-resolver.passthru.modules.maven-resolver-connector-basic
+        maven-resolver.passthru.modules.maven-resolver-transport-file
+        maven-resolver.passthru.modules.maven-resolver-transport-apache
+        plexus-utils
+        javax-inject
+        sisu.passthru.modules.sisu-inject
+        slf4j-api
+      ];
+      automaticModuleName = "org.apache.maven.v3.resolver.provider";
     };
   };
 
