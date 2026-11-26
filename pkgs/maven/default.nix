@@ -85,6 +85,14 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       deps = [ plexus-utils ];
       automaticModuleName = "org.apache.maven.maven-artifact";
     };
+
+    maven-builder-support = buildJavaPackage {
+      pname = "maven-builder-support";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-builder-support";
+      automaticModuleName = "org.apache.maven.maven-builder-support";
+    };
   };
 
   meta = {
