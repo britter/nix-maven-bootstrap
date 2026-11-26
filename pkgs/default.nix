@@ -15,12 +15,17 @@ let
     inherit buildJavaPackage;
   };
 
+  sisu = pkgs.callPackage ./sisu {
+    inherit buildJavaPackage plexus-classworlds plexus-utils;
+  };
+
   maven = pkgs.callPackage ./maven {
     inherit
       plexus-utils
       plexus-classworlds
       buildJavaPackage
       modello
+      sisu
       ;
   };
 in
@@ -29,6 +34,7 @@ in
     plexus-utils
     modello
     plexus-classworlds
+    sisu
     maven
     ;
 }

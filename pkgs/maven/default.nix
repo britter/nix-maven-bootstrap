@@ -20,23 +20,12 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
-  fetchMavenArtifact,
   buildJavaPackage,
   plexus-utils,
   plexus-classworlds,
   modello,
+  sisu,
 }:
-let
-  # Third-party compile-time jars, pinned by maven's root pom.
-  # (sisu-plexus 1.1.2 is the same pin the modello tool uses; classworlds
-  # differs: maven wants 2.12.1.)
-  sisu-plexus = fetchMavenArtifact {
-    groupId = "org.eclipse.sisu";
-    artifactId = "org.eclipse.sisu.plexus";
-    version = "1.1.2";
-    hash = "sha256-/DdTdAJYx0757ia7iwsjIV2gPcbTLQxfGi0f1AAX4Rc=";
-  };
-in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven";
   version = "3.10.2";
@@ -135,7 +124,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         finalAttrs.passthru.modules.maven-model
         finalAttrs.passthru.modules.maven-artifact
         plexus-utils
-        sisu-plexus
+        sisu.passthru.modules.sisu-plexus
         plexus-classworlds
       ];
       nativeBuildInputs = [ modello ];
