@@ -62,9 +62,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = moduleFinalAttrs.pname;
+      nativeBuildInputs = [ modello ];
       deps = [ plexus-utils ];
       automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
-      inherit modello;
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
       modelloTypes = [
         "java"
@@ -82,6 +82,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = moduleFinalAttrs.pname;
+      nativeBuildInputs = [ modello ];
       deps = [ plexus-utils ];
       automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
       inherit modello;

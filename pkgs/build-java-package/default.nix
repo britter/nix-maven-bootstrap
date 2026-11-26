@@ -13,14 +13,29 @@
 #     automaticModuleName = "org.apache.maven.${finalAttrs.pname}";
 #   })
 #
+# Attributes consumed by the builder itself:
+#
+#   src, pname, version
+#   subdir                subdirectory of the checkout to build (default: "")
+#   deps                  classpath dependencies (default: [])
+#   javaRelease           javac --release for the main sources (default: 8)
+#   automaticModuleName   jar manifest Automatic-Module-Name (default: none)
+#   jarName               installed jar name (default: "${pname}-${version}.jar")
+#   nativeBuildInputs     merged with jdk
+#
+# Every other attribute is forwarded to the derivation untouched. That is the
+# extension point for setup hooks: adding a hook package to nativeBuildInputs
+# activates it, and hook-specific attributes become environment variables it
+# reads. E.g. the modello hook (pkgs/modello) is activated with
+# `nativeBuildInputs = [ modello ];` and configured through modelloModels,
+# modelloTypes, modelloVersion and modelloPluralExceptions — none of which
+# this builder knows about (see the hook's header for their meaning).
+#
 # Expected source layout (inside `src`, optionally under `subdir`):
 #
 #   src/main/java        main sources
 #   src/main/java<N>     optional multi-release sources for release N
 #   src/main/resources   optional resources, copied into the jar
-#
-# When the `modello` package is passed, its setup hook generates sources from
-# the configured .mdo models into build/generated-sources during preBuild.
 {
   lib,
   stdenvNoCC,
@@ -33,30 +48,35 @@ let
     let
       args = if lib.isFunction userArgs then userArgs finalAttrs else userArgs;
 
+      # Attributes consumed by the builder; everything else is forwarded to
+      # the derivation untouched.
+      forwarded = builtins.removeAttrs args [
+        "subdir"
+        "deps"
+        "javaRelease"
+        "automaticModuleName"
+        "jarName"
+        "nativeBuildInputs"
+      ];
+
       root = if (args.subdir or "") == "" then "" else args.subdir + "/";
       mainSources = "${root}src/main/java";
 
       classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") (args.deps or [ ]);
       classpathArgs = lib.optionalString ((args.deps or [ ]) != [ ]) "-classpath ${classpath}";
-    in
-    {
-      pname = args.pname;
-      version = args.version;
-      src = args.src;
-
-      nativeBuildInputs = [ jdk ] ++ lib.optional ((args.modello or null) != null) args.modello;
-
-      modelloModels = args.modelloModels or [ ];
-      modelloTypes = args.modelloTypes or [ ];
-      modelloVersion = args.modelloVersion or null;
-      modelloPluralExceptions = args.modelloPluralExceptions or [ ];
 
       jarName = args.jarName or "${args.pname}-${args.version}.jar";
+    in
+    forwarded
+    // {
+      nativeBuildInputs = [ jdk ] ++ (args.nativeBuildInputs or [ ]);
+
+      inherit jarName;
 
       buildPhase = ''
         runHook preBuild
 
-        # build/generated-sources may stay empty when the hook is inert
+        # build/generated-sources may stay empty when no hook generates into it
         mkdir -p build/classes build/generated-sources
 
         find ${mainSources} build/generated-sources -name '*.java' > build/sources.txt
@@ -114,7 +134,7 @@ let
         } > build/MANIFEST.MF
 
         jar --create \
-          --file $out/share/java/${args.jarName or "${args.pname}-${args.version}.jar"} \
+          --file $out/share/java/${jarName} \
           --manifest build/MANIFEST.MF \
           -C build/classes .
 
