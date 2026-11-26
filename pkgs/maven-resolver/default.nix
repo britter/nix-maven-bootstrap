@@ -19,6 +19,7 @@
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
+  annotation-processor-hook,
   javax-inject,
   slf4j-api,
   sisu,
@@ -109,6 +110,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
         javax-inject
       ];
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      # the processor rides -processorpath only: named-locks has no sisu dep
+      # in its pom, yet upstream's jar carries a component index
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-impl = buildJavaPackage {
@@ -126,6 +132,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         sisu.passthru.modules.sisu-inject
         slf4j-api
       ];
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-connector-basic = buildJavaPackage {
@@ -141,6 +150,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         javax-inject
         slf4j-api
       ];
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-transport-file = buildJavaPackage {
@@ -154,6 +166,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         finalAttrs.passthru.modules.maven-resolver-spi
         javax-inject
       ];
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-transport-apache = buildJavaPackage {
@@ -173,6 +188,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
         javax-inject
       ];
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
   };
 
