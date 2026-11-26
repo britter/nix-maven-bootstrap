@@ -17,6 +17,9 @@
 #
 #   src, pname, version
 #   subdir                subdirectory of the checkout to build (default: "")
+#   mainSourcesDir        java source root, relative to subdir (default:
+#                         "src/main/java"; overridable for repos with a
+#                         non-standard layout)
 #   deps                  classpath dependencies (default: [])
 #   javaRelease           javac --release for the main sources (default: 8)
 #   automaticModuleName   jar manifest Automatic-Module-Name (default: none)
@@ -52,6 +55,7 @@ let
       # the derivation untouched.
       forwarded = builtins.removeAttrs args [
         "subdir"
+        "mainSourcesDir"
         "deps"
         "javaRelease"
         "automaticModuleName"
@@ -60,11 +64,14 @@ let
       ];
 
       root = if (args.subdir or "") == "" then "" else args.subdir + "/";
-      mainSources = "${root}src/main/java";
+      # Maven standard layout; overridable for repos that keep their java
+      # root elsewhere (e.g. javax-inject's sources sit in src/ directly)
+      mainSourcesDir = args.mainSourcesDir or "src/main/java";
+      mainSources = "${root}${mainSourcesDir}";
       # Some modules (e.g. maven-repository-metadata) generate their entire
       # main source set from .mdo models and have no checked-in java directory
       mainSourcesArgs =
-        lib.optionalString (builtins.pathExists (args.src + "/${root}src/main/java")) "${mainSources} ";
+        lib.optionalString (builtins.pathExists (args.src + "/${root}${mainSourcesDir}")) "${mainSources} ";
 
       classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") (args.deps or [ ]);
       # Quoted: bash must not glob the wildcard entries (a multi-entry pattern
@@ -85,7 +92,12 @@ let
         # build/generated-sources may stay empty when no hook generates into it
         mkdir -p build/classes build/generated-sources
 
-        find ${mainSourcesArgs}build/generated-sources -name '*.java' > build/sources.txt
+        # module-info.java is never compiled: a JPMS descriptor only compiles
+        # as a whole module (--module-source-path), and consumers here run on
+        # the classpath where META-INF/versions/9/module-info.class is dead
+        # weight anyway
+        find ${mainSourcesArgs}build/generated-sources -name '*.java' \
+          ! -name module-info.java > build/sources.txt
 
         javac \
           --release ${toString (args.javaRelease or 8)} \
@@ -101,19 +113,21 @@ let
 
           release="''${sourceDir##*java}"
 
+          find "$sourceDir" -name '*.java' ! -name module-info.java \
+            > "build/sources-$release.txt"
+
+          # skip releases with nothing but a (filtered) module descriptor
+          [ -s "build/sources-$release.txt" ] || continue
+
           mkdir -p "build/classes/META-INF/versions/$release"
 
-          find "$sourceDir" -name '*.java' > "build/sources-$release.txt"
-
-          if [ -s "build/sources-$release.txt" ]; then
-            javac \
-              --release "$release" \
-              -encoding UTF-8 \
-              -proc:none \
-              -classpath "build/classes${lib.optionalString ((args.deps or [ ]) != [ ]) ":${classpath}"}" \
-              -d "build/classes/META-INF/versions/$release" \
-              @"build/sources-$release.txt"
-          fi
+          javac \
+            --release "$release" \
+            -encoding UTF-8 \
+            -proc:none \
+            -classpath "build/classes${lib.optionalString ((args.deps or [ ]) != [ ]) ":${classpath}"}" \
+            -d "build/classes/META-INF/versions/$release" \
+            @"build/sources-$release.txt"
         done
 
         # Copy resources
