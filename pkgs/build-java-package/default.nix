@@ -102,7 +102,7 @@ let
         javac \
           --release ${toString (args.javaRelease or 8)} \
           -encoding UTF-8 \
-          -proc:none \
+          ''${annotationProcessorFlags:--proc:none} \
           -Xpkginfo:always \
           ${classpathArgs} \
           -d build/classes \

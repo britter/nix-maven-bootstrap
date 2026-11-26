@@ -7,6 +7,8 @@ let
     inherit (pkgs) lib stdenvNoCC jdk;
   };
 
+  annotation-processor-hook = pkgs.callPackage ./annotation-processor-hook { };
+
   javax-inject = pkgs.callPackage ./javax-inject {
     inherit buildJavaPackage;
   };
@@ -32,7 +34,7 @@ let
   };
 
   maven-resolver = pkgs.callPackage ./maven-resolver {
-    inherit buildJavaPackage javax-inject sisu;
+    inherit buildJavaPackage javax-inject annotation-processor-hook sisu;
     slf4j-api = slf4j-2.passthru.modules.slf4j-api;
   };
 
@@ -67,6 +69,7 @@ let
       plexus-sec-dispatcher
       buildJavaPackage
       modello
+      annotation-processor-hook
       sisu
       ;
     slf4j-api = slf4j-2.passthru.modules.slf4j-api;
@@ -74,6 +77,7 @@ let
 in
 {
   inherit
+    annotation-processor-hook
     javax-inject
     asm
     slf4j-1
