@@ -13,6 +13,7 @@
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
+  asm,
   javax-inject,
   slf4j-api,
   plexus-classworlds,
@@ -37,12 +38,6 @@ let
     artifactId = "servlet-api";
     version = "2.5";
     hash = "sha256-xljqNgpw+u6ttm+zyQpwLkFCoKt3aPmumChnjg2a1Nw=";
-  };
-  asm = fetchMavenArtifact {
-    groupId = "org.ow2.asm";
-    artifactId = "asm";
-    version = "9.11.1";
-    hash = "sha256-rk5uENWdChUAMXdkshiBrYg/hVDjPGbmFC9wMsb7Vmw=";
   };
   osgi-core = fetchMavenArtifact {
     groupId = "org.osgi";

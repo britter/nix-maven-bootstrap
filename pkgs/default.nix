@@ -11,6 +11,10 @@ let
     inherit buildJavaPackage;
   };
 
+  asm = pkgs.callPackage ./asm {
+    inherit buildJavaPackage;
+  };
+
   slf4j-1 = pkgs.callPackage ./slf4j { inherit buildJavaPackage; version = "1.7.36"; };
   slf4j-2 = pkgs.callPackage ./slf4j { inherit buildJavaPackage; version = "2.0.20"; };
 
@@ -23,7 +27,7 @@ let
   };
 
   sisu = pkgs.callPackage ./sisu {
-    inherit buildJavaPackage javax-inject plexus-classworlds plexus-utils;
+    inherit buildJavaPackage asm javax-inject plexus-classworlds plexus-utils;
     slf4j-api = slf4j-1.passthru.modules.slf4j-api;
   };
 
@@ -48,6 +52,7 @@ let
 
   maven = pkgs.callPackage ./maven {
     inherit
+      asm
       javax-inject
       plexus-utils
       plexus-classworlds
@@ -63,6 +68,7 @@ in
 {
   inherit
     javax-inject
+    asm
     slf4j-1
     slf4j-2
     plexus-utils

@@ -20,8 +20,8 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
-  fetchMavenArtifact,
   buildJavaPackage,
+  asm,
   javax-inject,
   plexus-utils,
   plexus-classworlds,
@@ -31,17 +31,6 @@
   sisu,
   slf4j-api,
 }:
-let
-  # Third-party compile-time jars, pinned by maven's root pom.
-  # asm is the same 9.11.1 jar sisu pins (sisu-inject's signatures reference
-  # its ClassReader).
-  asm = fetchMavenArtifact {
-    groupId = "org.ow2.asm";
-    artifactId = "asm";
-    version = "9.11.1";
-    hash = "sha256-rk5uENWdChUAMXdkshiBrYg/hVDjPGbmFC9wMsb7Vmw=";
-  };
-in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven";
   version = "3.10.2";
