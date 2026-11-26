@@ -67,7 +67,9 @@ let
         lib.optionalString (builtins.pathExists (args.src + "/${root}src/main/java")) "${mainSources} ";
 
       classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") (args.deps or [ ]);
-      classpathArgs = lib.optionalString ((args.deps or [ ]) != [ ]) "-classpath ${classpath}";
+      # Quoted: bash must not glob the wildcard entries (a multi-entry pattern
+      # matches nothing and would vanish); javac expands dir/* itself
+      classpathArgs = lib.optionalString ((args.deps or [ ]) != [ ]) ''-classpath "${classpath}"'';
 
       jarName = args.jarName or "${args.pname}-${args.version}.jar";
     in

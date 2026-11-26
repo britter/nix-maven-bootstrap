@@ -20,10 +20,28 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
+  fetchMavenArtifact,
   buildJavaPackage,
   plexus-utils,
   modello,
 }:
+let
+  # Third-party compile-time jars, pinned by maven's root pom.
+  # (sisu-plexus 1.1.2 is the same pin the modello tool uses; classworlds
+  # differs: maven wants 2.12.1.)
+  sisu-plexus = fetchMavenArtifact {
+    groupId = "org.eclipse.sisu";
+    artifactId = "org.eclipse.sisu.plexus";
+    version = "1.1.2";
+    hash = "sha256-/DdTdAJYx0757ia7iwsjIV2gPcbTLQxfGi0f1AAX4Rc=";
+  };
+  plexus-classworlds = fetchMavenArtifact {
+    groupId = "org.codehaus.plexus";
+    artifactId = "plexus-classworlds";
+    version = "2.12.1";
+    hash = "sha256-f4jvi4PW8r5GsS8XuYJDml7IPFZvXioE2tLWhOc82pQ=";
+  };
+in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven";
   version = "3.10.2";
@@ -109,6 +127,28 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # Goals inherited from the root pom's pluginManagement = the hook default
       # Model version from maven-repository-metadata/pom.xml's modello config
       modelloVersion = "1.1.0";
+    });
+
+    maven-plugin-api = buildJavaPackage (moduleFinalAttrs: {
+      pname = "maven-plugin-api";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = moduleFinalAttrs.pname;
+      # First cross-referenced module: its sibling jars come from the
+      # project's passthru.modules
+      deps = [
+        finalAttrs.passthru.modules.maven-model
+        finalAttrs.passthru.modules.maven-artifact
+        plexus-utils
+        sisu-plexus
+        plexus-classworlds
+      ];
+      nativeBuildInputs = [ modello ];
+      automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
+      # Only lifecycle.mdo generates code (java/xpp3-reader/xpp3-writer
+      # inherited from the root pom); plugin.mdo feeds pre-site xdoc docs
+      modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/lifecycle.mdo" ];
+      modelloVersion = "1.0.0";
     });
 
     maven-artifact = buildJavaPackage {
