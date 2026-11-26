@@ -1,6 +1,7 @@
 {
   fetchFromGitHub,
   buildJavaPackage,
+  maven-pom-hook,
 }:
 buildJavaPackage (finalAttrs: {
   pname = "plexus-interpolation";
@@ -12,6 +13,9 @@ buildJavaPackage (finalAttrs: {
     tag = "plexus-interpolation-${finalAttrs.version}";
     hash = "sha256-cifuG0ViDMMA31kIADJ1bkg77x+tVwVbgPZdFGwQalY=";
   };
+
+  nativeBuildInputs = [ maven-pom-hook ];
+  mavenGroupId = "org.codehaus.plexus";
 
   # No deps: pure string-interpolation over the JDK. No automaticModuleName:
   # the released jar carries none.

@@ -13,6 +13,7 @@
   lib,
   fetchFromGitLab,
   buildJavaPackage,
+  maven-pom-hook,
 }:
 buildJavaPackage (finalAttrs: {
   pname = "asm";
@@ -28,4 +29,7 @@ buildJavaPackage (finalAttrs: {
 
   subdir = "asm";
   javaRelease = 11;
+
+  nativeBuildInputs = [ maven-pom-hook ];
+  mavenGroupId = "org.ow2.asm";
 })

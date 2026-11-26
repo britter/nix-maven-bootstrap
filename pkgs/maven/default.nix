@@ -34,6 +34,7 @@
   slf4j-api,
   maven-resolver,
   annotation-processor-hook,
+  maven-pom-hook,
 }:
 let
   # Third-party compile-time jars, pinned by maven's root pom.
@@ -107,7 +108,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = moduleFinalAttrs.pname;
-      nativeBuildInputs = [ modello ];
+      nativeBuildInputs = [ modello maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       deps = [ plexus-utils ];
       # automaticModuleName values are the real ones from the dist jars'
       # manifests (org.apache.maven.v3.<simple-name>, not derivable from the
@@ -130,7 +132,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = moduleFinalAttrs.pname;
-      nativeBuildInputs = [ modello ];
+      nativeBuildInputs = [ modello maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       deps = [ plexus-utils ];
       automaticModuleName = "org.apache.maven.v3.settings";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/settings.mdo" ];
@@ -151,7 +154,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # maven-resolver-api is test-scope in this module's pom, so the compile
       # classpath needs no resolver jar
       deps = [ plexus-utils ];
-      nativeBuildInputs = [ modello ];
+      nativeBuildInputs = [ modello maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       automaticModuleName = "org.apache.maven.v3.repository.metadata";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/metadata.mdo" ];
       # Goals inherited from the root pom's pluginManagement = the hook default
@@ -173,7 +177,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         sisu.passthru.modules.sisu-plexus
         plexus-classworlds
       ];
-      nativeBuildInputs = [ modello ];
+      nativeBuildInputs = [ modello maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       automaticModuleName = "org.apache.maven.v3.plugin";
       # Only lifecycle.mdo generates code (java/xpp3-reader/xpp3-writer
       # inherited from the root pom); plugin.mdo feeds pre-site xdoc docs
@@ -186,6 +191,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-artifact";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       deps = [ plexus-utils ];
       automaticModuleName = "org.apache.maven.v3.artifact";
     };
@@ -195,6 +202,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-builder-support";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       automaticModuleName = "org.apache.maven.v3.builder";
     };
 
@@ -212,7 +221,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-sec-dispatcher
         javax-inject
       ];
-      nativeBuildInputs = [ annotation-processor-hook ];
+      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
       automaticModuleName = "org.apache.maven.v3.settings.builder";
@@ -243,7 +253,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
       ];
       automaticModuleName = "org.apache.maven.v3.model.builder";
-      nativeBuildInputs = [ annotation-processor-hook ];
+      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
@@ -281,7 +292,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
       ];
       automaticModuleName = "org.apache.maven.v3.resolver.provider";
-      nativeBuildInputs = [ annotation-processor-hook ];
+      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
@@ -299,7 +311,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # META-INF/sisu/javax.inject.Named (sisu-maven-plugin), which we skip.
       # toolchains.mdo generates the toolchain model classes (model version
       # 1.1.0, default goals); extension.mdo is pre-site xdoc docs only.
-      nativeBuildInputs = [ modello annotation-processor-hook ];
+      nativeBuildInputs = [ modello annotation-processor-hook maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
       modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];

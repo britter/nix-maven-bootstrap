@@ -13,6 +13,7 @@
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
+  maven-pom-hook,
   asm,
   javax-inject,
   slf4j-api,
@@ -112,6 +113,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "org.eclipse.sisu.inject";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.eclipse.sisu";
       deps = [
         guice
         guice-servlet
@@ -134,6 +137,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "org.eclipse.sisu.plexus";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.eclipse.sisu";
       deps = [
         finalAttrs.passthru.modules.sisu-inject
         guice

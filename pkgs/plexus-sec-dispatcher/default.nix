@@ -2,6 +2,7 @@
   fetchFromGitHub,
   buildJavaPackage,
   modello,
+  maven-pom-hook,
   javax-inject,
   plexus-cipher,
   plexus-utils,
@@ -18,7 +19,8 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-85qZQ/sVE6OTbiI4lWTqLfj9ibFN7Nebt1Ps2T37xRg=";
   };
 
-  nativeBuildInputs = [ modello ];
+  nativeBuildInputs = [ modello maven-pom-hook ];
+  mavenGroupId = "org.codehaus.plexus";
 
   # provided-scope in the pom; plexus-utils also backs the modello-generated
   # Xpp3 reader/writer (org.codehaus.plexus.util.xml.pull)

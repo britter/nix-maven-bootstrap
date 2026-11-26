@@ -86,6 +86,9 @@ let
 
       inherit jarName;
 
+      # re-exported for hooks (e.g. maven-pom-hook locating the module pom)
+      subdir = args.subdir or "";
+
       buildPhase = ''
         runHook preBuild
 

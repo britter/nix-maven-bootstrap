@@ -6,6 +6,7 @@
 {
   fetchFromGitHub,
   buildJavaPackage,
+  maven-pom-hook,
 }:
 buildJavaPackage (finalAttrs: {
   pname = "javax.inject";
@@ -17,6 +18,9 @@ buildJavaPackage (finalAttrs: {
     tag = finalAttrs.version;
     hash = "sha256-/cgR2LZVRO5cFf5Os4SU1LDYR+IzMmaNizLMPS2gV+c=";
   };
+
+  nativeBuildInputs = [ maven-pom-hook ];
+  mavenGroupId = "javax.inject";
 
   mainSourcesDir = "src";
 })

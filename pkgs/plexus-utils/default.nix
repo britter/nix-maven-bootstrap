@@ -1,6 +1,7 @@
 {
   fetchFromGitHub,
   buildJavaPackage,
+  maven-pom-hook,
 }:
 buildJavaPackage {
   pname = "plexus-utils";
@@ -12,6 +13,9 @@ buildJavaPackage {
     tag = "plexus-utils-3.6.4";
     hash = "sha256-LXIVIH+yvFy2srcdKaOX9Lk0A5RxkUdkyT2UdDpihac=";
   };
+
+  nativeBuildInputs = [ maven-pom-hook ];
+  mavenGroupId = "org.codehaus.plexus";
 
   automaticModuleName = "org.codehaus.plexus.util";
 }

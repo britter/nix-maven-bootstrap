@@ -1,6 +1,7 @@
 {
   fetchFromGitHub,
   buildJavaPackage,
+  maven-pom-hook,
 }:
 buildJavaPackage (finalAttrs: {
   pname = "plexus-classworlds";
@@ -12,6 +13,9 @@ buildJavaPackage (finalAttrs: {
     tag = "plexus-classworlds-${finalAttrs.version}";
     hash = "sha256-HRZydCK/ru/DEJTNFAWpso0eJGOrRJw1WMaGX/Pb3lE=";
   };
+
+  nativeBuildInputs = [ maven-pom-hook ];
+  mavenGroupId = "org.codehaus.plexus";
 
   automaticModuleName = "org.codehaus.plexus.classworlds";
 })

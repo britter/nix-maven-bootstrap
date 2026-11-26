@@ -9,47 +9,50 @@ let
 
   annotation-processor-hook = pkgs.callPackage ./annotation-processor-hook { };
 
+  maven-pom-hook = pkgs.callPackage ./maven-pom-hook { };
+
   javax-inject = pkgs.callPackage ./javax-inject {
-    inherit buildJavaPackage;
+    inherit buildJavaPackage maven-pom-hook;
   };
 
   asm = pkgs.callPackage ./asm {
-    inherit buildJavaPackage;
+    inherit buildJavaPackage maven-pom-hook;
   };
 
-  slf4j-1 = pkgs.callPackage ./slf4j { inherit buildJavaPackage; version = "1.7.36"; };
-  slf4j-2 = pkgs.callPackage ./slf4j { inherit buildJavaPackage; version = "2.0.20"; };
+  slf4j-1 = pkgs.callPackage ./slf4j { inherit buildJavaPackage maven-pom-hook; version = "1.7.36"; };
+  slf4j-2 = pkgs.callPackage ./slf4j { inherit buildJavaPackage maven-pom-hook; version = "2.0.20"; };
 
   plexus-utils = pkgs.callPackage ./plexus-utils {
-    inherit buildJavaPackage;
+    inherit buildJavaPackage maven-pom-hook;
   };
 
   plexus-classworlds = pkgs.callPackage ./plexus-classworlds {
-    inherit buildJavaPackage;
+    inherit buildJavaPackage maven-pom-hook;
   };
 
   sisu = pkgs.callPackage ./sisu {
-    inherit buildJavaPackage asm javax-inject plexus-classworlds plexus-utils;
+    inherit buildJavaPackage maven-pom-hook asm javax-inject plexus-classworlds plexus-utils;
     slf4j-api = slf4j-1.passthru.modules.slf4j-api;
   };
 
   maven-resolver = pkgs.callPackage ./maven-resolver {
-    inherit buildJavaPackage javax-inject annotation-processor-hook sisu;
+    inherit buildJavaPackage maven-pom-hook javax-inject annotation-processor-hook sisu;
     slf4j-api = slf4j-2.passthru.modules.slf4j-api;
   };
 
   plexus-interpolation = pkgs.callPackage ./plexus-interpolation {
-    inherit buildJavaPackage;
+    inherit buildJavaPackage maven-pom-hook;
   };
 
   plexus-cipher = pkgs.callPackage ./plexus-cipher {
-    inherit buildJavaPackage javax-inject sisu;
+    inherit buildJavaPackage maven-pom-hook javax-inject sisu;
   };
 
   plexus-sec-dispatcher = pkgs.callPackage ./plexus-sec-dispatcher {
     inherit
       buildJavaPackage
       modello
+      maven-pom-hook
       javax-inject
       plexus-cipher
       plexus-utils
@@ -70,6 +73,7 @@ let
       buildJavaPackage
       modello
       annotation-processor-hook
+      maven-pom-hook
       sisu
       ;
     slf4j-api = slf4j-2.passthru.modules.slf4j-api;
@@ -78,6 +82,7 @@ in
 {
   inherit
     annotation-processor-hook
+    maven-pom-hook
     javax-inject
     asm
     slf4j-1

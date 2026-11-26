@@ -13,6 +13,7 @@
   stdenvNoCC,
   fetchFromGitHub,
   buildJavaPackage,
+  maven-pom-hook,
   version,
 }:
 let
@@ -48,6 +49,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "slf4j-api";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.slf4j";
     } // (
       if version == "1.7.36"
       then { automaticModuleName = "org.slf4j"; }
