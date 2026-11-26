@@ -69,7 +69,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = moduleFinalAttrs.pname;
       nativeBuildInputs = [ modello ];
       deps = [ plexus-utils ];
-      automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
+      # automaticModuleName values are the real ones from the dist jars'
+      # manifests (org.apache.maven.v3.<simple-name>, not derivable from the
+      # artifactId — e.g. maven-builder-support is just "v3.builder")
+      automaticModuleName = "org.apache.maven.v3.model";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
       modelloTypes = [
         "java"
@@ -89,7 +92,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = moduleFinalAttrs.pname;
       nativeBuildInputs = [ modello ];
       deps = [ plexus-utils ];
-      automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
+      automaticModuleName = "org.apache.maven.v3.settings";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/settings.mdo" ];
       # Goals inherited from the root pom's pluginManagement (java,
       # xpp3-reader, xpp3-writer) = the hook default, so modelloTypes is unset
@@ -109,7 +112,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # classpath needs no resolver jar
       deps = [ plexus-utils ];
       nativeBuildInputs = [ modello ];
-      automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
+      automaticModuleName = "org.apache.maven.v3.repository.metadata";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/metadata.mdo" ];
       # Goals inherited from the root pom's pluginManagement = the hook default
       # Model version from maven-repository-metadata/pom.xml's modello config
@@ -131,7 +134,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-classworlds
       ];
       nativeBuildInputs = [ modello ];
-      automaticModuleName = "org.apache.maven.${moduleFinalAttrs.pname}";
+      automaticModuleName = "org.apache.maven.v3.plugin";
       # Only lifecycle.mdo generates code (java/xpp3-reader/xpp3-writer
       # inherited from the root pom); plugin.mdo feeds pre-site xdoc docs
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/lifecycle.mdo" ];
@@ -144,7 +147,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-artifact";
       deps = [ plexus-utils ];
-      automaticModuleName = "org.apache.maven.maven-artifact";
+      automaticModuleName = "org.apache.maven.v3.artifact";
     };
 
     maven-builder-support = buildJavaPackage {
@@ -152,7 +155,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-builder-support";
-      automaticModuleName = "org.apache.maven.maven-builder-support";
+      automaticModuleName = "org.apache.maven.v3.builder";
     };
 
     maven-settings-builder = buildJavaPackage {
@@ -169,7 +172,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-sec-dispatcher
         javax-inject
       ];
-      automaticModuleName = "org.apache.maven.maven-settings-builder";
+      automaticModuleName = "org.apache.maven.v3.settings.builder";
     };
   };
 
