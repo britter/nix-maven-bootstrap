@@ -11,10 +11,24 @@ let
     inherit buildJavaPackage;
   };
 
+  plexus-classworlds = pkgs.callPackage ./plexus-classworlds {
+    inherit buildJavaPackage;
+  };
+
   maven = pkgs.callPackage ./maven {
-    inherit plexus-utils buildJavaPackage modello;
+    inherit
+      plexus-utils
+      plexus-classworlds
+      buildJavaPackage
+      modello
+      ;
   };
 in
 {
-  inherit plexus-utils modello maven;
+  inherit
+    plexus-utils
+    modello
+    plexus-classworlds
+    maven
+    ;
 }

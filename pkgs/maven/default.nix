@@ -23,6 +23,7 @@
   fetchMavenArtifact,
   buildJavaPackage,
   plexus-utils,
+  plexus-classworlds,
   modello,
 }:
 let
@@ -34,12 +35,6 @@ let
     artifactId = "org.eclipse.sisu.plexus";
     version = "1.1.2";
     hash = "sha256-/DdTdAJYx0757ia7iwsjIV2gPcbTLQxfGi0f1AAX4Rc=";
-  };
-  plexus-classworlds = fetchMavenArtifact {
-    groupId = "org.codehaus.plexus";
-    artifactId = "plexus-classworlds";
-    version = "2.12.1";
-    hash = "sha256-f4jvi4PW8r5GsS8XuYJDml7IPFZvXioE2tLWhOc82pQ=";
   };
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
