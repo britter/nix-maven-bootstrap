@@ -33,6 +33,7 @@
   sisu,
   slf4j-api,
   maven-resolver,
+  annotation-processor-hook,
 }:
 let
   # Third-party compile-time jars, pinned by maven's root pom.
@@ -211,6 +212,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-sec-dispatcher
         javax-inject
       ];
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
       automaticModuleName = "org.apache.maven.v3.settings.builder";
     };
 
@@ -239,6 +243,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
       ];
       automaticModuleName = "org.apache.maven.v3.model.builder";
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-provider = buildJavaPackage {
@@ -274,6 +281,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
       ];
       automaticModuleName = "org.apache.maven.v3.resolver.provider";
+      nativeBuildInputs = [ annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-core = buildJavaPackage {
@@ -289,7 +299,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # META-INF/sisu/javax.inject.Named (sisu-maven-plugin), which we skip.
       # toolchains.mdo generates the toolchain model classes (model version
       # 1.1.0, default goals); extension.mdo is pre-site xdoc docs only.
-      nativeBuildInputs = [ modello ];
+      nativeBuildInputs = [ modello annotation-processor-hook ];
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
       modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];
       modelloVersion = "1.1.0";
       deps = [
