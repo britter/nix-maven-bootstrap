@@ -20,6 +20,7 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
+  fetchMavenArtifact,
   buildJavaPackage,
   javax-inject,
   plexus-utils,
@@ -29,6 +30,23 @@
   modello,
   sisu,
 }:
+let
+  # Third-party compile-time jars, pinned by maven's root pom.
+  # asm is the same 9.11.1 jar sisu pins (sisu-inject's signatures reference
+  # its ClassReader).
+  asm = fetchMavenArtifact {
+    groupId = "org.ow2.asm";
+    artifactId = "asm";
+    version = "9.11.1";
+    hash = "sha256-rk5uENWdChUAMXdkshiBrYg/hVDjPGbmFC9wMsb7Vmw=";
+  };
+  slf4j-api = fetchMavenArtifact {
+    groupId = "org.slf4j";
+    artifactId = "slf4j-api";
+    version = "2.0.20";
+    hash = "sha256-fhRGSZs1lnXYqr5q8t6GuF5yrooqkywLQNDlulcJdDk=";
+  };
+in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven";
   version = "3.10.2";
@@ -173,6 +191,33 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         javax-inject
       ];
       automaticModuleName = "org.apache.maven.v3.settings.builder";
+    };
+
+    maven-model-builder = buildJavaPackage {
+      pname = "maven-model-builder";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-model-builder";
+      # Compile scope in the module's pom: built maven siblings, built
+      # plexus-interpolation and sisu-inject, plus asm and slf4j-api.
+      # guice/guava/failureaccess/sisu-plexus are TEST scope here, and
+      # profiles.mdo is NOT processed by modello (the module's pom declares
+      # no modello execution and the real jar has no generated classes).
+      # The real jar also carries META-INF/sisu/javax.inject.Named (sisu-
+      # maven-plugin); we skip that index — sisu falls back to classpath
+      # scanning at runtime.
+      deps = [
+        finalAttrs.passthru.modules.maven-model
+        finalAttrs.passthru.modules.maven-artifact
+        finalAttrs.passthru.modules.maven-builder-support
+        plexus-utils
+        plexus-interpolation
+        javax-inject
+        sisu.passthru.modules.sisu-inject
+        asm
+        slf4j-api
+      ];
+      automaticModuleName = "org.apache.maven.v3.model.builder";
     };
   };
 
