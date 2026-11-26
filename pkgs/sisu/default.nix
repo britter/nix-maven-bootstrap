@@ -13,6 +13,7 @@
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
+  javax-inject,
   plexus-classworlds,
   plexus-utils,
 }:
@@ -41,12 +42,6 @@ let
     artifactId = "servlet-api";
     version = "2.5";
     hash = "sha256-xljqNgpw+u6ttm+zyQpwLkFCoKt3aPmumChnjg2a1Nw=";
-  };
-  javax-inject = fetchMavenArtifact {
-    groupId = "javax.inject";
-    artifactId = "javax.inject";
-    version = "1";
-    hash = "sha256-kcdwRKUMSBY2wy2Rb9ickRinIZU5BFLIEGUID5V95/8=";
   };
   asm = fetchMavenArtifact {
     groupId = "org.ow2.asm";

@@ -21,8 +21,11 @@
   stdenvNoCC,
   fetchFromGitHub,
   buildJavaPackage,
+  javax-inject,
   plexus-utils,
   plexus-classworlds,
+  plexus-interpolation,
+  plexus-sec-dispatcher,
   modello,
   sisu,
 }:
@@ -150,6 +153,23 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-builder-support";
       automaticModuleName = "org.apache.maven.maven-builder-support";
+    };
+
+    maven-settings-builder = buildJavaPackage {
+      pname = "maven-settings-builder";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-settings-builder";
+      # junit-jupiter-api is test scope in this module's pom
+      deps = [
+        finalAttrs.passthru.modules.maven-settings
+        finalAttrs.passthru.modules.maven-builder-support
+        plexus-utils
+        plexus-interpolation
+        plexus-sec-dispatcher
+        javax-inject
+      ];
+      automaticModuleName = "org.apache.maven.maven-settings-builder";
     };
   };
 

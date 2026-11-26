@@ -20,13 +20,35 @@ let
   };
 
   sisu = pkgs.callPackage ./sisu {
-    inherit buildJavaPackage plexus-classworlds plexus-utils;
+    inherit buildJavaPackage javax-inject plexus-classworlds plexus-utils;
+  };
+
+  plexus-interpolation = pkgs.callPackage ./plexus-interpolation {
+    inherit buildJavaPackage;
+  };
+
+  plexus-cipher = pkgs.callPackage ./plexus-cipher {
+    inherit buildJavaPackage javax-inject sisu;
+  };
+
+  plexus-sec-dispatcher = pkgs.callPackage ./plexus-sec-dispatcher {
+    inherit
+      buildJavaPackage
+      modello
+      javax-inject
+      plexus-cipher
+      plexus-utils
+      sisu
+      ;
   };
 
   maven = pkgs.callPackage ./maven {
     inherit
+      javax-inject
       plexus-utils
       plexus-classworlds
+      plexus-interpolation
+      plexus-sec-dispatcher
       buildJavaPackage
       modello
       sisu
@@ -35,10 +57,14 @@ let
 in
 {
   inherit
+    javax-inject
     plexus-utils
     modello
     plexus-classworlds
     sisu
+    plexus-interpolation
+    plexus-cipher
+    plexus-sec-dispatcher
     maven
     ;
 }
