@@ -103,6 +103,7 @@ let
           --release ${toString (args.javaRelease or 8)} \
           -encoding UTF-8 \
           -proc:none \
+          -Xpkginfo:always \
           ${classpathArgs} \
           -d build/classes \
           @build/sources.txt
@@ -125,6 +126,7 @@ let
             --release "$release" \
             -encoding UTF-8 \
             -proc:none \
+            -Xpkginfo:always \
             -classpath "build/classes${lib.optionalString ((args.deps or [ ]) != [ ]) ":${classpath}"}" \
             -d "build/classes/META-INF/versions/$release" \
             @"build/sources-$release.txt"
