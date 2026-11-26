@@ -20,18 +20,54 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
+  fetchMavenArtifact,
   buildJavaPackage,
   asm,
   javax-inject,
   plexus-utils,
   plexus-classworlds,
   plexus-interpolation,
+  plexus-cipher,
   plexus-sec-dispatcher,
   modello,
   sisu,
   slf4j-api,
   maven-resolver,
 }:
+let
+  # Third-party compile-time jars, pinned by maven's root pom.
+  #
+  # guice uses the "classes" classifier in the pom: guice's own classes
+  # without the bundled javax.inject/aopalliance (the dist ships exactly this
+  # jar as guice-5.1.0-classes.jar). Its runtime-graph companions guava and
+  # failureaccess are compile scope in core's pom even though core's sources
+  # import neither.
+  guice = fetchMavenArtifact {
+    groupId = "com.google.inject";
+    artifactId = "guice";
+    version = "5.1.0";
+    classifier = "classes";
+    hash = "sha256-FCrUR14ZUk0v46yZWz98vJYvxyby7bnb3Mxh/qubK/k=";
+  };
+  guava = fetchMavenArtifact {
+    groupId = "com.google.guava";
+    artifactId = "guava";
+    version = "33.8.0-jre";
+    hash = "sha256-l7eew/LApjE6DC31HOGr34kH5lMYA0Z7ge/Kr5mzUWE=";
+  };
+  failureaccess = fetchMavenArtifact {
+    groupId = "com.google.guava";
+    artifactId = "failureaccess";
+    version = "1.0.3";
+    hash = "sha256-y/w5BrGbj1XdfP1t/gqkUy6DQlDX8IC9jSEaPiRrWcs=";
+  };
+  plexus-component-annotations = fetchMavenArtifact {
+    groupId = "org.codehaus.plexus";
+    artifactId = "plexus-component-annotations";
+    version = "2.2.0";
+    hash = "sha256-UO25PHN4bmKCK0/hM24iiA/fFHGRNzz1yRE3DhZ0j88=";
+  };
+in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven";
   version = "3.10.2";
@@ -238,6 +274,54 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         slf4j-api
       ];
       automaticModuleName = "org.apache.maven.v3.resolver.provider";
+    };
+
+    maven-core = buildJavaPackage {
+      pname = "maven-core";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-core";
+      # Compile scope in the pom: every built maven sibling, the built
+      # resolver modules, built sisu/plexus jars, built asm — plus the
+      # guice family (guice with "classes" classifier, guava, failureaccess)
+      # and plexus-component-annotations, all fetched. commons-jxpath and
+      # commons-io are test scope in the pom. The real jar also carries
+      # META-INF/sisu/javax.inject.Named (sisu-maven-plugin), which we skip.
+      # toolchains.mdo generates the toolchain model classes (model version
+      # 1.1.0, default goals); extension.mdo is pre-site xdoc docs only.
+      nativeBuildInputs = [ modello ];
+      modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];
+      modelloVersion = "1.1.0";
+      deps = [
+        finalAttrs.passthru.modules.maven-model
+        finalAttrs.passthru.modules.maven-settings
+        finalAttrs.passthru.modules.maven-settings-builder
+        finalAttrs.passthru.modules.maven-builder-support
+        finalAttrs.passthru.modules.maven-repository-metadata
+        finalAttrs.passthru.modules.maven-artifact
+        finalAttrs.passthru.modules.maven-plugin-api
+        finalAttrs.passthru.modules.maven-model-builder
+        finalAttrs.passthru.modules.maven-resolver-provider
+        maven-resolver.passthru.modules.maven-resolver-api
+        maven-resolver.passthru.modules.maven-resolver-spi
+        maven-resolver.passthru.modules.maven-resolver-util
+        maven-resolver.passthru.modules.maven-resolver-impl
+        sisu.passthru.modules.sisu-plexus
+        sisu.passthru.modules.sisu-inject
+        asm
+        guice
+        guava
+        failureaccess
+        javax-inject
+        plexus-utils
+        plexus-classworlds
+        plexus-interpolation
+        plexus-cipher
+        plexus-sec-dispatcher
+        plexus-component-annotations
+        slf4j-api
+      ];
+      automaticModuleName = "org.apache.maven.v3.core";
     };
   };
 

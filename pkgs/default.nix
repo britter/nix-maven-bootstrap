@@ -63,6 +63,7 @@ let
       plexus-utils
       plexus-classworlds
       plexus-interpolation
+      plexus-cipher
       plexus-sec-dispatcher
       buildJavaPackage
       modello
