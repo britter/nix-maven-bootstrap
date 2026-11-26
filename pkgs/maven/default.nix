@@ -29,6 +29,7 @@
   plexus-sec-dispatcher,
   modello,
   sisu,
+  slf4j-api,
 }:
 let
   # Third-party compile-time jars, pinned by maven's root pom.
@@ -39,12 +40,6 @@ let
     artifactId = "asm";
     version = "9.11.1";
     hash = "sha256-rk5uENWdChUAMXdkshiBrYg/hVDjPGbmFC9wMsb7Vmw=";
-  };
-  slf4j-api = fetchMavenArtifact {
-    groupId = "org.slf4j";
-    artifactId = "slf4j-api";
-    version = "2.0.20";
-    hash = "sha256-fhRGSZs1lnXYqr5q8t6GuF5yrooqkywLQNDlulcJdDk=";
   };
 in
 stdenvNoCC.mkDerivation (finalAttrs: {

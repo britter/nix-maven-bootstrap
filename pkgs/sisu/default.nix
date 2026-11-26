@@ -14,6 +14,7 @@
   fetchMavenArtifact,
   buildJavaPackage,
   javax-inject,
+  slf4j-api,
   plexus-classworlds,
   plexus-utils,
 }:
@@ -30,12 +31,6 @@ let
     artifactId = "guice-servlet";
     version = "4.2.3";
     hash = "sha256-V/FqNnxc0gDEJ1kczl3oYUY2n83ZDqcugpZ5OSekMk0=";
-  };
-  slf4j-api = fetchMavenArtifact {
-    groupId = "org.slf4j";
-    artifactId = "slf4j-api";
-    version = "1.7.36";
-    hash = "sha256-0+9XXj5JeWeNwBvx3M5RAhSTtNEft/G+itmCh3wWocA=";
   };
   servlet-api = fetchMavenArtifact {
     groupId = "javax.servlet";

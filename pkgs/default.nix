@@ -11,6 +11,9 @@ let
     inherit buildJavaPackage;
   };
 
+  slf4j-1 = pkgs.callPackage ./slf4j { inherit buildJavaPackage; version = "1.7.36"; };
+  slf4j-2 = pkgs.callPackage ./slf4j { inherit buildJavaPackage; version = "2.0.20"; };
+
   plexus-utils = pkgs.callPackage ./plexus-utils {
     inherit buildJavaPackage;
   };
@@ -21,6 +24,7 @@ let
 
   sisu = pkgs.callPackage ./sisu {
     inherit buildJavaPackage javax-inject plexus-classworlds plexus-utils;
+    slf4j-api = slf4j-1.passthru.modules.slf4j-api;
   };
 
   plexus-interpolation = pkgs.callPackage ./plexus-interpolation {
@@ -53,11 +57,14 @@ let
       modello
       sisu
       ;
+    slf4j-api = slf4j-2.passthru.modules.slf4j-api;
   };
 in
 {
   inherit
     javax-inject
+    slf4j-1
+    slf4j-2
     plexus-utils
     modello
     plexus-classworlds
