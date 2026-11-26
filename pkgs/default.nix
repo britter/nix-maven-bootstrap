@@ -31,6 +31,11 @@ let
     slf4j-api = slf4j-1.passthru.modules.slf4j-api;
   };
 
+  maven-resolver = pkgs.callPackage ./maven-resolver {
+    inherit buildJavaPackage javax-inject sisu;
+    slf4j-api = slf4j-2.passthru.modules.slf4j-api;
+  };
+
   plexus-interpolation = pkgs.callPackage ./plexus-interpolation {
     inherit buildJavaPackage;
   };
@@ -71,6 +76,7 @@ in
     asm
     slf4j-1
     slf4j-2
+    maven-resolver
     plexus-utils
     modello
     plexus-classworlds
