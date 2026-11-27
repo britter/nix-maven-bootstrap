@@ -25,6 +25,9 @@
 #   automaticModuleName   jar manifest Automatic-Module-Name (default: none)
 #   jarName               installed jar name (default: "${pname}-${version}.jar")
 #   nativeBuildInputs     merged with jdk
+#   resourceFilterVars    attrset of ${placeholder} -> value, substituted in
+#                         text resources by the process-resources hook
+#                         (default: none)
 #
 # Every other attribute is forwarded to the derivation untouched. That is the
 # extension point for setup hooks: adding a hook package to nativeBuildInputs
@@ -61,6 +64,7 @@ let
         "automaticModuleName"
         "jarName"
         "nativeBuildInputs"
+        "resourceFilterVars"
       ];
 
       root = if (args.subdir or "") == "" then "" else args.subdir + "/";
@@ -88,6 +92,12 @@ let
 
       # re-exported for hooks (e.g. maven-pom-hook locating the module pom)
       subdir = args.subdir or "";
+
+      # newline-separated name=value pairs for the process-resources hook —
+      # attribute sets cannot cross into the environment directly
+      resourceFilterVars = lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: value: "${name}=${value}") (args.resourceFilterVars or { })
+      );
 
       buildPhase = ''
         runHook preBuild

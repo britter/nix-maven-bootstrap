@@ -11,6 +11,8 @@ let
 
   maven-pom-hook = pkgs.callPackage ./maven-pom-hook { };
 
+  process-resources-hook = pkgs.callPackage ./process-resources-hook { };
+
   javax-inject = pkgs.callPackage ./javax-inject {
     inherit buildJavaPackage maven-pom-hook;
   };
@@ -74,6 +76,7 @@ let
       modello
       annotation-processor-hook
       maven-pom-hook
+      process-resources-hook
       sisu
       ;
     slf4j-api = slf4j-2.passthru.modules.slf4j-api;

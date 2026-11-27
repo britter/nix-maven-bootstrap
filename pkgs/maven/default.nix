@@ -35,6 +35,7 @@
   maven-resolver,
   annotation-processor-hook,
   maven-pom-hook,
+  process-resources-hook,
 }:
 let
   # Third-party compile-time jars, pinned by maven's root pom.
@@ -311,8 +312,27 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # META-INF/sisu/javax.inject.Named (sisu-maven-plugin), which we skip.
       # toolchains.mdo generates the toolchain model classes (model version
       # 1.1.0, default goals); extension.mdo is pre-site xdoc docs only.
-      nativeBuildInputs = [ modello annotation-processor-hook maven-pom-hook ];
+      nativeBuildInputs = [
+        modello
+        annotation-processor-hook
+        maven-pom-hook
+        process-resources-hook
+      ];
       mavenGroupId = "org.apache.maven";
+      # The module's build.properties (src/main/resources/org/apache/maven/
+      # messages/) carries raw ${...} placeholders, filtered upstream by the
+      # buildnumber plugin + root-pom properties. CLIReportingUtils
+      # (maven-embedder) reads it for the `mvn -version` banner and reduce()
+      # nulls ${...} values, so filtering is user-visible. buildNumber uses
+      # upstream's own revisionOnScmFailure sentinel: a tarball build has no
+      # SCM.
+      resourceFilterVars = {
+        buildNumber = "NON_CANONICAL";
+        "project.version" = finalAttrs.version;
+        distributionId = "apache-maven";
+        distributionShortName = "Maven";
+        distributionName = "Apache Maven";
+      };
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
       modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];
