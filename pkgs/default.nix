@@ -62,6 +62,10 @@ let
       ;
   };
 
+  wagon-provider-api = pkgs.callPackage ./wagon-provider-api {
+    inherit buildJavaPackage maven-pom-hook plexus-utils;
+  };
+
   maven = pkgs.callPackage ./maven {
     inherit
       asm
@@ -72,6 +76,7 @@ let
       plexus-interpolation
       plexus-cipher
       plexus-sec-dispatcher
+      wagon-provider-api
       buildJavaPackage
       modello
       annotation-processor-hook
@@ -98,6 +103,7 @@ in
     plexus-interpolation
     plexus-cipher
     plexus-sec-dispatcher
+    wagon-provider-api
     maven
     ;
 }

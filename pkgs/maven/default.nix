@@ -29,6 +29,7 @@
   plexus-interpolation,
   plexus-cipher,
   plexus-sec-dispatcher,
+  wagon-provider-api,
   modello,
   sisu,
   slf4j-api,
@@ -368,6 +369,60 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ];
       manifest."Automatic-Module-Name" = "org.apache.maven.v3.core";
     };
+
+    maven-compat = buildJavaPackage (moduleFinalAttrs: {
+      pname = "maven-compat";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = moduleFinalAttrs.pname;
+      # Compile scope in the pom: built maven siblings, three resolver
+      # modules, plexus-utils/interpolation, sisu-plexus (whose jar also
+      # ships the org.codehaus.plexus container classes the sources import:
+      # PlexusContainer, Context, plexus.logging.*) and the fetched
+      # plexus-component-annotations; wagon-provider-api is the one dep
+      # that had to be built first (pkgs/wagon-provider-api).
+      deps = [
+        finalAttrs.passthru.modules.maven-model
+        finalAttrs.passthru.modules.maven-model-builder
+        finalAttrs.passthru.modules.maven-settings
+        finalAttrs.passthru.modules.maven-settings-builder
+        finalAttrs.passthru.modules.maven-artifact
+        finalAttrs.passthru.modules.maven-core
+        finalAttrs.passthru.modules.maven-resolver-provider
+        finalAttrs.passthru.modules.maven-repository-metadata
+        # maven-builder-support is transitive in maven's graph (via
+        # model-builder's ModelSource/Source signatures — UrlModelSource in
+        # DefaultMavenProjectBuilder); here it's explicit.
+        finalAttrs.passthru.modules.maven-builder-support
+        maven-resolver.passthru.modules.maven-resolver-api
+        maven-resolver.passthru.modules.maven-resolver-util
+        maven-resolver.passthru.modules.maven-resolver-impl
+        plexus-utils
+        plexus-interpolation
+        sisu.passthru.modules.sisu-plexus
+        plexus-component-annotations
+        wagon-provider-api
+      ];
+      nativeBuildInputs = [ modello maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.compat";
+      # Models + version from maven-compat/pom.xml's modello-maven-plugin
+      # configuration (goals inherited from the root pom = the hook default).
+      # paramdoc.mdo generates the parameter-documentation expression model
+      # whose XML resources ship under META-INF/maven/plugin-expressions/.
+      modelloModels = [
+        "${moduleFinalAttrs.pname}/src/main/mdo/profiles.mdo"
+        "${moduleFinalAttrs.pname}/src/main/mdo/paramdoc.mdo"
+      ];
+      modelloVersion = "1.0.0";
+      # The module's sisu-maven-plugin execution exists only for the TEST
+      # class TestProjectBuilder (src/test) — the main sources carry no
+      # javax.inject components, so no SisuIndexAPT6 run here. The real jar
+      # also carries META-INF/plexus/components.xml (plexus-component-
+      # metadata plugin) for the 34 legacy @Component classes; we skip that
+      # index — the runtime container falls back to annotation scanning via
+      # plexus-component-annotations.
+    });
   };
 
   meta = {

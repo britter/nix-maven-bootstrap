@@ -169,12 +169,13 @@ Built from source:
 - `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20)
 - `modello` (used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
+- `wagon-provider-api`
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
   transport-file, transport-apache)
-- `maven` — ten core modules so far: maven-model, maven-settings,
+- `maven` — eleven core modules so far: maven-model, maven-settings,
   maven-repository-metadata, maven-plugin-api, maven-artifact,
   maven-builder-support, maven-settings-builder, maven-model-builder,
-  maven-resolver-provider, maven-core
+  maven-resolver-provider, maven-core, maven-compat
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
 Maven's own root POM pins): the Guice family (`guice`, `guava`,
@@ -223,7 +224,7 @@ pkgs/
 ## Roadmap
 
 1. Build the remaining Maven reactor modules (`maven-embedder`,
-   `maven-compat`, `maven-slf4j-provider`)
+   `maven-jline`, `maven-slf4j-provider`)
 2. Build the remaining binary-copied dependencies from source
 3. Build a way to assemble a runtime classpath by aggregating all
    transitive dependency jars into one place.
