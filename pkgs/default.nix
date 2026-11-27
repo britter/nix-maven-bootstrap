@@ -21,8 +21,8 @@ let
     inherit buildJavaPackage maven-pom-hook;
   };
 
-  slf4j-1 = pkgs.callPackage ./slf4j { inherit buildJavaPackage maven-pom-hook; version = "1.7.36"; };
-  slf4j-2 = pkgs.callPackage ./slf4j { inherit buildJavaPackage maven-pom-hook; version = "2.0.20"; };
+  slf4j-1 = pkgs.callPackage ./slf4j-1 { inherit buildJavaPackage maven-pom-hook; };
+  slf4j-2 = pkgs.callPackage ./slf4j-2 { inherit buildJavaPackage maven-pom-hook; };
 
   plexus-utils = pkgs.callPackage ./plexus-utils {
     inherit buildJavaPackage maven-pom-hook;
