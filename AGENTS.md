@@ -1,0 +1,63 @@
+# AGENTS.md
+
+## What this is
+
+Nix flake that builds Apache Maven from source without Maven: the dependency
+graph of apache/maven is rebuilt bottom-up as Nix derivations, each compiled
+by the generic `buildJavaPackage` builder (`pkgs/build-java-package`). All
+code is Nix plus bash setup hooks — there is no Java build tool in this repo.
+
+## Verify changes
+
+No tests, no CI, no lint config. Verification is building:
+
+```console
+nix build .#plexus-utils                       # a single package
+nix build .#maven.passthru.modules.maven-core  # one reactor module
+nix build .#maven                              # full graph (output is a placeholder, but builds all modules)
+```
+
+`nix flake show` / `nix eval .#<pkg>.name` check evaluation without building.
+Files are not nixfmt-formatted — don't bulk-reformat.
+
+## Package conventions
+
+- One directory per upstream project under `pkgs/`; multi-module reactors
+  (`maven`, `maven-resolver`, `sisu`) are one project derivation with module
+  jars under `passthru.modules.<artifactId>`. Modules cross-reference
+  siblings via `finalAttrs.passthru.modules.<name>`.
+- New package: create `pkgs/<name>/default.nix`, wire it into
+  `pkgs/default.nix` with explicit `inherit`s. `callPackage` fills nixpkgs
+  helpers like `fetchMavenArtifact` (defined in nixpkgs, not here).
+- Jars install to `$out/share/java`, never `lib/`. The compile classpath is
+  built from each `deps` entry's `share/java/*`.
+- `deps` mirrors the module pom's compile scope exactly: Maven transitivity
+  is flattened by hand (transitives become explicit; test-scope deps are
+  omitted). Two slf4j versions exist — `slf4j-1` for sisu, `slf4j-2` for
+  maven/maven-resolver.
+- Every Java package needs `maven-pom-hook` in `nativeBuildInputs` and a
+  `mavenGroupId`; the hook fails the build without it.
+- Hook configuration is derivation attributes forwarded to the environment
+  (Nix lists arrive space-separated). Unknown attributes are forwarded
+  silently: a typo like `modelloModel` produces no error, the hook just
+  never sees it.
+- `automaticModuleName` values come from the upstream distribution jars'
+  manifests and are not derivable from the artifactId (e.g.
+  maven-builder-support is `org.apache.maven.v3.builder`). Modello model
+  paths and versions come from each module's own `pom.xml`.
+- `module-info.java` is never compiled; multi-release sources
+  `src/main/java<N>` compile per release into `META-INF/versions/<N>`.
+- Binary-jar stopgaps (`guice`, `guava`, ...) use `fetchMavenArtifact`
+  pinned by SRI hash. The point of the bootstrap is to replace them with
+  source builds (see Roadmap in README) — don't add new ones casually.
+
+## Pointers
+
+- `README.md` is the authoritative design doc: `buildJavaPackage` attribute
+  reference, hook contracts, reactor pattern. Read it before touching the
+  builder or hooks.
+- Design rationale lives in file-header comments at the point of use; keep
+  that style in new packages.
+- Commits: `<component>: lowercase summary` (e.g. `maven: build maven-core
+  module with binary deps`); component is the package name or
+  `buildJavaPackage`.
