@@ -72,6 +72,41 @@ let
     version = "2.2.0";
     hash = "sha256-UO25PHN4bmKCK0/hM24iiA/fFHGRNzz1yRE3DhZ0j88=";
   };
+  # Compile scope in maven-embedder's pom (upstream comment: "This is required
+  # for classpath scanning of annotated components") — embedder's sources
+  # import nothing from it; sisu's runtime component scanning needs the
+  # annotation classes on the classpath.
+  jakarta-annotation-api = fetchMavenArtifact {
+    groupId = "jakarta.annotation";
+    artifactId = "jakarta.annotation-api";
+    version = "1.3.5";
+    hash = "sha256-hfsD/AVM3078qO/ZtnEru0GOGrmCQcRTnIWFu8I+G4o=";
+  };
+  # Optional compile scope in maven-embedder's pom, but its sources reference
+  # it: LogbackConfiguration casts to ch.qos.logback.classic.Level/Logger.
+  logback-classic = fetchMavenArtifact {
+    groupId = "ch.qos.logback";
+    artifactId = "logback-classic";
+    version = "1.2.13";
+    hash = "sha256-k3r7IguR2KOU14vv2/WHxxru0onVguKpHnKn2SFyNx0=";
+  };
+  # Compile-scope transitive of logback-classic: classic.Logger implements
+  # logback-core interfaces, so javac needs core on the classpath to resolve
+  # members on the cast in LogbackConfiguration.
+  logback-core = fetchMavenArtifact {
+    groupId = "ch.qos.logback";
+    artifactId = "logback-core";
+    version = "1.2.13";
+    hash = "sha256-B7FYb68iDAWCHQ8+2OLkF+IUyD9AZB926KkLE0wx/2s=";
+  };
+  # maven-embedder's CLI parsing (CLIManager, MavenCli); pinned as
+  # commonsCliVersion in maven's root pom.
+  commons-cli = fetchMavenArtifact {
+    groupId = "commons-cli";
+    artifactId = "commons-cli";
+    version = "1.11.0";
+    hash = "sha256-j3+GBdaOFb8y22HslOrG/a/FGxvb4eDggCtX0j84d5I=";
+  };
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven";
@@ -489,6 +524,72 @@ stdenvNoCC.mkDerivation (finalAttrs: {
           -exec cp {} build/classes/org/slf4j/simple/ \;
       '';
     });
+
+    maven-embedder = buildJavaPackage {
+      pname = "maven-embedder";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-embedder";
+      # Compile scope in the pom: maven siblings, resolver api/util, the guice
+      # family, javax.inject, jakarta.annotation-api, the plexus jars,
+      # sisu-plexus and slf4j-api — plus two pom-transitives made explicit:
+      # maven-artifact (InvalidRepositoryException import) and sisu-inject
+      # (org.eclipse.sisu.Nullable import, transitive via sisu-plexus).
+      # slf4j-simple and logback-classic are optional compile scope in the pom:
+      # still on the module's own compile classpath, and the sources do
+      # reference them — MavenSlf4jSimpleFriend pokes slf4j-simple's
+      # package-private SimpleLogger/SimpleLoggerFactory (the source-built
+      # jar, like maven-slf4j-provider), LogbackConfiguration casts to
+      # ch.qos.logback.classic classes. commons-cli is the CLI parsing
+      # (CLIManager, MavenCli). The real jar also carries META-INF/sisu/
+      # javax.inject.Named (sisu-maven-plugin; the module has two @Named
+      # components: SettingsXmlConfigurationProcessor,
+      # BootstrapCoreExtensionManager). No resource filtering here.
+      deps = [
+        finalAttrs.passthru.modules.maven-settings
+        finalAttrs.passthru.modules.maven-settings-builder
+        finalAttrs.passthru.modules.maven-core
+        finalAttrs.passthru.modules.maven-plugin-api
+        finalAttrs.passthru.modules.maven-model
+        finalAttrs.passthru.modules.maven-artifact
+        finalAttrs.passthru.modules.maven-model-builder
+        finalAttrs.passthru.modules.maven-builder-support
+        maven-resolver.passthru.modules.maven-resolver-api
+        maven-resolver.passthru.modules.maven-resolver-util
+        finalAttrs.passthru.modules.maven-jline
+        guice
+        guava
+        failureaccess
+        javax-inject
+        jakarta-annotation-api
+        plexus-utils
+        plexus-classworlds
+        sisu.passthru.modules.sisu-plexus
+        sisu.passthru.modules.sisu-inject
+        plexus-sec-dispatcher
+        plexus-cipher
+        plexus-interpolation
+        slf4j-api
+        slf4j-simple
+        logback-classic
+        logback-core
+        commons-cli
+      ];
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.embedder";
+      nativeBuildInputs = [
+        modello
+        annotation-processor-hook
+        maven-pom-hook
+      ];
+      mavenGroupId = "org.apache.maven";
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      # Model + version from maven-embedder/pom.xml's modello-maven-plugin
+      # configuration (goals inherited from the root pom = the hook default);
+      # MavenCli reads the generated CoreExtensionsXpp3Reader.
+      modelloModels = [ "maven-embedder/src/main/mdo/core-extensions.mdo" ];
+      modelloVersion = "1.1.0";
+    };
   };
 
   meta = {

@@ -173,11 +173,11 @@ Built from source:
 - `wagon-provider-api`
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
   transport-file, transport-apache)
-- `maven` — thirteen core modules so far: maven-model, maven-settings,
+- `maven` — all fourteen reactor modules: maven-model, maven-settings,
   maven-repository-metadata, maven-plugin-api, maven-artifact,
   maven-builder-support, maven-settings-builder, maven-model-builder,
   maven-resolver-provider, maven-core, maven-compat, maven-jline,
-  maven-slf4j-provider
+  maven-slf4j-provider, maven-embedder
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
 Maven's own root POM pins) — the full inventory, with per-package
@@ -213,7 +213,8 @@ Things that work but deserve a better solution eventually:
     guice-servlet, servlet-api 2.5, osgi-core, javax-annotation-api,
     cdi-api, junit, junit-jupiter-api, testng, plexus-component-annotations
   - `maven` — guice (classifier "classes"), guava, failureaccess,
-    plexus-component-annotations
+    plexus-component-annotations, jakarta.annotation-api, commons-cli,
+    logback-classic, logback-core
   - `maven-resolver` — gson, httpclient, httpcore, commons-codec
 
   These are ordinary library builds without circularity — candidates for
@@ -258,10 +259,9 @@ pkgs/
 
 ## Roadmap
 
-1. Build the last remaining Maven reactor module (`maven-embedder`)
-2. Build the remaining binary-copied dependencies from source
-3. Build a way to assemble a runtime classpath by aggregating all
+1. Build the remaining binary-copied dependencies from source
+2. Build a way to assemble a runtime classpath by aggregating all
    transitive dependency jars into one place.
-4. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
+3. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`
-5. Feed that `mvn` Maven's own POMs and verify it can build itself
+4. Feed that `mvn` Maven's own POMs and verify it can build itself
