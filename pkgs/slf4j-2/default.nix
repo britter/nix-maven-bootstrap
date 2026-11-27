@@ -42,6 +42,22 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
     };
+
+    # slf4j-simple is not a classpath dependency of anything: maven's
+    # slf4j-provider compiles its same-package subclasses against this jar
+    # and merges the classes into its own jar (the maven dist ships no
+    # separate slf4j-simple). The released jar carries an OSGi manifest
+    # without Automatic-Module-Name; src/main/java9 holds only a module
+    # descriptor, which the builder skips.
+    slf4j-simple = buildJavaPackage {
+      pname = "slf4j-simple";
+      version = "2.0.20";
+      src = finalAttrs.src;
+      subdir = "slf4j-simple";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.slf4j";
+      deps = [ finalAttrs.passthru.modules.slf4j-api ];
+    };
   };
 
   meta = {

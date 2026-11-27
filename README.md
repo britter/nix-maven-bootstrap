@@ -166,23 +166,58 @@ Built from source:
 
 - `plexus-utils`, `plexus-classworlds`, `plexus-interpolation`,
   `plexus-cipher`, `plexus-sec-dispatcher`
-- `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20)
+- `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; slf4j-2
+  also builds slf4j-simple for the maven provider's class merge)
 - `modello` (used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
 - `wagon-provider-api`
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
   transport-file, transport-apache)
-- `maven` — eleven core modules so far: maven-model, maven-settings,
+- `maven` — thirteen core modules so far: maven-model, maven-settings,
   maven-repository-metadata, maven-plugin-api, maven-artifact,
   maven-builder-support, maven-settings-builder, maven-model-builder,
-  maven-resolver-provider, maven-core, maven-compat
+  maven-resolver-provider, maven-core, maven-compat, maven-jline,
+  maven-slf4j-provider
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
-Maven's own root POM pins): the Guice family (`guice`, `guava`,
-`failureaccess`), `plexus-component-annotations`, and a few resolver
-dependencies (`gson`, `httpclient`, `httpcore`, `commons-codec`). Each of
-these is a candidate for building from source later; the point of the
-bootstrap is to shrink that set until Maven no longer needs itself.
+Maven's own root POM pins) — the full inventory, with per-package
+breakdown, is under Known compromises below. The point of the bootstrap is
+to shrink that set until Maven no longer needs itself.
+
+## Known compromises
+
+Things that work but deserve a better solution eventually:
+
+- `maven-slf4j-provider` embeds slf4j-simple by merging the source-built
+  classes into the jar in a `postBuild` step, and the slf4j-simple jar sits
+  on the provider's compile classpath although the pom lists it test-scope.
+  Upstream instead recompiles the slf4j-simple sources into the jar
+  (sources-jar unpack + build-helper add-source). A cleaner fix would be a
+  builder feature for compiling an extra source set (or merging a
+  dependency's classes) declared as a first-class attribute instead of an
+  inline `postBuild` script.
+- The Modello build tool is bootstrapped from binaries: `pkgs/modello`
+  wraps jars fetched from Maven Central (modello-core/-plugins plus their
+  runtime closure — sisu, guice, asm, plexus, slf4j) instead of building
+  Modello from source. Every `.mdo`-generating module depends on it, so it
+  is the one self-referential node left: Modello's own build expects Maven,
+  which is what this flake is trying to produce. Its pinned versions are
+  also independent of the source-built graph (sisu 1.1.2, plexus-utils
+  4.1.0, slf4j 1.7.36, ...). Building Modello from source — or replacing
+  the generated-classes need some other way — would make the bootstrap
+  self-contained.
+- Binary jars sit on the compile classpath of otherwise source-built
+  packages, fetched via `fetchMavenArtifact` and pinned by SRI hash from
+  the versions in the respective root poms:
+  - `sisu` — provided/compile scope of its own build: guice 4.2.3,
+    guice-servlet, servlet-api 2.5, osgi-core, javax-annotation-api,
+    cdi-api, junit, junit-jupiter-api, testng, plexus-component-annotations
+  - `maven` — guice (classifier "classes"), guava, failureaccess,
+    plexus-component-annotations
+  - `maven-resolver` — gson, httpclient, httpcore, commons-codec
+
+  These are ordinary library builds without circularity — candidates for
+  source builds as the graph grows (roadmap item 2).
 
 ## Usage
 
@@ -223,8 +258,7 @@ pkgs/
 
 ## Roadmap
 
-1. Build the remaining Maven reactor modules (`maven-embedder`,
-   `maven-jline`, `maven-slf4j-provider`)
+1. Build the last remaining Maven reactor module (`maven-embedder`)
 2. Build the remaining binary-copied dependencies from source
 3. Build a way to assemble a runtime classpath by aggregating all
    transitive dependency jars into one place.

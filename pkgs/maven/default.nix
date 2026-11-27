@@ -33,6 +33,7 @@
   modello,
   sisu,
   slf4j-api,
+  slf4j-simple,
   maven-resolver,
   annotation-processor-hook,
   maven-pom-hook,
@@ -422,6 +423,71 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # metadata plugin) for the 34 legacy @Component classes; we skip that
       # index — the runtime container falls back to annotation scanning via
       # plexus-component-annotations.
+    });
+
+    maven-jline = buildJavaPackage {
+      pname = "maven-jline";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-jline";
+      # Compile scope in the pom: javax.inject and maven-core (MessageUtils
+      # builds on maven-core's MessageBuilderFactory). org.eclipse.sisu.Priority
+      # on JLineMessageBuilderFactory is transitive via maven-core in maven's
+      # graph; here it's explicit. Despite the name there is no jline
+      # dependency in this module — the org.fusesource.jansi sources are
+      # vendored in-tree, so no jansi/jline jar is on the classpath.
+      deps = [
+        finalAttrs.passthru.modules.maven-core
+        javax-inject
+        sisu.passthru.modules.sisu-inject
+      ];
+      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.jline";
+    };
+
+    maven-slf4j-provider = buildJavaPackage (moduleFinalAttrs: {
+      pname = "maven-slf4j-provider";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = moduleFinalAttrs.pname;
+      # Compile scope in the pom: slf4j-api and maven-jline. slf4j-simple is
+      # test scope there, but the module's own classes are same-package
+      # subclasses of it (MavenSimpleLogger extends SimpleLogger and reads
+      # its package-private LOG_LEVEL_* constants), so the source-built
+      # slf4j-simple jar must be on the compile classpath. maven-core is
+      # transitive via maven-jline (MessageUtils.builder() returns maven-core's
+      # MessageBuilder); here it's explicit.
+      deps = [
+        slf4j-api
+        slf4j-simple
+        finalAttrs.passthru.modules.maven-jline
+        finalAttrs.passthru.modules.maven-core
+      ];
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.apache.maven";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.slf4j.provider";
+      # The dist ships no separate slf4j-simple jar: upstream recompiles
+      # slf4j-simple's sources into this jar (dependency:unpack of the
+      # sources jar + build-helper add-source). Equivalent here: merge the
+      # source-built classes into build/classes before the jar is packed,
+      # minus SimpleServiceProvider — excluded upstream as well, because
+      # this jar registers its own MavenSimpleServiceProvider through
+      # META-INF/services. Only the package's classes are merged, no
+      # META-INF from the slf4j-simple jar. No sisu index either: the
+      # provider registers via ServiceLoader, not javax.inject.
+      postBuild = ''
+        mkdir build/slf4j-simple
+        (
+          cd build/slf4j-simple &&
+          jar -xf ${slf4j-simple}/share/java/slf4j-simple-2.0.20.jar
+        )
+        find build/slf4j-simple/org/slf4j/simple -name '*.class' \
+          ! -name 'SimpleServiceProvider*' \
+          -exec cp {} build/classes/org/slf4j/simple/ \;
+      '';
     });
   };
 

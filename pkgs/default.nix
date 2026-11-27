@@ -85,6 +85,7 @@ let
       sisu
       ;
     slf4j-api = slf4j-2.passthru.modules.slf4j-api;
+    slf4j-simple = slf4j-2.passthru.modules.slf4j-simple;
   };
 in
 {
