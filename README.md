@@ -225,6 +225,8 @@ pkgs/
 1. Build the remaining Maven reactor modules (`maven-embedder`,
    `maven-compat`, `maven-slf4j-provider`)
 2. Build the remaining binary-copied dependencies from source
-3. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
+3. Build a way to assemble a runtime classpath by aggregating all
+   transitive dependency jars into one place.
+4. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`
-4. Feed that `mvn` Maven's own POMs and verify it can build itself
+5. Feed that `mvn` Maven's own POMs and verify it can build itself
