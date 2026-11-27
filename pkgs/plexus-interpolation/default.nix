@@ -17,6 +17,6 @@ buildJavaPackage (finalAttrs: {
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.codehaus.plexus";
 
-  # No deps: pure string-interpolation over the JDK. No automaticModuleName:
-  # the released jar carries none.
+  # No deps: pure string-interpolation over the JDK. No Automatic-Module-Name
+  # in the manifest: the released jar carries none.
 })

@@ -129,7 +129,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         junit-jupiter-api
         testng
       ];
-      automaticModuleName = "org.eclipse.sisu.inject";
+      manifest."Automatic-Module-Name" = "org.eclipse.sisu.inject";
     };
 
     sisu-plexus = buildJavaPackage {
@@ -150,7 +150,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-classworlds
         plexus-utils
       ];
-      automaticModuleName = "org.eclipse.sisu.plexus";
+      manifest."Automatic-Module-Name" = "org.eclipse.sisu.plexus";
     };
   };
 

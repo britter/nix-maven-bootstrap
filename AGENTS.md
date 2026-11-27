@@ -41,9 +41,9 @@ Files are not nixfmt-formatted — don't bulk-reformat.
   (Nix lists arrive space-separated). Unknown attributes are forwarded
   silently: a typo like `modelloModel` produces no error, the hook just
   never sees it.
-- `automaticModuleName` values come from the upstream distribution jars'
-  manifests and are not derivable from the artifactId (e.g.
-  maven-builder-support is `org.apache.maven.v3.builder`). Modello model
+- `manifest."Automatic-Module-Name"` values come from the upstream
+  distribution jars' manifests and are not derivable from the artifactId
+  (e.g. maven-builder-support is `org.apache.maven.v3.builder`). Modello model
   paths and versions come from each module's own `pom.xml`.
 - `module-info.java` is never compiled; multi-release sources
   `src/main/java<N>` compile per release into `META-INF/versions/<N>`.

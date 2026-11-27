@@ -10,7 +10,7 @@
 #     pname = "maven-model";
 #     ...
 #     subdir = finalAttrs.pname;
-#     automaticModuleName = "org.apache.maven.${finalAttrs.pname}";
+#     manifest."Automatic-Module-Name" = "org.apache.maven.${finalAttrs.pname}";
 #   })
 #
 # Attributes consumed by the builder itself:
@@ -22,7 +22,10 @@
 #                         non-standard layout)
 #   deps                  classpath dependencies (default: [])
 #   javaRelease           javac --release for the main sources (default: 8)
-#   automaticModuleName   jar manifest Automatic-Module-Name (default: none)
+#   manifest              extra jar manifest attributes, name -> value,
+#                         written after the builder's prefill of
+#                         Manifest-Version: 1.0, Build-By: Nix and
+#                         Multi-Release: true (default: {})
 #   jarName               installed jar name (default: "${pname}-${version}.jar")
 #   nativeBuildInputs     merged with jdk
 #   resourceFilterVars    attrset of ${placeholder} -> value, substituted in
@@ -61,7 +64,7 @@ let
         "mainSourcesDir"
         "deps"
         "javaRelease"
-        "automaticModuleName"
+        "manifest"
         "jarName"
         "nativeBuildInputs"
         "resourceFilterVars"
@@ -158,13 +161,15 @@ let
 
         mkdir -p $out/share/java
 
+        # jar manifest: fixed prefill, then user entries from the manifest
+        # attribute (attrSet name -> value)
         {
           echo "Manifest-Version: 1.0"
           echo "Build-By: Nix"
           echo "Multi-Release: true"
-          ${lib.optionalString ((args.automaticModuleName or null) != null) ''
-            echo "Automatic-Module-Name: ${args.automaticModuleName}"
-          ''}
+          ${lib.concatStringsSep "\n" (
+            lib.mapAttrsToList (name: value: ''echo "${name}: ${value}"'') (args.manifest or { })
+          )}
           echo ""
         } > build/MANIFEST.MF
 

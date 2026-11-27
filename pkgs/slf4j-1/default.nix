@@ -40,7 +40,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "slf4j-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
-      automaticModuleName = "org.slf4j";
+      manifest."Automatic-Module-Name" = "org.slf4j";
     };
   };
 

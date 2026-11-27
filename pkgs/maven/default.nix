@@ -112,10 +112,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       nativeBuildInputs = [ modello maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
       deps = [ plexus-utils ];
-      # automaticModuleName values are the real ones from the dist jars'
+      # Automatic-Module-Name values are the real ones from the dist jars'
       # manifests (org.apache.maven.v3.<simple-name>, not derivable from the
       # artifactId — e.g. maven-builder-support is just "v3.builder")
-      automaticModuleName = "org.apache.maven.v3.model";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.model";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
       modelloTypes = [
         "java"
@@ -136,7 +136,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       nativeBuildInputs = [ modello maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
       deps = [ plexus-utils ];
-      automaticModuleName = "org.apache.maven.v3.settings";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.settings";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/settings.mdo" ];
       # Goals inherited from the root pom's pluginManagement (java,
       # xpp3-reader, xpp3-writer) = the hook default, so modelloTypes is unset
@@ -157,7 +157,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       deps = [ plexus-utils ];
       nativeBuildInputs = [ modello maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
-      automaticModuleName = "org.apache.maven.v3.repository.metadata";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.repository.metadata";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/metadata.mdo" ];
       # Goals inherited from the root pom's pluginManagement = the hook default
       # Model version from maven-repository-metadata/pom.xml's modello config
@@ -180,7 +180,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ];
       nativeBuildInputs = [ modello maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
-      automaticModuleName = "org.apache.maven.v3.plugin";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.plugin";
       # Only lifecycle.mdo generates code (java/xpp3-reader/xpp3-writer
       # inherited from the root pom); plugin.mdo feeds pre-site xdoc docs
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/lifecycle.mdo" ];
@@ -195,7 +195,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
       deps = [ plexus-utils ];
-      automaticModuleName = "org.apache.maven.v3.artifact";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.artifact";
     };
 
     maven-builder-support = buildJavaPackage {
@@ -205,7 +205,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-builder-support";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
-      automaticModuleName = "org.apache.maven.v3.builder";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.builder";
     };
 
     maven-settings-builder = buildJavaPackage {
@@ -226,7 +226,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       mavenGroupId = "org.apache.maven";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
-      automaticModuleName = "org.apache.maven.v3.settings.builder";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.settings.builder";
     };
 
     maven-model-builder = buildJavaPackage {
@@ -253,7 +253,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         asm
         slf4j-api
       ];
-      automaticModuleName = "org.apache.maven.v3.model.builder";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.model.builder";
       nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
@@ -292,7 +292,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         sisu.passthru.modules.sisu-inject
         slf4j-api
       ];
-      automaticModuleName = "org.apache.maven.v3.resolver.provider";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.resolver.provider";
       nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
@@ -366,7 +366,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-component-annotations
         slf4j-api
       ];
-      automaticModuleName = "org.apache.maven.v3.core";
+      manifest."Automatic-Module-Name" = "org.apache.maven.v3.core";
     };
   };
 

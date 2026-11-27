@@ -31,7 +31,7 @@ buildJavaPackage (finalAttrs: {
     sisu.passthru.modules.sisu-inject
   ];
 
-  # No automaticModuleName: the released jar carries none.
+  # No Automatic-Module-Name in the manifest: the released jar carries none.
 
   # The SettingsSecurity model is generated: src/main/mdo/settings-security.mdo
   # via modello-maven-plugin 1.11, configuration <version>1.0.0</version>.

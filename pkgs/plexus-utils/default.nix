@@ -17,5 +17,5 @@ buildJavaPackage {
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.codehaus.plexus";
 
-  automaticModuleName = "org.codehaus.plexus.util";
+  manifest."Automatic-Module-Name" = "org.codehaus.plexus.util";
 }

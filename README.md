@@ -46,7 +46,7 @@ Two conventions carry the whole design:
 
      nativeBuildInputs = [ maven-pom-hook ];
      mavenGroupId = "org.codehaus.plexus";
-     automaticModuleName = "org.codehaus.plexus.util";
+     manifest."Automatic-Module-Name" = "org.codehaus.plexus.util";
    }
    ```
 
@@ -75,7 +75,7 @@ so arguments can reference each other). Attributes consumed by the builder:
 | `mainSourcesDir` | Java source root, relative to `subdir` | `src/main/java` |
 | `deps` | classpath dependencies | `[]` |
 | `javaRelease` | `javac --release` for the main sources | `8` |
-| `automaticModuleName` | jar manifest `Automatic-Module-Name` | none |
+| `manifest` | extra jar manifest attributes (`name` → `value`), appended to the builder's prefill (`Manifest-Version: 1.0`, `Build-By: Nix`, `Multi-Release: true`) | `{}` |
 | `jarName` | installed jar name | `${pname}-${version}.jar` |
 | `resourceFilterVars` | `${placeholder}` substitutions for the process-resources hook | none |
 
@@ -92,7 +92,8 @@ What the builder handles for you:
 - Generated sources in `build/generated-sources` are picked up automatically,
   so hooks can generate Java before the build phase
 - `src/main/resources` is copied into the jar
-- Manifest with `Multi-Release: true` and optional `Automatic-Module-Name`
+- A prefilled jar manifest (`Manifest-Version: 1.0`, `Build-By: Nix`,
+  `Multi-Release: true`), extended through `manifest`
 
 ## Build hooks
 
@@ -126,7 +127,7 @@ maven-model = buildJavaPackage (moduleFinalAttrs: {
   nativeBuildInputs = [ modello maven-pom-hook ];
   mavenGroupId = "org.apache.maven";
   deps = [ plexus-utils ];
-  automaticModuleName = "org.apache.maven.v3.model";
+  manifest."Automatic-Module-Name" = "org.apache.maven.v3.model";
   modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
   modelloVersion = "4.0.0";
 });

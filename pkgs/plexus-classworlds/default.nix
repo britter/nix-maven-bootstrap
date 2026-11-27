@@ -17,5 +17,5 @@ buildJavaPackage (finalAttrs: {
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.codehaus.plexus";
 
-  automaticModuleName = "org.codehaus.plexus.classworlds";
+  manifest."Automatic-Module-Name" = "org.codehaus.plexus.classworlds";
 })
