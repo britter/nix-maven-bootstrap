@@ -1,5 +1,9 @@
 # Generic builder for Java packages: compiles sources with javac and packs a
-# jar, without Maven or Gradle. Builds on stdenvNoCC.
+# jar, without Maven or Gradle. Builds on stdenvNoCC. The JDK must be one
+# whose jar tool packs reproducibly (sorted entry order, --date timestamps):
+# 17.0.3+ or 19+ — JDK 18 has neither; JDK 8 fails earlier (no javac
+# --release); JDK 9 to 17.0.2 build fine but pack silently non-reproducible
+# jars (filesystem readdir order, wall-clock timestamps).
 #
 # Like mkDerivation, it takes either an attribute set or a
 # `finalAttrs: attrSet` function. The fixpoint is built with
@@ -231,7 +235,18 @@ let
           echo ""
         } > build/MANIFEST.MF
 
+        # Reproducible packing: `jar` stamps every entry with the current
+        # time unless given an explicit --date (ISO-8601). Derive it from
+        # stdenv's SOURCE_DATE_EPOCH, clamped to the zip timestamp floor:
+        # zip dates start at 1980-01-01T00:00:02Z (2-second DOS granularity),
+        # one tick above stdenv's fallback default 315532800. Entry order is
+        # the jar tool's own lexicographic sort, independent of the build
+        # filesystem's readdir order — with the timestamps fixed, the jar
+        # hash depends only on the entry contents.
+        jarEpoch=$(( SOURCE_DATE_EPOCH < 315532802 ? 315532802 : SOURCE_DATE_EPOCH ))
+
         jar --create \
+          --date "$(date -u -d "@''${jarEpoch}" '+%Y-%m-%dT%H:%M:%SZ')" \
           --file $out/share/java/${jarName} \
           --manifest build/MANIFEST.MF \
           -C build/classes .

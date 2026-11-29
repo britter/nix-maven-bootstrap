@@ -25,8 +25,9 @@ metadata — is re-expressed as Nix derivations and setup hooks.
 
 The core primitive is `pkgs/build-java-package`, a generic builder that
 compiles Java sources and packs them into a jar. It works on
-`stdenvNoCC.mkDerivation` and needs only a JDK; there is no Maven or Gradle in
-the build. Its [README](pkgs/build-java-package/README.md) is the reference
+`stdenvNoCC.mkDerivation` and needs only a JDK — 17.0.3+/19+ for
+reproducible jar packing (see the [builder README](pkgs/build-java-package/README.md));
+there is no Maven or Gradle in the build. Its [README](pkgs/build-java-package/README.md) is the reference
 for the builder's attributes, its classpath passthru, and the hook contract.
 
 Two conventions carry the whole design:
@@ -158,8 +159,6 @@ Ordered by impact toward the end goal:
      deps that don't propagate at runtime" becomes expressible:
      maven-slf4j-provider merges the slf4j-simple classes, yet the
      standalone slf4j-simple jar still rides the runtime classpath
-   - reproducible jar packing: `jar --create` embeds the current timestamp;
-     pass `jar --date` (e.g. from `SOURCE_DATE_EPOCH`)
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`
 3. Feed that `mvn` Maven's own POMs and verify it can build itself
