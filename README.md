@@ -207,6 +207,10 @@ Not decided whether this things will be included or not:
    `buildJavaPackage`?
 4. Should additional build phases be added, such as processResources instead
    of attaching this work to pre/postBuild?
+5. Should the GAV (groupId/artifactId/version) concept be modelled more
+   explicitly, e.g. by having `buildMavenPackage` expose `artifactId` and
+   `groupId` options and creating `pname` from these components instead of
+   using pname for `artifactId`?
 
 ## AI Disclosure
 
