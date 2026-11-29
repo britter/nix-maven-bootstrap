@@ -76,4 +76,7 @@ modelloGenerate() {
     done
 }
 
-preBuild+="modelloGenerate"
+# Trailing separator: phase-string hooks appending to the same variable end
+# up concatenated into ONE eval line — a bare append would make the next hook
+# name an argument to this one instead of a second command
+preBuild+=" modelloGenerate;"
