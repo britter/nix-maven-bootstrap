@@ -203,6 +203,10 @@ Not decided whether this things will be included or not:
    (reproducible packing needs the sorted, `--date`-capable jar tool) or the
    builder to ensure reproducible jars by other means (e.g. post-processing
    the archive).
+3. Should annotation processing be a hook or should it be built into
+   `buildJavaPackage`?
+4. Should additional build phases be added, such as processResources instead
+   of attaching this work to pre/postBuild?
 
 ## AI Disclosure
 
