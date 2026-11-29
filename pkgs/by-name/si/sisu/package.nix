@@ -2,7 +2,7 @@
 #
 # Sisu-plexus is the Plexus container compat layer that maven-plugin-api and
 # maven-core compile against; sisu-inject is its compile-time sibling. Like
-# pkgs/maven, this is a multi-module reactor modeled as one project
+# pkgs/by-name/ma/maven, this is a multi-module reactor modeled as one project
 # derivation with the module jars under passthru.modules (keys = artifactIds).
 #
 # guice is provided-scope in both module poms but sits on the compile
@@ -16,7 +16,7 @@
   maven-pom-hook,
   asm,
   javax-inject,
-  slf4j-api,
+  slf4j-api_1,
   plexus-classworlds,
   plexus-utils,
 }:
@@ -120,7 +120,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         guice-servlet
         javax-inject
         javax-annotation-api
-        slf4j-api
+        slf4j-api_1
         servlet-api
         cdi-api
         asm
@@ -143,7 +143,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         finalAttrs.passthru.modules.sisu-inject
         guice
         javax-inject
-        slf4j-api
+        slf4j-api_1
         osgi-core
         junit
         plexus-component-annotations

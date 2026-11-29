@@ -35,7 +35,7 @@
 # Every other attribute is forwarded to the derivation untouched. That is the
 # extension point for setup hooks: adding a hook package to nativeBuildInputs
 # activates it, and hook-specific attributes become environment variables it
-# reads. E.g. the modello hook (pkgs/modello) is activated with
+# reads. E.g. the modello hook (pkgs/by-name/mo/modello) is activated with
 # `nativeBuildInputs = [ modello ];` and configured through modelloModels,
 # modelloTypes, modelloVersion and modelloPluralExceptions — none of which
 # this builder knows about (see the hook's header for their meaning).

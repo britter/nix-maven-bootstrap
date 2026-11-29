@@ -303,7 +303,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-resolver-provider";
       # Compile scope in the pom: built siblings plus the resolver modules
-      # from pkgs/maven-resolver. guice (optional, classifier "classes"),
+      # from pkgs/by-name/ma/maven-resolver. guice (optional, classifier "classes"),
       # guava and failureaccess are runtime-graph declarations — provider's
       # sources import none of them; jcl-over-slf4j is runtime too.
       # slf4j-api comes transitively via maven-resolver-spi, maven-artifact
@@ -416,7 +416,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # ships the org.codehaus.plexus container classes the sources import:
       # PlexusContainer, Context, plexus.logging.*) and the fetched
       # plexus-component-annotations; wagon-provider-api is the one dep
-      # that had to be built first (pkgs/wagon-provider-api).
+      # that had to be built first (pkgs/by-name/wa/wagon-provider-api).
       deps = [
         finalAttrs.passthru.modules.maven-model
         finalAttrs.passthru.modules.maven-model-builder

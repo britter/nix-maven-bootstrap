@@ -1,6 +1,6 @@
 # The Apache Maven Resolver project (github.com/apache/maven-resolver).
 #
-# Like pkgs/maven, this is a multi-module reactor modeled as one project
+# Like pkgs/by-name/ma/maven, this is a multi-module reactor modeled as one project
 # derivation with the module jars under passthru.modules. The main output is
 # a placeholder until it becomes meaningful; the dist assembly will collect
 # the modules, and maven's own maven-resolver-provider module consumes

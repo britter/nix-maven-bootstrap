@@ -14,7 +14,25 @@
       };
     }) inputs.nixpkgs.legacyPackages;
     packages = builtins.mapAttrs (
-      system: pkgs: import ./pkgs { inherit pkgs; }
+      _system: pkgs:
+      let
+        scope = import ./pkgs { inherit pkgs; };
+        # Drop the scope's non-derivation attributes (the makeScope plumbing
+        # and buildJavaPackage).
+        cleaned = builtins.removeAttrs scope [
+          "buildJavaPackage"
+          "callPackage"
+          "newScope"
+          "overrideScope"
+          "packages"
+        ];
+      in
+      # Building the scope selects from pkgs (lib, newScope). On systems
+      # nixpkgs no longer ships (darwin, dropped in 26.11) that evaluation
+      # throws at the scope's own whnf — outside nix flake show's per-leaf
+      # error handling, so it would crash the whole command. Degrade such
+      # systems to an empty set; their packages could not evaluate anyway.
+      if (builtins.tryEval (builtins.attrNames cleaned)).success then cleaned else { }
     ) inputs.nixpkgs.legacyPackages;
   };
 }

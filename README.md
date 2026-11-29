@@ -38,7 +38,7 @@ Two conventions carry the whole design:
    `$out/share/java/*`:
 
    ```nix
-   # pkgs/plexus-utils/default.nix
+   # pkgs/by-name/pl/plexus-utils/package.nix
    buildJavaPackage {
      pname = "plexus-utils";
      version = "3.6.4";
@@ -111,10 +111,10 @@ into that contract.
 
 | Hook | Runs | Purpose |
 |---|---|---|
-| [`pkgs/modello`](pkgs/modello) | `preBuild` | Generates Java sources from `.mdo` models with the [Modello](https://codehaus-plexus.github.io/modello/) CLI, e.g. the `maven-model` / `maven-settings` classes. Configured via `modelloModels`, `modelloVersion`, `modelloTypes`, `modelloPluralExceptions`. |
-| [`pkgs/annotation-processor-hook`](pkgs/annotation-processor-hook) | sets javac flags | Runs explicit annotation processors during the main compilation (replacing the builder's default `-proc:none`), e.g. the Sisu `SisuIndexAPT6` component indexer. Processor jars go on `-processorpath` only, not on the compile classpath. |
-| [`pkgs/maven-pom-hook`](pkgs/maven-pom-hook) | `postBuild` | Writes `META-INF/maven/<groupId>/<artifactId>/pom.properties` and copies the module's `pom.xml` into the jar, exactly as `maven-jar-plugin` does for upstream jars. This is what Maven's runtime reads for its own version. |
-| [`pkgs/process-resources-hook`](pkgs/process-resources-hook) | `postBuild` | Substitutes `${placeholder}` tokens in text resources (Maven's process-resources filtering), e.g. `maven-core`'s `build.properties` for the `mvn -version` banner. Configured via `resourceFilterVars`. |
+| [`pkgs/by-name/mo/modello`](pkgs/by-name/mo/modello) | `preBuild` | Generates Java sources from `.mdo` models with the [Modello](https://codehaus-plexus.github.io/modello/) CLI, e.g. the `maven-model` / `maven-settings` classes. Configured via `modelloModels`, `modelloVersion`, `modelloTypes`, `modelloPluralExceptions`. |
+| [`pkgs/by-name/an/annotation-processor-hook`](pkgs/by-name/an/annotation-processor-hook) | sets javac flags | Runs explicit annotation processors during the main compilation (replacing the builder's default `-proc:none`), e.g. the Sisu `SisuIndexAPT6` component indexer. Processor jars go on `-processorpath` only, not on the compile classpath. |
+| [`pkgs/by-name/ma/maven-pom-hook`](pkgs/by-name/ma/maven-pom-hook) | `postBuild` | Writes `META-INF/maven/<groupId>/<artifactId>/pom.properties` and copies the module's `pom.xml` into the jar, exactly as `maven-jar-plugin` does for upstream jars. This is what Maven's runtime reads for its own version. |
+| [`pkgs/by-name/pr/process-resources-hook`](pkgs/by-name/pr/process-resources-hook) | `postBuild` | Substitutes `${placeholder}` tokens in text resources (Maven's process-resources filtering), e.g. `maven-core`'s `build.properties` for the `mvn -version` banner. Configured via `resourceFilterVars`. |
 
 For example, `maven-model` uses the Modello hook like this:
 
@@ -159,14 +159,17 @@ content-addressed, every module unpacks the same store path.
 
 ## Current status
 
-All packages live under `pkgs/`, one directory each, wired together in
-`pkgs/default.nix`.
+Packages live in `pkgs/by-name/<first two letters>/<name>/package.nix`, one
+directory per upstream project, and are discovered automatically: every such
+directory becomes a flake package, and each package's `callPackage` arguments
+resolve from nixpkgs plus the repo's own scope. `pkgs/default.nix` holds the
+only manual wiring (the builder and the slf4j module-jar aliases).
 
 Built from source:
 
 - `plexus-utils`, `plexus-classworlds`, `plexus-interpolation`,
   `plexus-cipher`, `plexus-sec-dispatcher`
-- `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; slf4j-2
+- `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; slf4j_2
   also builds slf4j-simple for the maven provider's class merge)
 - `modello` (used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
@@ -196,7 +199,7 @@ Things that work but deserve a better solution eventually:
   builder feature for compiling an extra source set (or merging a
   dependency's classes) declared as a first-class attribute instead of an
   inline `postBuild` script.
-- The Modello build tool is bootstrapped from binaries: `pkgs/modello`
+- The Modello build tool is bootstrapped from binaries: `pkgs/by-name/mo/modello`
   wraps jars fetched from Maven Central (modello-core/-plugins plus their
   runtime closure — sisu, guice, asm, plexus, slf4j) instead of building
   Modello from source. Every `.mdo`-generating module depends on it, so it
@@ -244,17 +247,15 @@ gives you the individual module jars of a reactor project.
 
 ```
 pkgs/
+├── by-name/                 auto-discovered packages (by-name-overlay.nix)
+│   ├── an/annotation-processor-hook/
+│   ├── ma/maven/            one directory per upstream project; the two-letter
+│   ├── ma/maven-pom-hook/   shard is the name's first two letters
+│   ├── mo/modello/
+│   ├── pl/plexus-utils/
+│   └── ...
 ├── build-java-package/      the generic builder
-├── modello/                 hooks: setup-hook.sh + tool/package
-├── annotation-processor-hook/
-├── maven-pom-hook/
-├── process-resources-hook/
-├── plexus-utils/            one directory per upstream project
-├── plexus-classworlds/
-├── ...
-├── maven-resolver/
-├── maven/
-└── default.nix              wires the graph together
+└── default.nix              scope wiring: builder + slf4j module-jar aliases
 ```
 
 ## Roadmap

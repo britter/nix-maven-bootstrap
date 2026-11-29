@@ -22,19 +22,22 @@ Files are not nixfmt-formatted — don't bulk-reformat.
 
 ## Package conventions
 
-- One directory per upstream project under `pkgs/`; multi-module reactors
+- One directory per upstream project under `pkgs/by-name/`; multi-module reactors
   (`maven`, `maven-resolver`, `sisu`) are one project derivation with module
   jars under `passthru.modules.<artifactId>`. Modules cross-reference
   siblings via `finalAttrs.passthru.modules.<name>`.
-- New package: create `pkgs/<name>/default.nix`, wire it into
-  `pkgs/default.nix` with explicit `inherit`s. `callPackage` fills nixpkgs
-  helpers like `fetchMavenArtifact` (defined in nixpkgs, not here).
+- New package: create `pkgs/by-name/<first two letters>/<name>/package.nix`,
+  done — no wiring edit. `callPackage` fills nixpkgs helpers like
+  `fetchMavenArtifact` (defined in nixpkgs, not here) and resolves repo-local
+  siblings by name; `pkgs/default.nix` is the only wiring left (the builder
+  and the slf4j module-jar aliases, see the `deps` bullet below).
 - Jars install to `$out/share/java`, never `lib/`. The compile classpath is
   built from each `deps` entry's `share/java/*`.
 - `deps` mirrors the module pom's compile scope exactly: Maven transitivity
   is flattened by hand (transitives become explicit; test-scope deps are
-  omitted). Two slf4j versions exist — `slf4j-1` for sisu, `slf4j-2` for
-  maven/maven-resolver.
+  omitted). Two slf4j versions exist — `slf4j_1` for sisu (arg
+  `slf4j-api_1`), `slf4j_2` for maven/maven-resolver (args `slf4j-api`,
+  `slf4j-simple`).
 - Every Java package needs `maven-pom-hook` in `nativeBuildInputs` and a
   `mavenGroupId`; the hook fails the build without it.
 - Hook configuration is derivation attributes forwarded to the environment

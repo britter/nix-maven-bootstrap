@@ -1,110 +1,34 @@
-{ pkgs, ... }:
+# Scope wiring for the packages auto-discovered from pkgs/by-name (see
+# by-name-overlay.nix): every by-name/<shard>/<name>/package.nix becomes an
+# attribute of this scope, and each package's callPackage arguments resolve
+# from nixpkgs overlaid with the scope itself. Repo-local packages therefore
+# depend on each other by attribute name, with no manual wiring. Scope
+# attributes win over nixpkgs on name collision — this is what makes e.g.
+# `modello` resolve to this repo's Modello build, not nixpkgs'.
+#
+# The scope body below is the complete set of attributes that by-name cannot
+# express:
+#
+# - buildJavaPackage is the generic builder (pkgs/build-java-package), a
+#   function rather than a derivation, so it is wired here once and filtered
+#   out of the flake's packages output (flake.nix).
+# - The slf4j module jars that other packages compile against are reactor
+#   members (passthru.modules of the slf4j projects), not packages of their
+#   own. callPackage resolves arguments by name, so the slf4j version is part
+#   of the name: sisu compiles against 1.7.36 (its 1.1.2 pins it), maven and
+#   maven-resolver against 2.x.
+{ pkgs }:
 let
-  modello = pkgs.callPackage ./modello { };
+  lib = pkgs.lib;
 
-  # Toolchain prefix; package attributes are supplied at the call site
-  buildJavaPackage = import ./build-java-package {
-    inherit (pkgs) lib stdenvNoCC jdk;
-  };
-
-  annotation-processor-hook = pkgs.callPackage ./annotation-processor-hook { };
-
-  maven-pom-hook = pkgs.callPackage ./maven-pom-hook { };
-
-  process-resources-hook = pkgs.callPackage ./process-resources-hook { };
-
-  javax-inject = pkgs.callPackage ./javax-inject {
-    inherit buildJavaPackage maven-pom-hook;
-  };
-
-  asm = pkgs.callPackage ./asm {
-    inherit buildJavaPackage maven-pom-hook;
-  };
-
-  slf4j-1 = pkgs.callPackage ./slf4j-1 { inherit buildJavaPackage maven-pom-hook; };
-  slf4j-2 = pkgs.callPackage ./slf4j-2 { inherit buildJavaPackage maven-pom-hook; };
-
-  plexus-utils = pkgs.callPackage ./plexus-utils {
-    inherit buildJavaPackage maven-pom-hook;
-  };
-
-  plexus-classworlds = pkgs.callPackage ./plexus-classworlds {
-    inherit buildJavaPackage maven-pom-hook;
-  };
-
-  sisu = pkgs.callPackage ./sisu {
-    inherit buildJavaPackage maven-pom-hook asm javax-inject plexus-classworlds plexus-utils;
-    slf4j-api = slf4j-1.passthru.modules.slf4j-api;
-  };
-
-  maven-resolver = pkgs.callPackage ./maven-resolver {
-    inherit buildJavaPackage maven-pom-hook javax-inject annotation-processor-hook sisu;
-    slf4j-api = slf4j-2.passthru.modules.slf4j-api;
-  };
-
-  plexus-interpolation = pkgs.callPackage ./plexus-interpolation {
-    inherit buildJavaPackage maven-pom-hook;
-  };
-
-  plexus-cipher = pkgs.callPackage ./plexus-cipher {
-    inherit buildJavaPackage maven-pom-hook javax-inject sisu;
-  };
-
-  plexus-sec-dispatcher = pkgs.callPackage ./plexus-sec-dispatcher {
-    inherit
-      buildJavaPackage
-      modello
-      maven-pom-hook
-      javax-inject
-      plexus-cipher
-      plexus-utils
-      sisu
-      ;
-  };
-
-  wagon-provider-api = pkgs.callPackage ./wagon-provider-api {
-    inherit buildJavaPackage maven-pom-hook plexus-utils;
-  };
-
-  maven = pkgs.callPackage ./maven {
-    inherit
-      asm
-      javax-inject
-      maven-resolver
-      plexus-utils
-      plexus-classworlds
-      plexus-interpolation
-      plexus-cipher
-      plexus-sec-dispatcher
-      wagon-provider-api
-      buildJavaPackage
-      modello
-      annotation-processor-hook
-      maven-pom-hook
-      process-resources-hook
-      sisu
-      ;
-    slf4j-api = slf4j-2.passthru.modules.slf4j-api;
-    slf4j-simple = slf4j-2.passthru.modules.slf4j-simple;
-  };
+  byName = import ./by-name-overlay.nix ./by-name;
 in
-{
-  inherit
-    annotation-processor-hook
-    maven-pom-hook
-    javax-inject
-    asm
-    slf4j-1
-    slf4j-2
-    maven-resolver
-    plexus-utils
-    modello
-    plexus-classworlds
-    sisu
-    plexus-interpolation
-    plexus-cipher
-    plexus-sec-dispatcher
-    wagon-provider-api
-    maven
-    ;
-}
+lib.makeScope pkgs.newScope (
+  self: {
+    buildJavaPackage = pkgs.callPackage ./build-java-package { };
+
+    slf4j-api = self.slf4j_2.passthru.modules.slf4j-api;
+    slf4j-simple = self.slf4j_2.passthru.modules.slf4j-simple;
+    slf4j-api_1 = self.slf4j_1.passthru.modules.slf4j-api;
+  } // byName self
+)
