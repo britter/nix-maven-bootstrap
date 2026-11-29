@@ -159,7 +159,8 @@ Ordered by impact toward the end goal:
      maven-slf4j-provider merges the slf4j-simple classes, yet the
      standalone slf4j-simple jar still rides the runtime classpath
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
-   configuration) so Nix produces a working `mvn`
+   configuration) so Nix produces a working `mvn`. This requires solving
+   item 6 first.
 3. Feed that `mvn` Maven's own POMs and verify it can build itself
 4. Build the remaining binary-copied dependencies from source — all
    ordinary library builds without circularity. Inventory, pinned by SRI
