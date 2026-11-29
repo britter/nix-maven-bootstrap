@@ -26,88 +26,31 @@ metadata — is re-expressed as Nix derivations and setup hooks.
 The core primitive is `pkgs/build-java-package`, a generic builder that
 compiles Java sources and packs them into a jar. It works on
 `stdenvNoCC.mkDerivation` and needs only a JDK; there is no Maven or Gradle in
-the build.
+the build. Its [README](pkgs/build-java-package/README.md) is the reference
+for the builder's attributes, its classpath passthru, and the hook contract.
 
 Two conventions carry the whole design:
 
 1. **Jars go to `$out/share/java`.** Every Java package installs its jar(s)
    there, like a library header in a C package.
-2. **`deps` builds the classpath.** The `deps` attribute lists dependency
-   packages. They are funneled into the build inputs, and the builder
+2. **Dependencies build the classpaths.** The `compileDependencies`
+   attribute lists the packages javac compiles against, and the builder
    constructs the compile-time classpath from each dependency's
-   `$out/share/java/*`:
-
-   ```nix
-   # pkgs/by-name/pl/plexus-utils/package.nix
-   buildJavaPackage {
-     pname = "plexus-utils";
-     version = "3.6.4";
-     src = fetchFromGitHub { ... };
-
-     nativeBuildInputs = [ maven-pom-hook ];
-     mavenGroupId = "org.codehaus.plexus";
-     manifest."Automatic-Module-Name" = "org.codehaus.plexus.util";
-   }
-   ```
-
-   and, for a package with dependencies:
-
-   ```nix
-   buildJavaPackage {
-     pname = "maven-artifact";
-     # ...
-     deps = [ plexus-utils ];
-   }
-   ```
-
-   This replaces Maven's transitive dependency resolution with the Nix
-   dependency graph: a package sees exactly what it declares, and the
-   resolution of what that implies happens in Nix.
-
-The builder behaves like `mkDerivation`: it takes an attribute set or a
-`finalAttrs: ...` function (the fixpoint runs through `lib.makeExtensible`,
-so arguments can reference each other). Attributes consumed by the builder:
-
-| Attribute | Meaning | Default |
-|---|---|---|
-| `src`, `pname`, `version` | as in `mkDerivation` | |
-| `subdir` | subdirectory of the checkout to build | `""` |
-| `mainSourcesDir` | Java source root, relative to `subdir` | `src/main/java` |
-| `deps` | classpath dependencies | `[]` |
-| `javaRelease` | `javac --release` for the main sources | `8` |
-| `manifest` | extra jar manifest attributes (`name` → `value`), appended to the builder's prefill (`Manifest-Version: 1.0`, `Build-By: Nix`, `Multi-Release: true`) | `{}` |
-| `jarName` | installed jar name | `${pname}-${version}.jar` |
-| `resourceFilterVars` | `${placeholder}` substitutions for the process-resources hook | none |
-
-Everything else is forwarded to the derivation untouched. That forwarding is
-the extension point for build hooks (below): hook-specific attributes become
-environment variables the hook reads.
-
-What the builder handles for you:
-
-- Maven standard layout (`src/main/java`), plus multi-release sources under
-  `src/main/java<N>`, compiled per release into `META-INF/versions/<N>`
-- `module-info.java` is never compiled (consumers here run on the classpath;
-  a JPMS descriptor only compiles as a whole module)
-- Generated sources in `build/generated-sources` are picked up automatically,
-  so hooks can generate Java before the build phase
-- `src/main/resources` is copied into the jar
-- A prefilled jar manifest (`Manifest-Version: 1.0`, `Build-By: Nix`,
-  `Multi-Release: true`), extended through `manifest`
+   `$out/share/java/*`; `runtimeDependencies` lists packages only the
+   runtime graph needs. This replaces Maven's transitive dependency
+   resolution with the Nix dependency graph: a package sees exactly what it
+   declares, and the resolution of what that implies happens in Nix.
 
 ## Build hooks
 
-Hooks are ordinary Nix packages containing a `setup-hook.sh` that registers
-itself in a stdenv phase hook. Adding the hook package to
-`nativeBuildInputs` activates it; its configuration is passed as derivation
-attributes, which arrive in the hook as environment variables (Nix list
-attributes arrive space-separated).
-
-This keeps `buildJavaPackage` generic: the builder does not know about
-Modello, Sisu, or Maven metadata. It only guarantees a contract —
-`runHook preBuild`/`postBuild` around compilation, sources read from
-`build/generated-sources`, jar packed from `build/classes` — and hooks plug
-into that contract.
+The builder knows nothing about Modello, Sisu, or Maven metadata — that is
+expressed as *hooks*: ordinary Nix packages containing a `setup-hook.sh` that
+registers in a stdenv phase hook. The activation and configuration mechanics
+and the builder-side contract (`preBuild`/`postBuild`, generated sources,
+jar packing) are documented in the
+[builder README](pkgs/build-java-package/README.md#build-hooks); each hook
+documents its own configuration attributes in its file-header comment. The
+hooks in this repo:
 
 | Hook | Runs | Purpose |
 |---|---|---|
@@ -115,27 +58,6 @@ into that contract.
 | [`pkgs/by-name/an/annotation-processor-hook`](pkgs/by-name/an/annotation-processor-hook) | sets javac flags | Runs explicit annotation processors during the main compilation (replacing the builder's default `-proc:none`), e.g. the Sisu `SisuIndexAPT6` component indexer. Processor jars go on `-processorpath` only, not on the compile classpath. |
 | [`pkgs/by-name/ma/maven-pom-hook`](pkgs/by-name/ma/maven-pom-hook) | `postBuild` | Writes `META-INF/maven/<groupId>/<artifactId>/pom.properties` and copies the module's `pom.xml` into the jar, exactly as `maven-jar-plugin` does for upstream jars. This is what Maven's runtime reads for its own version. |
 | [`pkgs/by-name/pr/process-resources-hook`](pkgs/by-name/pr/process-resources-hook) | `postBuild` | Substitutes `${placeholder}` tokens in text resources (Maven's process-resources filtering), e.g. `maven-core`'s `build.properties` for the `mvn -version` banner. Configured via `resourceFilterVars`. |
-
-For example, `maven-model` uses the Modello hook like this:
-
-```nix
-maven-model = buildJavaPackage (moduleFinalAttrs: {
-  pname = "maven-model";
-  version = finalAttrs.version;
-  src = finalAttrs.src;
-  subdir = moduleFinalAttrs.pname;
-  nativeBuildInputs = [ modello maven-pom-hook ];
-  mavenGroupId = "org.apache.maven";
-  deps = [ plexus-utils ];
-  manifest."Automatic-Module-Name" = "org.apache.maven.v3.model";
-  modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
-  modelloVersion = "4.0.0";
-});
-```
-
-`modelloModels` and `modelloVersion` mean nothing to `buildJavaPackage`;
-they are forwarded to the derivation and picked up by the Modello hook's
-environment. A new hook needs no changes to the builder.
 
 ## Multi-module projects
 
@@ -149,7 +71,7 @@ passthru.modules = {
   maven-model = buildJavaPackage { ... };
   maven-settings = buildJavaPackage {
     # ...
-    deps = [ plexus-utils finalAttrs.passthru.modules.maven-model ];
+    compileDependencies = [ plexus-utils finalAttrs.passthru.modules.maven-model ];
   };
 };
 ```
@@ -199,8 +121,9 @@ nix build .#plexus-utils
 # a module of the maven reactor
 nix build .#maven.passthru.modules.maven-core
 
-# the maven project derivation (currently a placeholder collecting the
-# module jars under $out/lib, until the distribution assembly exists)
+# the maven project derivation: collects every module jar plus every
+# dependency jar (the runtime classpath closure) under $out/lib — the raw
+# material for the distribution assembly
 nix build .#maven
 ```
 
@@ -218,7 +141,7 @@ pkgs/
 │   ├── mo/modello/
 │   ├── pl/plexus-utils/
 │   └── ...
-├── build-java-package/      the generic builder
+├── build-java-package/      the generic builder (README.md: builder reference)
 └── default.nix              scope wiring: builder + slf4j module-jar aliases
 ```
 
@@ -227,14 +150,14 @@ pkgs/
 Ordered by impact toward the end goal:
 
 1. Builder work in `buildJavaPackage`:
-   - assemble a runtime classpath by aggregating all transitive dependency
-     jars into one place (today every consumer rebuilds the compile
-     classpath from `deps`)
    - a first-class attribute for compiling an extra source set (or merging
      a dependency's classes), replacing `maven-slf4j-provider`'s inline
      `postBuild` class merge — upstream recompiles the slf4j-simple sources
      into the jar via sources-jar unpack + build-helper add-source, with
-     slf4j-simple test-scope in the pom
+     slf4j-simple test-scope in the pom. This is also where "compile-only
+     deps that don't propagate at runtime" becomes expressible:
+     maven-slf4j-provider merges the slf4j-simple classes, yet the
+     standalone slf4j-simple jar still rides the runtime classpath
    - reproducible jar packing: `jar --create` embeds the current timestamp;
      pass `jar --date` (e.g. from `SOURCE_DATE_EPOCH`)
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
@@ -260,6 +183,10 @@ Ordered by impact toward the end goal:
    plexus-utils 4.1.0, slf4j 1.7.36, ...) are independent of the
    source-built graph; a source build collapses that divergence and makes
    the bootstrap self-contained.
+6. Handle runtime classpath aggregation for binary dependencies fetched
+   with `fetchMavenArtifact`. Either the transitive dependency graph is
+   derived somehow and those artifacts are fetched explicitly, or all
+   binary dependencies are converted to source dependencies as per item 4.
 
 ## AI Disclosure
 

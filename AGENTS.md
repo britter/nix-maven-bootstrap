@@ -30,12 +30,15 @@ Files are not nixfmt-formatted — don't bulk-reformat.
   done — no wiring edit. `callPackage` fills nixpkgs helpers like
   `fetchMavenArtifact` (defined in nixpkgs, not here) and resolves repo-local
   siblings by name; `pkgs/default.nix` is the only wiring left (the builder
-  and the slf4j module-jar aliases, see the `deps` bullet below).
+  and the slf4j module-jar aliases, see the `compileDependencies` bullet
+  below).
 - Jars install to `$out/share/java`, never `lib/`. The compile classpath is
-  built from each `deps` entry's `share/java/*`.
-- `deps` mirrors the module pom's compile scope exactly: Maven transitivity
-  is flattened by hand (transitives become explicit; test-scope deps are
-  omitted). Two slf4j versions exist — `slf4j_1` for sisu (arg
+  built from each `compileDependencies` entry's `share/java/*`.
+- `compileDependencies` mirrors the module pom's compile scope exactly:
+  Maven transitivity is flattened by hand (transitives become explicit;
+  test-scope deps are omitted). Jars needed only at runtime go in
+  `runtimeDependencies` instead — off javac's classpath, still in the
+  runtime closure. Two slf4j versions exist — `slf4j_1` for sisu (arg
   `slf4j-api_1`), `slf4j_2` for maven/maven-resolver (args `slf4j-api`,
   `slf4j-simple`).
 - Every Java package needs `maven-pom-hook` in `nativeBuildInputs` and a
@@ -51,14 +54,19 @@ Files are not nixfmt-formatted — don't bulk-reformat.
 - `module-info.java` is never compiled; multi-release sources
   `src/main/java<N>` compile per release into `META-INF/versions/<N>`.
 - Binary-jar stopgaps (`guice`, `guava`, ...) use `fetchMavenArtifact`
-  pinned by SRI hash. The point of the bootstrap is to replace them with
-  source builds (see Roadmap in README) — don't add new ones casually.
+  pinned by SRI hash. A stopgap is a leaf in the runtime classpath: its
+  transitives must be hand-resolved from the artifact's pom into the
+  consuming dependency lists, including runtime-only ones javac will not
+  catch (see Roadmap item 6 in the README). The point of the bootstrap is
+  to replace them with source builds (Roadmap item 4) — don't add new ones
+  casually.
 
 ## Pointers
 
-- `README.md` is the authoritative design doc: `buildJavaPackage` attribute
-  reference, hook contracts, reactor pattern. Read it before touching the
-  builder or hooks.
+- `pkgs/build-java-package/README.md` is the builder reference: attributes,
+  classpath passthru, hook contract. The root `README.md` is the project
+  doc: design story, reactor pattern, status, roadmap. Read both before
+  touching the builder or hooks.
 - Design rationale lives in file-header comments at the point of use; keep
   that style in new packages.
 - Commits: `<component>: lowercase summary` (e.g. `maven: build maven-core

@@ -115,7 +115,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "org.eclipse.sisu.inject";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
-      deps = [
+      compileDependencies = [
         guice
         guice-servlet
         javax-inject
@@ -139,7 +139,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "org.eclipse.sisu.plexus";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.sisu-inject
         guice
         javax-inject

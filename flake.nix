@@ -21,6 +21,7 @@
         # and buildJavaPackage).
         cleaned = builtins.removeAttrs scope [
           "buildJavaPackage"
+          "classpathOrder"
           "callPackage"
           "newScope"
           "overrideScope"

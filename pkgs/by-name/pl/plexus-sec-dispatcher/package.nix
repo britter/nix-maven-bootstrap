@@ -24,7 +24,7 @@ buildJavaPackage (finalAttrs: {
 
   # provided-scope in the pom; plexus-utils also backs the modello-generated
   # Xpp3 reader/writer (org.codehaus.plexus.util.xml.pull)
-  deps = [
+  compileDependencies = [
     plexus-cipher
     plexus-utils
     javax-inject

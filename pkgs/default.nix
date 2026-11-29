@@ -25,7 +25,19 @@ let
 in
 lib.makeScope pkgs.newScope (
   self: {
-    buildJavaPackage = pkgs.callPackage ./build-java-package { };
+    # Wired with the scope's callPackage (not pkgs') so scope helpers like
+    # classpathOrder reach the builder.
+    buildJavaPackage = self.callPackage ./build-java-package { };
+
+    # Canonical order for classpath entries: sorted by pname-version, so the
+    # order of a dependency declaration cannot change the classpath (and
+    # with it, the derivation). Classpath order is otherwise meaningless:
+    # no single classpath here carries duplicate classes, and the
+    # distribution's lib/ is globbed at runtime. Overlapping jars on one
+    # classpath are a graph bug to fix, not an ordering knob.
+    classpathOrder = lib.sort (a: b:
+      "${a.pname or ""}-${a.version or ""}" < "${b.pname or ""}-${b.version or ""}"
+    );
 
     slf4j-api = self.slf4j_2.passthru.modules.slf4j-api;
     slf4j-simple = self.slf4j_2.passthru.modules.slf4j-simple;

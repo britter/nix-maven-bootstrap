@@ -10,7 +10,7 @@
 #     maven-model = buildJavaPackage { ... };
 #     maven-settings = buildJavaPackage {
 #       ...
-#       deps = [ plexus-utils finalAttrs.passthru.modules.maven-model ];
+#       compileDependencies = [ plexus-utils finalAttrs.passthru.modules.maven-model ];
 #     };
 #   };
 #
@@ -19,6 +19,7 @@
 {
   lib,
   stdenvNoCC,
+  classpathOrder,
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
@@ -130,13 +131,19 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     # The monorepo source, until this becomes the real distribution assembly
     ln -s ${finalAttrs.src} $out/src
 
-    # Module jars: referencing finalAttrs.passthru.modules here makes this
-    # derivation depend on every module — the same dependency edge the future
-    # distribution assembly will keep using.
-    ${lib.concatStringsSep "\n" (
-      lib.mapAttrsToList (
-        name: module: "ln -s ${module}/share/java/*.jar $out/lib/"
-      ) finalAttrs.passthru.modules
+    # The runtime jar set: every module jar plus every module's runtime
+    # classpath (which holds the dep jars, not the roots themselves) — the
+    # transitive closure of the whole reactor, the "one place" the roadmap
+    # asks for. Referencing finalAttrs.passthru.modules here makes this
+    # derivation depend on every module — the same dependency edge the
+    # future distribution assembly will keep using.
+    ${lib.concatMapStringsSep "\n" (p: "ln -s ${p}/share/java/*.jar $out/lib/") (
+      classpathOrder (
+        lib.unique (
+          lib.attrValues finalAttrs.passthru.modules
+          ++ lib.concatMap (m: m.passthru.runtimeClasspath) (lib.attrValues finalAttrs.passthru.modules)
+        )
+      )
     )}
   '';
 
@@ -148,7 +155,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = moduleFinalAttrs.pname;
       nativeBuildInputs = [ modello maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
-      deps = [ plexus-utils ];
+      compileDependencies = [ plexus-utils ];
       # Automatic-Module-Name values are the real ones from the dist jars'
       # manifests (org.apache.maven.v3.<simple-name>, not derivable from the
       # artifactId — e.g. maven-builder-support is just "v3.builder")
@@ -172,7 +179,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = moduleFinalAttrs.pname;
       nativeBuildInputs = [ modello maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
-      deps = [ plexus-utils ];
+      compileDependencies = [ plexus-utils ];
       manifest."Automatic-Module-Name" = "org.apache.maven.v3.settings";
       modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/settings.mdo" ];
       # Goals inherited from the root pom's pluginManagement (java,
@@ -191,7 +198,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = moduleFinalAttrs.pname;
       # maven-resolver-api is test-scope in this module's pom, so the compile
       # classpath needs no resolver jar
-      deps = [ plexus-utils ];
+      compileDependencies = [ plexus-utils ];
       nativeBuildInputs = [ modello maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
       manifest."Automatic-Module-Name" = "org.apache.maven.v3.repository.metadata";
@@ -208,7 +215,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = moduleFinalAttrs.pname;
       # First cross-referenced module: its sibling jars come from the
       # project's passthru.modules
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-model
         finalAttrs.passthru.modules.maven-artifact
         plexus-utils
@@ -231,7 +238,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-artifact";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
-      deps = [ plexus-utils ];
+      compileDependencies = [ plexus-utils ];
       manifest."Automatic-Module-Name" = "org.apache.maven.v3.artifact";
     };
 
@@ -251,7 +258,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-settings-builder";
       # junit-jupiter-api is test scope in this module's pom
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-settings
         finalAttrs.passthru.modules.maven-builder-support
         plexus-utils
@@ -279,7 +286,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # The real jar also carries META-INF/sisu/javax.inject.Named (sisu-
       # maven-plugin); we skip that index — sisu falls back to classpath
       # scanning at runtime.
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-model
         finalAttrs.passthru.modules.maven-artifact
         finalAttrs.passthru.modules.maven-builder-support
@@ -310,7 +317,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # via maven-model-builder, maven-builder-support via model-builder's
       # ModelSource signatures, resolver-named-locks via resolver-impl — in
       # maven's graph those are transitive; here they're explicit.
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-model
         finalAttrs.passthru.modules.maven-model-builder
         finalAttrs.passthru.modules.maven-builder-support
@@ -342,9 +349,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-core";
       # Compile scope in the pom: every built maven sibling, the built
-      # resolver modules, built sisu/plexus jars, built asm — plus the
-      # guice family (guice with "classes" classifier, guava, failureaccess)
-      # and plexus-component-annotations, all fetched. commons-jxpath and
+      # resolver modules, built sisu/plexus jars, built asm — plus guice
+      # (with "classes" classifier) and plexus-component-annotations, all
+      # fetched. guava and failureaccess are compile scope in the pom too,
+      # but the sources import neither — they are the runtime-graph
+      # companions of guice, so runtimeDependencies. commons-jxpath and
       # commons-io are test scope in the pom. The real jar also carries
       # META-INF/sisu/javax.inject.Named (sisu-maven-plugin), which we skip.
       # toolchains.mdo generates the toolchain model classes (model version
@@ -374,7 +383,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
       modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];
       modelloVersion = "1.1.0";
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-model
         finalAttrs.passthru.modules.maven-settings
         finalAttrs.passthru.modules.maven-settings-builder
@@ -392,8 +401,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         sisu.passthru.modules.sisu-inject
         asm
         guice
-        guava
-        failureaccess
         javax-inject
         plexus-utils
         plexus-classworlds
@@ -402,6 +409,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-sec-dispatcher
         plexus-component-annotations
         slf4j-api
+      ];
+      runtimeDependencies = [
+        guava
+        failureaccess
       ];
       manifest."Automatic-Module-Name" = "org.apache.maven.v3.core";
     };
@@ -417,7 +428,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # PlexusContainer, Context, plexus.logging.*) and the fetched
       # plexus-component-annotations; wagon-provider-api is the one dep
       # that had to be built first (pkgs/by-name/wa/wagon-provider-api).
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-model
         finalAttrs.passthru.modules.maven-model-builder
         finalAttrs.passthru.modules.maven-settings
@@ -471,7 +482,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # graph; here it's explicit. Despite the name there is no jline
       # dependency in this module — the org.fusesource.jansi sources are
       # vendored in-tree, so no jansi/jline jar is on the classpath.
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-core
         javax-inject
         sisu.passthru.modules.sisu-inject
@@ -495,7 +506,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # slf4j-simple jar must be on the compile classpath. maven-core is
       # transitive via maven-jline (MessageUtils.builder() returns maven-core's
       # MessageBuilder); here it's explicit.
-      deps = [
+      compileDependencies = [
         slf4j-api
         slf4j-simple
         finalAttrs.passthru.modules.maven-jline
@@ -531,9 +542,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-embedder";
       # Compile scope in the pom: maven siblings, resolver api/util, the guice
-      # family, javax.inject, jakarta.annotation-api, the plexus jars,
-      # sisu-plexus and slf4j-api — plus two pom-transitives made explicit:
-      # maven-artifact (InvalidRepositoryException import) and sisu-inject
+      # family, javax.inject, the plexus jars, sisu-plexus and slf4j-api —
+      # plus two pom-transitives made explicit: maven-artifact
+      # (InvalidRepositoryException import) and sisu-inject
       # (org.eclipse.sisu.Nullable import, transitive via sisu-plexus).
       # slf4j-simple and logback-classic are optional compile scope in the pom:
       # still on the module's own compile classpath, and the sources do
@@ -545,7 +556,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # javax.inject.Named (sisu-maven-plugin; the module has two @Named
       # components: SettingsXmlConfigurationProcessor,
       # BootstrapCoreExtensionManager). No resource filtering here.
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-settings
         finalAttrs.passthru.modules.maven-settings-builder
         finalAttrs.passthru.modules.maven-core
@@ -561,7 +572,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         guava
         failureaccess
         javax-inject
-        jakarta-annotation-api
         plexus-utils
         plexus-classworlds
         sisu.passthru.modules.sisu-plexus
@@ -574,6 +584,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         logback-classic
         logback-core
         commons-cli
+      ];
+      # jakarta.annotation-api is compile scope in the pom (upstream comment:
+      # "This is required for classpath scanning of annotated components"),
+      # but embedder's sources import nothing from it — the annotation
+      # classes are needed at runtime, for sisu's component scanning.
+      runtimeDependencies = [
+        jakarta-annotation-api
       ];
       manifest."Automatic-Module-Name" = "org.apache.maven.v3.embedder";
       nativeBuildInputs = [

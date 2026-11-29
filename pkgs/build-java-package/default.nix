@@ -20,7 +20,13 @@
 #   mainSourcesDir        java source root, relative to subdir (default:
 #                         "src/main/java"; overridable for repos with a
 #                         non-standard layout)
-#   deps                  classpath dependencies (default: [])
+#   compileDependencies   jars javac compiles against: the module pom's
+#                         compile scope, transitives flattened by hand
+#                         (default: []). They propagate at runtime.
+#   runtimeDependencies   jars only the runtime graph needs: kept off javac's
+#                         classpath, still propagated (Maven runtime scope,
+#                         or pom compile scope the sources never import)
+#                         (default: [])
 #   javaRelease           javac --release for the main sources (default: 8)
 #   manifest              extra jar manifest attributes, name -> value,
 #                         written after the builder's prefill of
@@ -31,6 +37,25 @@
 #   resourceFilterVars    attrset of ${placeholder} -> value, substituted in
 #                         text resources by the process-resources hook
 #                         (default: none)
+#
+# Two classpath concepts are exposed on every built package via passthru:
+#
+#   passthru.compileClasspath   the declared compileDependencies, as-is:
+#                               exactly the module pom's compile scope, which
+#                               is what javac compiles against
+#   passthru.runtimeClasspath  the declared compile and runtime dependencies
+#                               plus every dep's runtimeClasspath, applied
+#                               recursively: the transitive runtime
+#                               dependency closure. Deduplicated and sorted
+#                               by pname-version, so reordering the
+#                               declaration cannot change it. Does
+#                               not include the module's own jar (nor
+#                               build-time tools like hook jars) — consumers
+#                               add roots, e.g. a distribution's lib/ is the
+#                               union over modules of
+#                               [ module ] ++ runtimeClasspath. Deps
+#                               without the attribute (binary stopgap jars)
+#                               are leaves and contribute themselves only.
 #
 # Every other attribute is forwarded to the derivation untouched. That is the
 # extension point for setup hooks: adding a hook package to nativeBuildInputs
@@ -49,6 +74,7 @@
   lib,
   stdenvNoCC,
   jdk,
+  classpathOrder,
 }:
 userArgs:
 let
@@ -62,12 +88,15 @@ let
       forwarded = builtins.removeAttrs args [
         "subdir"
         "mainSourcesDir"
-        "deps"
+        "compileDependencies"
+        "runtimeDependencies"
         "javaRelease"
         "manifest"
         "jarName"
         "nativeBuildInputs"
         "resourceFilterVars"
+        "compileClasspath"
+        "runtimeClasspath"
       ];
 
       root = if (args.subdir or "") == "" then "" else args.subdir + "/";
@@ -77,13 +106,36 @@ let
       mainSources = "${root}${mainSourcesDir}";
       # Some modules (e.g. maven-repository-metadata) generate their entire
       # main source set from .mdo models and have no checked-in java directory
-      mainSourcesArgs =
-        lib.optionalString (builtins.pathExists (args.src + "/${root}${mainSourcesDir}")) "${mainSources} ";
+      mainSourcesArgs = lib.optionalString (builtins.pathExists (
+        args.src + "/${root}${mainSourcesDir}"
+      )) "${mainSources} ";
 
-      classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") (args.deps or [ ]);
+      # The classpath concepts (see the header comment):
+      #
+      #   compileClasspath  what javac compiles against — the declared
+      #                     compileDependencies
+      #   runtimeClasspath  the transitive runtime dependency closure:
+      #                     declared compile and runtime dependencies, plus
+      #                     each dep's runtimeClasspath; deps without the
+      #                     attribute are leaves. Both classpaths are in
+      #                     canonical order (classpathOrder), so the order
+      #                     of a declaration cannot change the derivation.
+      compileClasspath = classpathOrder (args.compileDependencies or [ ]);
+      runtimeDependencies = args.runtimeDependencies or [ ];
+      runtimeClasspath = classpathOrder (
+        lib.unique (
+          compileClasspath
+          ++ runtimeDependencies
+          ++ lib.concatMap (dep: dep.passthru.runtimeClasspath or [ ]) (
+            compileClasspath ++ runtimeDependencies
+          )
+        )
+      );
+
+      classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") compileClasspath;
       # Quoted: bash must not glob the wildcard entries (a multi-entry pattern
       # matches nothing and would vanish); javac expands dir/* itself
-      classpathArgs = lib.optionalString ((args.deps or [ ]) != [ ]) ''-classpath "${classpath}"'';
+      classpathArgs = lib.optionalString (compileClasspath != [ ]) ''-classpath "${classpath}"'';
 
       jarName = args.jarName or "${args.pname}-${args.version}.jar";
     in
@@ -95,6 +147,12 @@ let
 
       # re-exported for hooks (e.g. maven-pom-hook locating the module pom)
       subdir = args.subdir or "";
+
+      # The classpath graph, for consumers (distribution assembly, run
+      # scripts). See the header comment for the semantics.
+      passthru = (args.passthru or { }) // {
+        inherit compileClasspath runtimeClasspath;
+      };
 
       # newline-separated name=value pairs for the process-resources hook —
       # attribute sets cannot cross into the environment directly
@@ -143,7 +201,7 @@ let
             -encoding UTF-8 \
             -proc:none \
             -Xpkginfo:always \
-            -classpath "build/classes${lib.optionalString ((args.deps or [ ]) != [ ]) ":${classpath}"}" \
+            -classpath "build/classes${lib.optionalString (compileClasspath != [ ]) ":${classpath}"}" \
             -d "build/classes/META-INF/versions/$release" \
             @"build/sources-$release.txt"
         done

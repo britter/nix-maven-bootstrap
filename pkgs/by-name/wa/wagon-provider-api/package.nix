@@ -31,5 +31,5 @@ buildJavaPackage {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.apache.maven.wagon";
-  deps = [ plexus-utils ];
+  compileDependencies = [ plexus-utils ];
 }

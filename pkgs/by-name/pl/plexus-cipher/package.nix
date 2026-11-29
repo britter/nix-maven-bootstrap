@@ -21,7 +21,7 @@ buildJavaPackage (finalAttrs: {
 
   # provided-scope in the pom: javax.inject plus the org.eclipse.sisu.Typed
   # annotation for the component's DI wiring (lives in sisu-inject)
-  deps = [
+  compileDependencies = [
     javax-inject
     sisu.passthru.modules.sisu-inject
   ];

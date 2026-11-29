@@ -90,7 +90,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-resolver-spi";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         slf4j-api
         gson
@@ -104,7 +104,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-resolver-util";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
-      deps = [ finalAttrs.passthru.modules.maven-resolver-api ];
+      compileDependencies = [ finalAttrs.passthru.modules.maven-resolver-api ];
     };
 
     maven-resolver-named-locks = buildJavaPackage {
@@ -113,7 +113,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-resolver-named-locks";
       # javax.inject is provided scope in the pom
-      deps = [
+      compileDependencies = [
         slf4j-api
         javax-inject
       ];
@@ -131,7 +131,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-resolver-impl";
       # javax.inject and org.eclipse.sisu.inject are provided scope in the pom
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
         finalAttrs.passthru.modules.maven-resolver-named-locks
@@ -152,7 +152,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-resolver-connector-basic";
       # javax.inject is provided scope in the pom
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
         finalAttrs.passthru.modules.maven-resolver-util
@@ -171,7 +171,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-resolver-transport-file";
       # javax.inject is provided scope in the pom
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
         javax-inject
@@ -189,7 +189,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-resolver-transport-apache";
       # commons-logging is excluded from httpclient in the pom (jcl-over-slf4j
       # replaces it at runtime); javax.inject is provided scope
-      deps = [
+      compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
         finalAttrs.passthru.modules.maven-resolver-util

@@ -56,7 +56,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "slf4j-simple";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
-      deps = [ finalAttrs.passthru.modules.slf4j-api ];
+      compileDependencies = [ finalAttrs.passthru.modules.slf4j-api ];
     };
   };
 
