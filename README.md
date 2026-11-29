@@ -266,3 +266,16 @@ pkgs/
 3. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`
 4. Feed that `mvn` Maven's own POMs and verify it can build itself
+
+## AI Disclosure
+
+Most of the code in this repository was written with the assistance of
+[OpenCode](https://opencode.ai), an AI coding agent, running
+[GLM-5.3-Flash](https://z.ai) as the model. Design decisions, review, and
+direction were provided by a human; the bulk of the Nix code, builder
+plumbing, and this documentation were drafted by the agent and then curated
+by hand.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
