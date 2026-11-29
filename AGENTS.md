@@ -57,9 +57,9 @@ Files are not nixfmt-formatted — don't bulk-reformat.
   pinned by SRI hash. A stopgap is a leaf in the runtime classpath: its
   transitives must be hand-resolved from the artifact's pom into the
   consuming dependency lists, including runtime-only ones javac will not
-  catch (see Roadmap item 5 in the README). The point of the bootstrap is
-  to replace them with source builds (Roadmap item 3) — don't add new ones
-  casually.
+  catch (see Roadmap item 1 in the README). The point of the bootstrap is
+  to replace them with source builds (the tiered inventory in Roadmap
+  item 1) — don't add new ones casually.
 
 ## Pointers
 

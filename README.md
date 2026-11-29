@@ -107,9 +107,9 @@ Built from source:
   maven-slf4j-provider, maven-embedder
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
-Maven's own root POM pins) — the full inventory, with per-package
-breakdown, is under Roadmap item 3 below. The point of the bootstrap is
-to shrink that set until Maven no longer needs itself.
+Maven's own root POM pins) — the full inventory, deduplicated and sorted
+by build complexity, is under Roadmap item 1 below. The point of the
+bootstrap is to shrink that set until Maven no longer needs itself.
 
 ## Usage
 
@@ -151,20 +151,45 @@ pkgs/
 
 Ordered by impact toward the end goal:
 
-1. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
+1. Handle runtime classpath aggregation for binary dependencies fetched
+   with `fetchMavenArtifact`. Either the transitive dependency graph is
+   derived somehow and those artifacts are fetched explicitly, or all
+   binary dependencies are converted to source dependencies.
+   The known binary dependencies, deduplicated and sorted by build
+   complexity (transitive deps first, then build machinery: code
+   generation, annotation processing, multi-module,
+   needs-Maven-to-build) — simplest first, the natural conversion order:
+   - [ ] **API-only jars** — interfaces and annotations, zero deps, plain
+     `javac` + `jar`: servlet-api 2.5, osgi-core 5.0.0,
+     jakarta.annotation-api 1.3.5, javax-annotation-api 1.3.2,
+     javax-inject 1 (already source-built; re-pin only), cdi-api 1.2,
+     failureaccess 1.0.3
+   - [ ] **Plain single-module libraries, zero deps** — commons-cli 1.11.0,
+     commons-codec 1.23.0, gson 2.15.0, httpcore 4.4.16,
+     plexus-component-annotations 2.2.0/2.1.0, plexus-xml 3.1.1,
+     logback-core 1.2.13
+   - [ ] **Deps all in-graph or tiny** — logback-classic 1.2.13
+     (logback-core + slf4j), httpclient 4.5.14 (httpcore +
+     commons-codec), junit 4.13.2 (hamcrest-core), junit-jupiter-api
+     5.14.4 (opentest4j, apiguardian-api), guice-servlet 4.2.3 (guice +
+     servlet-api), guava 33.8.0-jre (failureaccess; large codebase,
+     mechanically plain build)
+   - [ ] **Genuinely involved builds** — guice 4.2.3 and 5.1.0 (two versions
+     in active use; guava/failureaccess/javax.inject/aopalliance plus
+     CGLIB/ASM repackaging), testng 6.14.3 (many deps — guice,
+     jcommander, junit, snakeyaml, bsh; compile-only for sisu, least
+     payoff), modello 2.10.0 core + java/xml/xpp3 plugins (multi-module
+     Maven-plugin project expecting Maven to build — item 4; runtime
+     closure spans sisu, guice, plexus, asm, slf4j)
+   - [ ] Already source-built elsewhere in the graph — modello pins binary
+     copies of sisu 1.1.2, slf4j 1.7.36, asm, plexus-utils,
+     plexus-classworlds, javax-inject; re-pin those to the existing
+     packages instead of new builds (plus an slf4j-nop module for
+     slf4j_1, if missing).
+2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`. This requires solving
-   item 5 first.
-2. Feed that `mvn` Maven's own POMs and verify it can build itself
-3. Build the remaining binary-copied dependencies from source — all
-   ordinary library builds without circularity. Inventory, pinned by SRI
-   hash from the versions in the respective root poms:
-   - `maven` — guice (classifier "classes"), guava, failureaccess,
-     plexus-component-annotations, jakarta.annotation-api, commons-cli,
-     logback-classic, logback-core
-   - `maven-resolver` — gson, httpclient, httpcore, commons-codec
-   - `sisu` — provided/compile scope of its own build: guice 4.2.3,
-     guice-servlet, servlet-api 2.5, osgi-core, javax-annotation-api,
-     cdi-api, junit, junit-jupiter-api, testng, plexus-component-annotations
+   item 1 first.
+3. Feed that `mvn` Maven's own POMs and verify it can build itself
 4. Build Modello from source (or replace the generated-classes need some
    other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
    Central (modello-core/-plugins plus their runtime closure — sisu, guice,
@@ -175,11 +200,7 @@ Ordered by impact toward the end goal:
    plexus-utils 4.1.0, slf4j 1.7.36, ...) are independent of the
    source-built graph; a source build collapses that divergence and makes
    the bootstrap self-contained.
-5. Handle runtime classpath aggregation for binary dependencies fetched
-   with `fetchMavenArtifact`. Either the transitive dependency graph is
-   derived somehow and those artifacts are fetched explicitly, or all
-   binary dependencies are converted to source dependencies as per item 3.
-6. Expose an overlay that sets this maven as `pkgs.maven`. This requires
+5. Expose an overlay that sets this maven as `pkgs.maven`. This requires
    re-attaching at least `maven.buildMavenPackage` to this maven, and
    preserving upstream maven's other config options and passthrus, so that
    the Nix-built maven becomes a drop-in replacement.

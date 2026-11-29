@@ -101,7 +101,7 @@ family, the standalone slf4j-simple whose classes `maven-slf4j-provider`
 merges into its own jar, embedder's logback — stay out of it. What remains
 diverges from upstream's distribution `lib/` only by under-approximation:
 jars the dist ships whose sources are not built (or fetched) yet — the
-inventory of roadmap item 3.
+inventory of roadmap item 1.
 
 ## What the builder handles for you
 
