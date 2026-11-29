@@ -18,9 +18,10 @@
   maven-pom-hook,
   asm,
   javax-inject,
-  slf4j-api_1,
   plexus-classworlds,
   plexus-utils,
+  servlet-api,
+  slf4j-api_1,
 }:
 let
   # Third-party compile-time jars, pinned by sisu's root pom
@@ -35,12 +36,6 @@ let
     artifactId = "guice-servlet";
     version = "4.2.3";
     hash = "sha256-V/FqNnxc0gDEJ1kczl3oYUY2n83ZDqcugpZ5OSekMk0=";
-  };
-  servlet-api = fetchMavenArtifact {
-    groupId = "javax.servlet";
-    artifactId = "servlet-api";
-    version = "2.5";
-    hash = "sha256-xljqNgpw+u6ttm+zyQpwLkFCoKt3aPmumChnjg2a1Nw=";
   };
   osgi-core = fetchMavenArtifact {
     groupId = "org.osgi";
