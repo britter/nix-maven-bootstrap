@@ -1,11 +1,11 @@
-# Process-resources hook: substitutes ${placeholder} tokens in text resources
+# Filter-resources hook: substitutes ${placeholder} tokens in text resources
 # under build/classes — maven's process-resources phase for a from-source
 # build. maven-core's build.properties (org/apache/maven/messages/) carries
 # raw ${buildNumber}/${project.version}/... placeholders; CLIReportingUtils
 # (maven-embedder) reads it for the `mvn -version` banner, and maven's
 # reduce() turns unfilled ${...} into nulls, so filtering is user-visible.
 #
-# Sourced automatically when `process-resources-hook` is listed in
+# Sourced automatically when `filter-resources-hook` is listed in
 # nativeBuildInputs. Configured via the resourceFilterVars environment
 # variable (newline-separated name=value), which the builder marshals from
 # the Nix attribute set of the same name.
@@ -15,7 +15,7 @@
 #     `runHook postBuild` afterwards
 #   - the jar must be packed from build/classes afterwards (installPhase)
 
-processResourcesHook() {
+filterResourcesHook() {
     # iterate over the declared placeholders only; undeclared ${...} stays
     # untouched (maven filtering semantics)
     while IFS= read -r line; do
@@ -34,10 +34,10 @@ processResourcesHook() {
 ${resourceFilterVars:-}
 EOF
 
-    echo "process-resources hook: filtered \${...} placeholders in build/classes"
+    echo "filter-resources hook: filtered \${...} placeholders in build/classes"
 }
 
 # Trailing separator: phase-string hooks appending to the same variable end
 # up concatenated into ONE eval line — a bare append would make the next hook
 # name an argument to this one instead of a second command
-postBuild+=" processResourcesHook;"
+postBuild+=" filterResourcesHook;"

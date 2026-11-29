@@ -38,7 +38,7 @@
   maven-resolver,
   annotation-processor-hook,
   maven-pom-hook,
-  process-resources-hook,
+  filter-resources-hook,
 }:
 let
   # Third-party compile-time jars, pinned by maven's root pom.
@@ -362,7 +362,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         modello
         annotation-processor-hook
         maven-pom-hook
-        process-resources-hook
+        filter-resources-hook
       ];
       mavenGroupId = "org.apache.maven";
       # The module's build.properties (src/main/resources/org/apache/maven/

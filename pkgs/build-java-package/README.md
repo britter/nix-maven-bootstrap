@@ -67,7 +67,7 @@ so arguments can reference each other). Attributes consumed by the builder:
 | `javaRelease` | `javac --release` for the main sources | `8` |
 | `manifest` | extra jar manifest attributes (`name` → `value`), appended to the builder's prefill (`Manifest-Version: 1.0`, `Build-By: Nix`, `Multi-Release: true`) | `{}` |
 | `jarName` | installed jar name | `${pname}-${version}.jar` |
-| `resourceFilterVars` | `${placeholder}` substitutions for the process-resources hook | none |
+| `resourceFilterVars` | `${placeholder}` substitutions for the filter-resources hook | none |
 
 Everything else is forwarded to the derivation untouched. That forwarding is
 the extension point for build hooks (below): hook-specific attributes become
@@ -131,7 +131,7 @@ Modello, Sisu, or Maven metadata. It only guarantees a contract —
 `runHook preBuild`/`postBuild` around compilation, sources read from
 `build/generated-sources`, jar packed from `build/classes` — and hooks plug
 into that contract. The hooks in this repository (modello,
-annotation-processor-hook, maven-pom-hook, process-resources-hook) are
+annotation-processor-hook, maven-pom-hook, filter-resources-hook) are
 indexed in the [root README](../../README.md#build-hooks); each hook
 documents its own configuration attributes in its file-header comment.
 

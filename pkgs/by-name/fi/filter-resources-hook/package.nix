@@ -1,8 +1,8 @@
-# Process-resources setup hook: substitutes ${placeholder} tokens in text
+# Filter-resources setup hook: substitutes ${placeholder} tokens in text
 # resources (maven's process-resources phase), after the resources have been
 # copied into build/classes and before the jar is packed.
 #
-# Sourced automatically when `process-resources-hook` is listed in
+# Sourced automatically when `filter-resources-hook` is listed in
 # nativeBuildInputs. Configured through an environment variable, typically
 # marshaled from a derivation attribute by the builder:
 #
@@ -21,7 +21,7 @@
   stdenvNoCC,
 }:
 stdenvNoCC.mkDerivation {
-  pname = "process-resources-hook";
+  pname = "filter-resources-hook";
   version = "1.0";
 
   dontUnpack = true;

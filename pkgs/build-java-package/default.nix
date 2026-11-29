@@ -35,7 +35,7 @@
 #   jarName               installed jar name (default: "${pname}-${version}.jar")
 #   nativeBuildInputs     merged with jdk
 #   resourceFilterVars    attrset of ${placeholder} -> value, substituted in
-#                         text resources by the process-resources hook
+#                         text resources by the filter-resources hook
 #                         (default: none)
 #
 # Two classpath concepts are exposed on every built package via passthru:
@@ -154,7 +154,7 @@ let
         inherit compileClasspath runtimeClasspath;
       };
 
-      # newline-separated name=value pairs for the process-resources hook —
+      # newline-separated name=value pairs for the filter-resources hook —
       # attribute sets cannot cross into the environment directly
       resourceFilterVars = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (name: value: "${name}=${value}") (args.resourceFilterVars or { })
