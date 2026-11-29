@@ -188,6 +188,14 @@ Ordered by impact toward the end goal:
    derived somehow and those artifacts are fetched explicitly, or all
    binary dependencies are converted to source dependencies as per item 4.
 
+## Open Questions
+
+Not decided whether this things will be included or not:
+
+1. testClasspath aggreagtion and running package tests. This could be
+   implemented by building JUnit framework from source and then using
+   JUnit's command line runner to run tests.
+
 ## AI Disclosure
 
 Most of the code in this repository was written with the assistance of
