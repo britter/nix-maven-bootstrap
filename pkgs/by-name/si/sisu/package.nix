@@ -17,6 +17,7 @@
   buildJavaPackage,
   maven-pom-hook,
   asm,
+  cdi-api,
   javax-annotation-api,
   javax-inject,
   osgi-core,
@@ -56,12 +57,6 @@ let
     artifactId = "testng";
     version = "6.14.3";
     hash = "sha256-cma2i5Zo6gxOhuOE/XLMqimiCiU4sgxYb9OQLwCLEU4=";
-  };
-  cdi-api = fetchMavenArtifact {
-    groupId = "javax.enterprise";
-    artifactId = "cdi-api";
-    version = "1.2";
-    hash = "sha256-zFziy8Yv6Wv1mvALugC96COhCURitDZHR4Y1ELdsBRg=";
   };
   plexus-component-annotations = fetchMavenArtifact {
     groupId = "org.codehaus.plexus";
