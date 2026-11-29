@@ -2,13 +2,15 @@
 
 Generic builder for Java packages: compiles Java sources with `javac` and
 packs them into a jar, on `stdenvNoCC.mkDerivation`, needing only a JDK —
-there is no Maven or Gradle in the build. The JDK does need to be a recent
-one: reproducible packing (sorted entry order, `jar --date` timestamps)
-requires JDK 17.0.3+ or 19+; JDK 18 has neither, JDK 8 even lacks
-`javac --release` (the build fails there), and JDK 9 through 17.0.2 build
-fine but pack silently non-reproducible jars. It is the core primitive of this
+there is no Maven or Gradle in the build. It is the core primitive of this
 repository; the [root README](../../README.md) tells the project story (why,
 status, roadmap), this file is the builder reference.
+
+The JDK is nixpkgs' default `jdk`, chosen once in the scope wiring
+(`pkgs/default.nix`) and not changeable per package: the builder prepends its
+own `jdk` to `nativeBuildInputs`, which shadows any JDK a caller adds. It
+must be JDK 17 or newer so jars pack reproducibly (sorted entry order, `jar
+--date` timestamps); older JDKs fail the build.
 
 ## Two conventions
 

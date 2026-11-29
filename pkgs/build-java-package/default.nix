@@ -1,9 +1,5 @@
 # Generic builder for Java packages: compiles sources with javac and packs a
-# jar, without Maven or Gradle. Builds on stdenvNoCC. The JDK must be one
-# whose jar tool packs reproducibly (sorted entry order, --date timestamps):
-# 17.0.3+ or 19+ — JDK 18 has neither; JDK 8 fails earlier (no javac
-# --release); JDK 9 to 17.0.2 build fine but pack silently non-reproducible
-# jars (filesystem readdir order, wall-clock timestamps).
+# jar, without Maven or Gradle. Builds on stdenvNoCC.
 #
 # Like mkDerivation, it takes either an attribute set or a
 # `finalAttrs: attrSet` function. The fixpoint is built with

@@ -25,9 +25,8 @@ metadata — is re-expressed as Nix derivations and setup hooks.
 
 The core primitive is `pkgs/build-java-package`, a generic builder that
 compiles Java sources and packs them into a jar. It works on
-`stdenvNoCC.mkDerivation` and needs only a JDK — 17.0.3+/19+ for
-reproducible jar packing (see the [builder README](pkgs/build-java-package/README.md));
-there is no Maven or Gradle in the build. Its [README](pkgs/build-java-package/README.md) is the reference
+`stdenvNoCC.mkDerivation` and needs only a JDK; there is no Maven or Gradle in
+the build. Its [README](pkgs/build-java-package/README.md) is the reference
 for the builder's attributes, its classpath passthru, and the hook contract.
 
 Two conventions carry the whole design:
@@ -186,6 +185,10 @@ Ordered by impact toward the end goal:
    with `fetchMavenArtifact`. Either the transitive dependency graph is
    derived somehow and those artifacts are fetched explicitly, or all
    binary dependencies are converted to source dependencies as per item 4.
+7. Expose an overlay that sets this maven as `pkgs.maven`. This requires
+   re-attaching at least `maven.buildMavenPackage` to this maven, and
+   preserving upstream maven's other config options and passthrus, so that
+   the Nix-built maven becomes a drop-in replacement.
 
 ## Open Questions
 
@@ -194,6 +197,12 @@ Not decided whether this things will be included or not:
 1. testClasspath aggreagtion and running package tests. This could be
    implemented by building JUnit framework from source and then using
    JUnit's command line runner to run tests.
+2. Make the JDK configurable? `buildJavaPackage` could be written to attach
+   to a JDK — callers would invoke `jdk.buildJavaPackage`, thereby selecting
+   the build JDK. That would require JDKs < 17 to either fail immediately
+   (reproducible packing needs the sorted, `--date`-capable jar tool) or the
+   builder to ensure reproducible jars by other means (e.g. post-processing
+   the archive).
 
 ## AI Disclosure
 
