@@ -184,44 +184,8 @@ Built from source:
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
 Maven's own root POM pins) — the full inventory, with per-package
-breakdown, is under Known compromises below. The point of the bootstrap is
+breakdown, is under Roadmap item 4 below. The point of the bootstrap is
 to shrink that set until Maven no longer needs itself.
-
-## Known compromises
-
-Things that work but deserve a better solution eventually:
-
-- `maven-slf4j-provider` embeds slf4j-simple by merging the source-built
-  classes into the jar in a `postBuild` step, and the slf4j-simple jar sits
-  on the provider's compile classpath although the pom lists it test-scope.
-  Upstream instead recompiles the slf4j-simple sources into the jar
-  (sources-jar unpack + build-helper add-source). A cleaner fix would be a
-  builder feature for compiling an extra source set (or merging a
-  dependency's classes) declared as a first-class attribute instead of an
-  inline `postBuild` script.
-- The Modello build tool is bootstrapped from binaries: `pkgs/by-name/mo/modello`
-  wraps jars fetched from Maven Central (modello-core/-plugins plus their
-  runtime closure — sisu, guice, asm, plexus, slf4j) instead of building
-  Modello from source. Every `.mdo`-generating module depends on it, so it
-  is the one self-referential node left: Modello's own build expects Maven,
-  which is what this flake is trying to produce. Its pinned versions are
-  also independent of the source-built graph (sisu 1.1.2, plexus-utils
-  4.1.0, slf4j 1.7.36, ...). Building Modello from source — or replacing
-  the generated-classes need some other way — would make the bootstrap
-  self-contained.
-- Binary jars sit on the compile classpath of otherwise source-built
-  packages, fetched via `fetchMavenArtifact` and pinned by SRI hash from
-  the versions in the respective root poms:
-  - `sisu` — provided/compile scope of its own build: guice 4.2.3,
-    guice-servlet, servlet-api 2.5, osgi-core, javax-annotation-api,
-    cdi-api, junit, junit-jupiter-api, testng, plexus-component-annotations
-  - `maven` — guice (classifier "classes"), guava, failureaccess,
-    plexus-component-annotations, jakarta.annotation-api, commons-cli,
-    logback-classic, logback-core
-  - `maven-resolver` — gson, httpclient, httpcore, commons-codec
-
-  These are ordinary library builds without circularity — candidates for
-  source builds as the graph grows (roadmap item 2).
 
 ## Usage
 
@@ -260,12 +224,42 @@ pkgs/
 
 ## Roadmap
 
-1. Build the remaining binary-copied dependencies from source
-2. Build a way to assemble a runtime classpath by aggregating all
-   transitive dependency jars into one place.
-3. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
+Ordered by impact toward the end goal:
+
+1. Builder work in `buildJavaPackage`:
+   - assemble a runtime classpath by aggregating all transitive dependency
+     jars into one place (today every consumer rebuilds the compile
+     classpath from `deps`)
+   - a first-class attribute for compiling an extra source set (or merging
+     a dependency's classes), replacing `maven-slf4j-provider`'s inline
+     `postBuild` class merge — upstream recompiles the slf4j-simple sources
+     into the jar via sources-jar unpack + build-helper add-source, with
+     slf4j-simple test-scope in the pom
+   - reproducible jar packing: `jar --create` embeds the current timestamp;
+     pass `jar --date` (e.g. from `SOURCE_DATE_EPOCH`)
+2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`
-4. Feed that `mvn` Maven's own POMs and verify it can build itself
+3. Feed that `mvn` Maven's own POMs and verify it can build itself
+4. Build the remaining binary-copied dependencies from source — all
+   ordinary library builds without circularity. Inventory, pinned by SRI
+   hash from the versions in the respective root poms:
+   - `maven` — guice (classifier "classes"), guava, failureaccess,
+     plexus-component-annotations, jakarta.annotation-api, commons-cli,
+     logback-classic, logback-core
+   - `maven-resolver` — gson, httpclient, httpcore, commons-codec
+   - `sisu` — provided/compile scope of its own build: guice 4.2.3,
+     guice-servlet, servlet-api 2.5, osgi-core, javax-annotation-api,
+     cdi-api, junit, junit-jupiter-api, testng, plexus-component-annotations
+5. Build Modello from source (or replace the generated-classes need some
+   other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
+   Central (modello-core/-plugins plus their runtime closure — sisu, guice,
+   asm, plexus, slf4j), and every `.mdo`-generating module depends on it.
+   Modello's own build expects Maven, which is what this flake is trying to
+   produce — but the binary tool can build the source tool, so this is a
+   sequencing problem, not circularity. Its pinned versions (sisu 1.1.2,
+   plexus-utils 4.1.0, slf4j 1.7.36, ...) are independent of the
+   source-built graph; a source build collapses that divergence and makes
+   the bootstrap self-contained.
 
 ## AI Disclosure
 
