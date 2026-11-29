@@ -149,15 +149,19 @@ pkgs/
 
 Ordered by impact toward the end goal:
 
-1. Builder work in `buildJavaPackage`:
-   - a first-class attribute for compiling an extra source set (or merging
-     a dependency's classes), replacing `maven-slf4j-provider`'s inline
-     `postBuild` class merge — upstream recompiles the slf4j-simple sources
-     into the jar via sources-jar unpack + build-helper add-source, with
-     slf4j-simple test-scope in the pom. This is also where "compile-only
-     deps that don't propagate at runtime" becomes expressible:
-     maven-slf4j-provider merges the slf4j-simple classes, yet the
-     standalone slf4j-simple jar still rides the runtime classpath
+1. A compile-only dependency scope in `buildJavaPackage`: dependencies
+   javac compiles against that do not propagate into
+   `passthru.runtimeClasspath` — Maven's provided scope, non-transitive
+   at runtime; the mirror of `runtimeDependencies`. Mechanically: extend
+   javac's classpath, keep the deps (and their transitive closures) out
+   of the `runtimeClasspath` fold. The distribution assembly (item 2) is
+   the first real consumer of `runtimeClasspath`, and today's closure is
+   wrong without this: sisu's provided-scope guice 4.2.3 propagates next
+   to maven's own guice 5.1.0, slf4j-api 1.7.36 next to maven's 2.0.20,
+   junit/testng/servlet-api ride along as sisu build-time baggage, and
+   `maven-slf4j-provider` merges the slf4j-simple classes into its own
+   jar, yet the standalone slf4j-simple jar still rides the runtime
+   classpath
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`. This requires solving
    item 6 first.
@@ -212,6 +216,13 @@ Not decided whether this things will be included or not:
    explicitly, e.g. by having `buildMavenPackage` expose `artifactId` and
    `groupId` options and creating `pname` from these components instead of
    using pname for `artifactId`?
+6. For `maven-slf4j-provider`'s merged slf4j-simple classes: upstream
+   recompiles the slf4j-simple sources into the jar (sources-jar unpack +
+   build-helper add-source); we build slf4j-simple once, then unpack the
+   binary classes jar in an inline `postBuild` and copy the classes over.
+   Are we more correct recompiling the sources into the module (worth a
+   first-class "extra source set" builder attribute), or is compile,
+   unpack, merge fine as-is?
 
 ## AI Disclosure
 
