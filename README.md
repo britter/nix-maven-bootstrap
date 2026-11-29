@@ -37,7 +37,9 @@ Two conventions carry the whole design:
    attribute lists the packages javac compiles against, and the builder
    constructs the compile-time classpath from each dependency's
    `$out/share/java/*`; `runtimeDependencies` lists packages only the
-   runtime graph needs. This replaces Maven's transitive dependency
+   runtime graph needs, and `compileOnlyDependencies` packages javac
+   compiles against that the runtime graph supplies some other way (or does
+   without). This replaces Maven's transitive dependency
    resolution with the Nix dependency graph: a package sees exactly what it
    declares, and the resolution of what that implies happens in Nix.
 
@@ -106,7 +108,7 @@ Built from source:
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
 Maven's own root POM pins) — the full inventory, with per-package
-breakdown, is under Roadmap item 4 below. The point of the bootstrap is
+breakdown, is under Roadmap item 3 below. The point of the bootstrap is
 to shrink that set until Maven no longer needs itself.
 
 ## Usage
@@ -149,24 +151,11 @@ pkgs/
 
 Ordered by impact toward the end goal:
 
-1. A compile-only dependency scope in `buildJavaPackage`: dependencies
-   javac compiles against that do not propagate into
-   `passthru.runtimeClasspath` — Maven's provided scope, non-transitive
-   at runtime; the mirror of `runtimeDependencies`. Mechanically: extend
-   javac's classpath, keep the deps (and their transitive closures) out
-   of the `runtimeClasspath` fold. The distribution assembly (item 2) is
-   the first real consumer of `runtimeClasspath`, and today's closure is
-   wrong without this: sisu's provided-scope guice 4.2.3 propagates next
-   to maven's own guice 5.1.0, slf4j-api 1.7.36 next to maven's 2.0.20,
-   junit/testng/servlet-api ride along as sisu build-time baggage, and
-   `maven-slf4j-provider` merges the slf4j-simple classes into its own
-   jar, yet the standalone slf4j-simple jar still rides the runtime
-   classpath
-2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
+1. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`. This requires solving
-   item 6 first.
-3. Feed that `mvn` Maven's own POMs and verify it can build itself
-4. Build the remaining binary-copied dependencies from source — all
+   item 5 first.
+2. Feed that `mvn` Maven's own POMs and verify it can build itself
+3. Build the remaining binary-copied dependencies from source — all
    ordinary library builds without circularity. Inventory, pinned by SRI
    hash from the versions in the respective root poms:
    - `maven` — guice (classifier "classes"), guava, failureaccess,
@@ -176,7 +165,7 @@ Ordered by impact toward the end goal:
    - `sisu` — provided/compile scope of its own build: guice 4.2.3,
      guice-servlet, servlet-api 2.5, osgi-core, javax-annotation-api,
      cdi-api, junit, junit-jupiter-api, testng, plexus-component-annotations
-5. Build Modello from source (or replace the generated-classes need some
+4. Build Modello from source (or replace the generated-classes need some
    other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
    Central (modello-core/-plugins plus their runtime closure — sisu, guice,
    asm, plexus, slf4j), and every `.mdo`-generating module depends on it.
@@ -186,11 +175,11 @@ Ordered by impact toward the end goal:
    plexus-utils 4.1.0, slf4j 1.7.36, ...) are independent of the
    source-built graph; a source build collapses that divergence and makes
    the bootstrap self-contained.
-6. Handle runtime classpath aggregation for binary dependencies fetched
+5. Handle runtime classpath aggregation for binary dependencies fetched
    with `fetchMavenArtifact`. Either the transitive dependency graph is
    derived somehow and those artifacts are fetched explicitly, or all
-   binary dependencies are converted to source dependencies as per item 4.
-7. Expose an overlay that sets this maven as `pkgs.maven`. This requires
+   binary dependencies are converted to source dependencies as per item 3.
+6. Expose an overlay that sets this maven as `pkgs.maven`. This requires
    re-attaching at least `maven.buildMavenPackage` to this maven, and
    preserving upstream maven's other config options and passthrus, so that
    the Nix-built maven becomes a drop-in replacement.

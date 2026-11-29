@@ -5,9 +5,11 @@
 # pkgs/by-name/ma/maven, this is a multi-module reactor modeled as one project
 # derivation with the module jars under passthru.modules (keys = artifactIds).
 #
-# guice is provided-scope in both module poms but sits on the compile
-# classpath; junit too, because the main jars ship PlexusTestCase and
-# InjectedTestCase.
+# The module poms keep most third-party jars in provided scope (often
+# optional): guice, and the junit family because the main jars ship
+# PlexusTestCase/InjectedTestCase. Those ride compileOnlyDependencies — on
+# javac's classpath, but out of the runtime closure; at runtime the container
+# provides them (maven's own guice/slf4j-api), exactly as upstream intends.
 {
   stdenvNoCC,
   fetchFromGitHub,
@@ -115,15 +117,21 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "org.eclipse.sisu.inject";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
+      # compile scope in the parent pom (javax.inject) and the module pom
+      # (asm: "ASM is required") — both jars ship in the maven dist
       compileDependencies = [
+        javax-inject
+        asm
+      ];
+      # provided (optional) scope in the module pom; the container supplies
+      # them at runtime, the dist ships none of them
+      compileOnlyDependencies = [
         guice
         guice-servlet
-        javax-inject
         javax-annotation-api
         slf4j-api_1
         servlet-api
         cdi-api
-        asm
         osgi-core
         junit
         junit-jupiter-api
@@ -139,16 +147,25 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "org.eclipse.sisu.plexus";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
+      # compile scope in the module pom (plus javax.inject from the parent
+      # pom) — all ship in the maven dist
       compileDependencies = [
         finalAttrs.passthru.modules.sisu-inject
-        guice
         javax-inject
-        slf4j-api_1
-        osgi-core
-        junit
         plexus-component-annotations
         plexus-classworlds
         plexus-utils
+      ];
+      # provided (optional) scope in the module pom; junit because the main
+      # jar ships PlexusTestCase. Supplied by the container at runtime, the
+      # dist ships none of them
+      compileOnlyDependencies = [
+        guice
+        javax-annotation-api
+        cdi-api
+        slf4j-api_1
+        osgi-core
+        junit
       ];
       manifest."Automatic-Module-Name" = "org.eclipse.sisu.plexus";
     };

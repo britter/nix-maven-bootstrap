@@ -503,14 +503,19 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # test scope there, but the module's own classes are same-package
       # subclasses of it (MavenSimpleLogger extends SimpleLogger and reads
       # its package-private LOG_LEVEL_* constants), so the source-built
-      # slf4j-simple jar must be on the compile classpath. maven-core is
-      # transitive via maven-jline (MessageUtils.builder() returns maven-core's
+      # slf4j-simple jar must be on the compile classpath — compile-only,
+      # though: the classes are merged into this jar below, and the dist
+      # ships no separate slf4j-simple (a standalone jar would even register
+      # a second ServiceLogger provider). maven-core is transitive via
+      # maven-jline (MessageUtils.builder() returns maven-core's
       # MessageBuilder); here it's explicit.
       compileDependencies = [
         slf4j-api
-        slf4j-simple
         finalAttrs.passthru.modules.maven-jline
         finalAttrs.passthru.modules.maven-core
+      ];
+      compileOnlyDependencies = [
+        slf4j-simple
       ];
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven";
@@ -546,15 +551,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # plus two pom-transitives made explicit: maven-artifact
       # (InvalidRepositoryException import) and sisu-inject
       # (org.eclipse.sisu.Nullable import, transitive via sisu-plexus).
-      # slf4j-simple and logback-classic are optional compile scope in the pom:
-      # still on the module's own compile classpath, and the sources do
-      # reference them — MavenSlf4jSimpleFriend pokes slf4j-simple's
-      # package-private SimpleLogger/SimpleLoggerFactory (the source-built
-      # jar, like maven-slf4j-provider), LogbackConfiguration casts to
-      # ch.qos.logback.classic classes. commons-cli is the CLI parsing
-      # (CLIManager, MavenCli). The real jar also carries META-INF/sisu/
-      # javax.inject.Named (sisu-maven-plugin; the module has two @Named
-      # components: SettingsXmlConfigurationProcessor,
+      # commons-cli is the CLI parsing (CLIManager, MavenCli). The real jar
+      # also carries META-INF/sisu/javax.inject.Named (sisu-maven-plugin; the
+      # module has two @Named components: SettingsXmlConfigurationProcessor,
       # BootstrapCoreExtensionManager). No resource filtering here.
       compileDependencies = [
         finalAttrs.passthru.modules.maven-settings
@@ -580,10 +579,20 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-cipher
         plexus-interpolation
         slf4j-api
+        commons-cli
+      ];
+      # Optional compile scope in the pom (slf4j-simple, logback-classic, and
+      # logback-core as its compile transitive): still on the module's own
+      # compile classpath, and the sources do reference them —
+      # MavenSlf4jSimpleFriend pokes slf4j-simple's package-private
+      # SimpleLogger/SimpleLoggerFactory (the source-built jar, like
+      # maven-slf4j-provider), LogbackConfiguration casts to
+      # ch.qos.logback.classic classes. Optional means non-propagating, and
+      # the dist ships none of the three: compileOnlyDependencies.
+      compileOnlyDependencies = [
         slf4j-simple
         logback-classic
         logback-core
-        commons-cli
       ];
       # jakarta.annotation-api is compile scope in the pom (upstream comment:
       # "This is required for classpath scanning of annotated components"),

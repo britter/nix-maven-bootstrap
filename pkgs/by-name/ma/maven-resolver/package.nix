@@ -112,9 +112,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-named-locks";
-      # javax.inject is provided scope in the pom
+      # javax.inject is provided scope in the pom — compile-only here
       compileDependencies = [
         slf4j-api
+      ];
+      compileOnlyDependencies = [
         javax-inject
       ];
       nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
@@ -130,15 +132,19 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-impl";
-      # javax.inject and org.eclipse.sisu.inject are provided scope in the pom
+      # javax.inject and org.eclipse.sisu.inject are provided scope in the
+      # pom — compile-only here (sisu-inject's classes stay absent from the
+      # dist's resolver entries; maven's own graph ships both jars)
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
         finalAttrs.passthru.modules.maven-resolver-named-locks
         finalAttrs.passthru.modules.maven-resolver-util
+        slf4j-api
+      ];
+      compileOnlyDependencies = [
         javax-inject
         sisu.passthru.modules.sisu-inject
-        slf4j-api
       ];
       nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
@@ -151,13 +157,15 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-connector-basic";
-      # javax.inject is provided scope in the pom
+      # javax.inject is provided scope in the pom — compile-only here
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
         finalAttrs.passthru.modules.maven-resolver-util
-        javax-inject
         slf4j-api
+      ];
+      compileOnlyDependencies = [
+        javax-inject
       ];
       nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
@@ -170,10 +178,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-transport-file";
-      # javax.inject is provided scope in the pom
+      # javax.inject is provided scope in the pom — compile-only here
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
+      ];
+      compileOnlyDependencies = [
         javax-inject
       ];
       nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
@@ -188,7 +198,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-resolver-transport-apache";
       # commons-logging is excluded from httpclient in the pom (jcl-over-slf4j
-      # replaces it at runtime); javax.inject is provided scope
+      # replaces it at runtime); javax.inject is provided scope — compile-only
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -197,6 +207,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         httpcore
         commons-codec
         slf4j-api
+      ];
+      compileOnlyDependencies = [
         javax-inject
       ];
       nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];

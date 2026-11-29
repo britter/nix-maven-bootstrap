@@ -27,6 +27,12 @@
 #                         classpath, still propagated (Maven runtime scope,
 #                         or pom compile scope the sources never import)
 #                         (default: [])
+#   compileOnlyDependencies  jars javac compiles against that do not
+#                         propagate at runtime (Maven's provided scope, or
+#                         compile scope the runtime graph satisfies some
+#                         other way, e.g. classes merged into the module's
+#                         own jar). They — and their transitive closures —
+#                         stay out of the runtime classpath (default: [])
 #   javaRelease           javac --release for the main sources (default: 8)
 #   manifest              extra jar manifest attributes, name -> value,
 #                         written after the builder's prefill of
@@ -40,15 +46,15 @@
 #
 # Two classpath concepts are exposed on every built package via passthru:
 #
-#   passthru.compileClasspath   the declared compileDependencies, as-is:
-#                               exactly the module pom's compile scope, which
-#                               is what javac compiles against
+#   passthru.compileClasspath   what javac compiles against: the declared
+#                               compile and compile-only dependencies
 #   passthru.runtimeClasspath  the declared compile and runtime dependencies
 #                               plus every dep's runtimeClasspath, applied
 #                               recursively: the transitive runtime
-#                               dependency closure. Deduplicated and sorted
-#                               by pname-version, so reordering the
-#                               declaration cannot change it. Does
+#                               dependency closure — compile-only deps, and
+#                               their transitive closures, excluded.
+#                               Deduplicated and sorted by pname-version, so
+#                               reordering the declaration cannot change it. Does
 #                               not include the module's own jar (nor
 #                               build-time tools like hook jars) — consumers
 #                               add roots, e.g. a distribution's lib/ is the
@@ -90,6 +96,7 @@ let
         "mainSourcesDir"
         "compileDependencies"
         "runtimeDependencies"
+        "compileOnlyDependencies"
         "javaRelease"
         "manifest"
         "jarName"
@@ -113,23 +120,40 @@ let
       # The classpath concepts (see the header comment):
       #
       #   compileClasspath  what javac compiles against — the declared
-      #                     compileDependencies
+      #                     compileDependencies plus compileOnlyDependencies
       #   runtimeClasspath  the transitive runtime dependency closure:
       #                     declared compile and runtime dependencies, plus
       #                     each dep's runtimeClasspath; deps without the
-      #                     attribute are leaves. Both classpaths are in
-      #                     canonical order (classpathOrder), so the order
-      #                     of a declaration cannot change the derivation.
-      compileClasspath = classpathOrder (args.compileDependencies or [ ]);
+      #                     attribute are leaves. Compile-only dependencies —
+      #                     and their transitive closures — stay out of the
+      #                     fold. Both classpaths are in canonical order
+      #                     (classpathOrder), so the order of a declaration
+      #                     cannot change the derivation.
+      compileDependencies = args.compileDependencies or [ ];
       runtimeDependencies = args.runtimeDependencies or [ ];
+      # The propagating half of the graph: what runtimeClasspath folds over.
+      # Compile-only deps are on javac's classpath only.
+      propagatingDependencies = classpathOrder (
+        lib.unique (compileDependencies ++ runtimeDependencies)
+      );
+      compileClasspath = classpathOrder (
+        lib.unique (
+          compileDependencies ++ (args.compileOnlyDependencies or [ ])
+        )
+      );
       runtimeClasspath = classpathOrder (
         lib.unique (
-          compileClasspath
-          ++ runtimeDependencies
-          ++ lib.concatMap (dep: dep.passthru.runtimeClasspath or [ ]) (
-            compileClasspath ++ runtimeDependencies
-          )
+          propagatingDependencies
+          ++ lib.concatMap (dep: dep.passthru.runtimeClasspath or [ ]) propagatingDependencies
         )
+      );
+
+      # A dependency is either propagating (compile/runtime scope) or
+      # compile-only, never both — a double declaration would leave the
+      # runtime closure at the mercy of which list a reader happens to see.
+      # Nix compares derivations by outPath.
+      compileOnlyOverlap = lib.intersectLists (args.compileOnlyDependencies or [ ]) (
+        compileDependencies ++ runtimeDependencies
       );
 
       classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") compileClasspath;
@@ -139,6 +163,10 @@ let
 
       jarName = args.jarName or "${args.pname}-${args.version}.jar";
     in
+    assert lib.assertMsg (compileOnlyOverlap == [ ])
+      "${args.pname or "?"}: dependencies declared both in compileOnlyDependencies and in compileDependencies/runtimeDependencies (a dependency is either propagating or compile-only, never both): ${
+        lib.concatMapStringsSep ", " (dep: dep.pname or (toString dep)) compileOnlyOverlap
+      }";
     forwarded
     // {
       nativeBuildInputs = [ jdk ] ++ (args.nativeBuildInputs or [ ]);
