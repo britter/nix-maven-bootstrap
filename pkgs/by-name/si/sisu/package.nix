@@ -18,6 +18,7 @@
   maven-pom-hook,
   asm,
   javax-inject,
+  osgi-core,
   plexus-classworlds,
   plexus-utils,
   servlet-api,
@@ -36,12 +37,6 @@ let
     artifactId = "guice-servlet";
     version = "4.2.3";
     hash = "sha256-V/FqNnxc0gDEJ1kczl3oYUY2n83ZDqcugpZ5OSekMk0=";
-  };
-  osgi-core = fetchMavenArtifact {
-    groupId = "org.osgi";
-    artifactId = "org.osgi.core";
-    version = "5.0.0";
-    hash = "sha256-tEDGv/KGMyr89crgZ7YGli52HA3wDl/Yp0bwsxJlYZs=";
   };
   junit = fetchMavenArtifact {
     groupId = "junit";
