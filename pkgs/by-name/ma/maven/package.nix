@@ -24,6 +24,7 @@
   fetchMavenArtifact,
   buildJavaPackage,
   asm,
+  jakarta-annotation-api,
   javax-inject,
   plexus-utils,
   plexus-classworlds,
@@ -72,16 +73,6 @@ let
     artifactId = "plexus-component-annotations";
     version = "2.2.0";
     hash = "sha256-UO25PHN4bmKCK0/hM24iiA/fFHGRNzz1yRE3DhZ0j88=";
-  };
-  # Compile scope in maven-embedder's pom (upstream comment: "This is required
-  # for classpath scanning of annotated components") — embedder's sources
-  # import nothing from it; sisu's runtime component scanning needs the
-  # annotation classes on the classpath.
-  jakarta-annotation-api = fetchMavenArtifact {
-    groupId = "jakarta.annotation";
-    artifactId = "jakarta.annotation-api";
-    version = "1.3.5";
-    hash = "sha256-hfsD/AVM3078qO/ZtnEru0GOGrmCQcRTnIWFu8I+G4o=";
   };
   # Optional compile scope in maven-embedder's pom, but its sources reference
   # it: LogbackConfiguration casts to ch.qos.logback.classic.Level/Logger.
