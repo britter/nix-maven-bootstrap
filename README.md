@@ -205,6 +205,23 @@ Ordered by impact toward the end goal:
    preserving upstream maven's other config options and passthrus, so that
    the Nix-built maven becomes a drop-in replacement.
 
+## Known compromises
+
+Deviations from the ideal of building from the upstream project's git
+repository, accepted to get a package built from source at all:
+
+- **servlet-api is built from a source archive.** No git source for 2.5
+  exists — java.net SVN is gone, and `jakartaee/servlet` and Tomcat's git
+  mirror both start later — so the package compiles the JSR-154 expert
+  group's own sources jar fetched from Maven Central. The bytecode is still
+  compiled here, never trusted, but the origin is a Central artifact rather
+  than a project repository.
+- **osgi-core has its source aggregated during fetch.** The OSGi Alliance's
+  repository is one bnd project per spec package; the eight projects whose
+  sources make up the org.osgi.core jar are merged into the Maven standard
+  layout in the fetcher's `postFetch`, so the store path holds a
+  re-laid-out tree, not the upstream checkout shape.
+
 ## Open Questions
 
 Not decided whether this things will be included or not:
@@ -233,6 +250,14 @@ Not decided whether this things will be included or not:
    Are we more correct recompiling the sources into the module (worth a
    first-class "extra source set" builder attribute), or is compile,
    unpack, merge fine as-is?
+7. Should we try to build the bnd tool from source, so we can more
+   accurately build osgi? The current osgi-core build compiles the API
+   sources with plain `javac` (see Known compromises): the jar carries no
+   OSGi bundle manifest headers (Bundle-SymbolicName, versioned
+   Export-Package, Import-Package) — what bnd, the OSGi Alliance's actual
+   build tool, would generate. bnd is itself a Maven-built multi-module
+   project: the same binary-tool-builds-source-tool sequencing question as
+   Modello (roadmap item 4).
 
 ## AI Disclosure
 
