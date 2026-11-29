@@ -24,6 +24,7 @@
   fetchMavenArtifact,
   buildJavaPackage,
   asm,
+  failureaccess,
   jakarta-annotation-api,
   javax-inject,
   plexus-utils,
@@ -61,12 +62,6 @@ let
     artifactId = "guava";
     version = "33.8.0-jre";
     hash = "sha256-l7eew/LApjE6DC31HOGr34kH5lMYA0Z7ge/Kr5mzUWE=";
-  };
-  failureaccess = fetchMavenArtifact {
-    groupId = "com.google.guava";
-    artifactId = "failureaccess";
-    version = "1.0.3";
-    hash = "sha256-y/w5BrGbj1XdfP1t/gqkUy6DQlDX8IC9jSEaPiRrWcs=";
   };
   plexus-component-annotations = fetchMavenArtifact {
     groupId = "org.codehaus.plexus";
