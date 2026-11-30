@@ -10,6 +10,7 @@
   maven-pom-hook,
   commons-codec,
   gson,
+  httpcore,
   javax-inject,
   slf4j-api,
   sisu,
@@ -20,12 +21,6 @@ let
     artifactId = "httpclient";
     version = "4.5.14";
     hash = "sha256-yLx+HFGm1M5y9A0uu6vxxLaL/nbnMhBLBDgbSTR46dY=";
-  };
-  httpcore = fetchMavenArtifact {
-    groupId = "org.apache.httpcomponents";
-    artifactId = "httpcore";
-    version = "4.4.16";
-    hash = "sha256-bJs90UKgncRo4jrTmq1vdaDyuFElEERp8CblKkdORk8=";
   };
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
