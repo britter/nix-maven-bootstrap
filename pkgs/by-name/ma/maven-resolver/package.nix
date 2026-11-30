@@ -22,17 +22,12 @@
   annotation-processor-hook,
   maven-pom-hook,
   commons-codec,
+  gson,
   javax-inject,
   slf4j-api,
   sisu,
 }:
 let
-  gson = fetchMavenArtifact {
-    groupId = "com.google.code.gson";
-    artifactId = "gson";
-    version = "2.15.0";
-    hash = "sha256-ltPdhD3CkR3gHNq81QBky56GA1MQKgp4yW/YM9OW/H0=";
-  };
   httpclient = fetchMavenArtifact {
     groupId = "org.apache.httpcomponents";
     artifactId = "httpclient";
