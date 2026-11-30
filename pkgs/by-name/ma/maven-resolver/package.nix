@@ -12,6 +12,7 @@
   gson,
   httpcore,
   javax-inject,
+  jcl-over-slf4j,
   slf4j-api,
   sisu,
 }:
@@ -183,6 +184,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         commons-codec
         slf4j-api
       ];
+      runtimeDependencies = [ jcl-over-slf4j ];
       compileOnlyDependencies = [
         javax-inject
       ];

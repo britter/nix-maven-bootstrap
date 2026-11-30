@@ -45,6 +45,19 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       mavenGroupId = "org.slf4j";
       compileDependencies = [ finalAttrs.passthru.modules.slf4j-api ];
     };
+
+    # the commons-logging API implemented over slf4j: the dist ships it in
+    # lib/ as a runtime replacement for commons-logging, which maven-resolver's
+    # apache transport excludes from its httpclient dependency
+    jcl-over-slf4j = buildJavaPackage {
+      pname = "jcl-over-slf4j";
+      version = "2.0.20";
+      src = finalAttrs.src;
+      subdir = "jcl-over-slf4j";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.slf4j";
+      compileDependencies = [ finalAttrs.passthru.modules.slf4j-api ];
+    };
   };
 
   meta = {

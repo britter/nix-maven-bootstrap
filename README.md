@@ -94,7 +94,8 @@ Built from source:
 - `plexus-utils`, `plexus-classworlds`, `plexus-interpolation`,
   `plexus-cipher`, `plexus-sec-dispatcher`
 - `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; slf4j_2
-  also builds slf4j-simple for the maven provider's class merge)
+  also builds slf4j-simple for the maven provider's class merge and
+  jcl-over-slf4j for the resolver's apache transport)
 - the API-only tier of roadmap item 1: `servlet-api`, `osgi-core`,
   `javax-annotation-api`, `jakarta-annotation-api`, `javax-el-api`,
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
@@ -166,15 +167,13 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 41 of its 51 jars (40 in
+   slf4j 2.0.20 — whose pins match this repo's). 42 of its 51 jars (41 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   10 dist jars, plus j2objc-annotations, a compile-only dep of guava
-   that never ships in `lib/`:
-   - [ ] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
-     `slf4j_2` already fetches; slf4j-api its only dep; also a live
-     runtime gap: maven-resolver-transport-apache declares it
-     runtime-scope and today's maven derivation omits it
+   remaining 9 dist jars, plus j2objc-annotations, a compile-only dep of
+   guava that never ships in `lib/`:
+   - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
+     `slf4j_2` already fetches
    - [ ] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
      guava's sources import it (428 files)
    - [ ] `com.google.j2objc:j2objc-annotations:3.1` — annotation-only
