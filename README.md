@@ -101,7 +101,7 @@ Built from source:
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
   `error-prone-annotations`, `jspecify`, `aopalliance`
 - the plain single-module tier of roadmap item 1: `commons-cli`,
-  `commons-codec`, `gson`, `guava`, `httpclient`, `httpcore`,
+  `commons-codec`, `gson`, `guava`, `guice`, `httpclient`, `httpcore`,
   `plexus-component-annotations`
   (2.2.0; modello's tool classpath moved off its own 2.1.0 pin),
   `plexus-xml`, `logback` (`logback-core`; `logback-classic` is still
@@ -117,12 +117,12 @@ Built from source:
   maven-resolver-provider, maven-core, maven-compat, maven-jline,
   maven-slf4j-provider, maven-embedder
 
-Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
-Maven's own root POM pins): the last dist jar under Roadmap item 1 (guice),
-plus pins that never ship in the distribution —
-modello's tool closure, sisu's test deps, logback-classic and logback's
-optional compile pins. The point of the bootstrap is to shrink that set
-until Maven no longer needs itself.
+Still fetched as binary jars via `fetchMavenArtifact`: pins that never ship
+in the distribution — modello's tool closure, sisu's test deps,
+logback-classic and logback's optional compile pins, and the annotation-only
+compile pins (guava's j2objc-annotations, guice's jsr305). Every jar in the
+distribution itself is built from source. The point of the bootstrap is to
+shrink the binary set until Maven no longer needs itself.
 
 ## Usage
 
@@ -168,10 +168,8 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 50 of its 51 jars (49 in
-   `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
-   source-built. One checkbox per missing library, simplest first — the
-   remaining dist jar:
+   slf4j 2.0.20 — whose pins match this repo's). All 51 of its jars (50 in
+   `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are source-built:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
@@ -194,11 +192,12 @@ Ordered by impact toward the end goal:
      error-prone-annotations, jspecify, j2objc-annotations;
      listenablefuture is the empty marker artifact, dropped; large
      codebase, mechanically plain build
-   - [ ] `com.google.inject:guice:5.1.0:classes` — deps javax.inject,
-     aopalliance, guava, asm plus CGLIB/ASM repackaging — the one
-     genuinely involved build
-   After this, everything that end up in the Maven distribution is built
-   from source. As a checkpoint we should compare the contents of all
+   - [x] `com.google.inject:guice:5.1.0:classes` — deps javax.inject,
+     aopalliance, guava, asm. The `classes` classifier is the plain
+     compiled core: guice 5 replaced CGLIB with its own aop package, and
+     the jarjar asm relocation only applies to the main jar, which the
+     distribution does not ship
+   As a checkpoint we should compare the contents of all
    upstream distribution jars with our jars and make sure class counts,
    and additional resource files match.
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
@@ -240,9 +239,10 @@ sources, accepted to keep the bootstrap moving:
   The inventory is exactly the 51 jars of archive.apache.org's
   apache-maven-3.10.2 tarball — 50 in `lib/` plus `boot/`'s
   plexus-classworlds. Binary pins that never ship there stay fetched
-  (modello's tool closure, sisu's test deps, logback-classic and logback's
-  optional compile pins); the goal is a distribution with no binary jars,
-  not a flake with none.
+  (modello's tool closure, sisu's test deps, logback-classic, logback's
+  optional compile pins, and the annotation-only compile pins guava's
+  j2objc-annotations and guice's jsr305); the goal is a distribution with
+  no binary jars, not a flake with none.
 
 ## Open Questions
 

@@ -68,6 +68,7 @@ so arguments can reference each other). Attributes consumed by the builder:
 | `runtimeDependencies` | jars only the runtime graph needs — kept off javac's classpath, still in the runtime closure (Maven runtime scope, or pom compile scope the sources never import) | `[]` |
 | `compileOnlyDependencies` | jars javac compiles against that do not propagate: Maven's provided scope (the container provides them at runtime), or compile scope the runtime graph satisfies some other way (e.g. classes merged into the module's own jar). They — and their transitive closures — stay out of `passthru.runtimeClasspath` | `[]` |
 | `javaRelease` | `javac --release` for the main sources | `8` |
+| `javacFlags` | extra flags appended to every `javac` invocation, one flag per list element (e.g. `-parameters`) | none |
 | `manifest` | extra jar manifest attributes (`name` → `value`), appended to the builder's prefill (`Manifest-Version: 1.0`, `Build-By: Nix`, `Multi-Release: true`) | `{}` |
 | `jarName` | installed jar name | `${pname}-${version}.jar` |
 | `resourceFilterVars` | `${placeholder}` substitutions for the filter-resources hook | none |

@@ -14,6 +14,7 @@
   asm,
   failureaccess,
   guava,
+  guice,
   jakarta-annotation-api,
   javax-inject,
   plexus-utils,
@@ -33,15 +34,7 @@
   filter-resources-hook,
 }:
 let
-  # Third-party jars pinned by maven's root pom. guice is the pom's "classes"
-  # classifier: guice's own classes without the bundled javax.inject/aopalliance.
-  guice = fetchMavenArtifact {
-    groupId = "com.google.inject";
-    artifactId = "guice";
-    version = "5.1.0";
-    classifier = "classes";
-    hash = "sha256-FCrUR14ZUk0v46yZWz98vJYvxyby7bnb3Mxh/qubK/k=";
-  };
+  # Third-party jars pinned by maven's root pom.
   logback-classic = fetchMavenArtifact {
     groupId = "ch.qos.logback";
     artifactId = "logback-classic";

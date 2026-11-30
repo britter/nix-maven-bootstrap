@@ -34,6 +34,8 @@
 #                         own jar). They — and their transitive closures —
 #                         stay out of the runtime classpath (default: [])
 #   javaRelease           javac --release for the main sources (default: 8)
+#   javacFlags            extra flags appended to every javac invocation,
+#                         one flag per list element (default: none)
 #   manifest              extra jar manifest attributes, name -> value,
 #                         written after the builder's prefill of
 #                         Manifest-Version: 1.0, Build-By: Nix and
@@ -98,6 +100,7 @@ let
         "runtimeDependencies"
         "compileOnlyDependencies"
         "javaRelease"
+        "javacFlags"
         "manifest"
         "jarName"
         "nativeBuildInputs"
@@ -162,6 +165,8 @@ let
       classpathArgs = lib.optionalString (compileClasspath != [ ]) ''-classpath "${classpath}"'';
 
       jarName = args.jarName or "${args.pname}-${args.version}.jar";
+
+      javacFlags = lib.concatStringsSep " " (args.javacFlags or [ ]);
     in
     assert lib.assertMsg (compileOnlyOverlap == [ ])
       "${args.pname or "?"}: dependencies declared both in compileOnlyDependencies and in compileDependencies/runtimeDependencies (a dependency is either propagating or compile-only, never both): ${
@@ -205,6 +210,7 @@ let
           --release ${toString (args.javaRelease or 8)} \
           -encoding UTF-8 \
           ''${annotationProcessorFlags:--proc:none} \
+          ${javacFlags} \
           -Xpkginfo:always \
           ${classpathArgs} \
           -d build/classes \
@@ -228,6 +234,7 @@ let
             --release "$release" \
             -encoding UTF-8 \
             -proc:none \
+            ${javacFlags} \
             -Xpkginfo:always \
             -classpath "build/classes${lib.optionalString (compileClasspath != [ ]) ":${classpath}"}" \
             -d "build/classes/META-INF/versions/$release" \

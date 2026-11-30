@@ -53,7 +53,7 @@ Files are not nixfmt-formatted — don't bulk-reformat.
   paths and versions come from each module's own `pom.xml`.
 - `module-info.java` is never compiled; multi-release sources
   `src/main/java<N>` compile per release into `META-INF/versions/<N>`.
-- Binary-jar stopgaps (e.g. `guice`) use `fetchMavenArtifact`
+- Binary-jar stopgaps (e.g. `logback-classic`, `jsr305`) use `fetchMavenArtifact`
   pinned by SRI hash. A stopgap is a leaf in the runtime classpath: its
   transitives must be hand-resolved from the artifact's pom into the
   consuming dependency lists, including runtime-only ones javac will not
