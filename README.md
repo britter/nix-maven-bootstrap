@@ -109,7 +109,7 @@ Built from source:
 - `sisu` (`sisu-inject`, `sisu-plexus`)
 - `wagon-provider-api`
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
-  transport-file, transport-apache)
+  transport-file, transport-apache, transport-wagon)
 - `maven` — all fourteen reactor modules: maven-model, maven-settings,
   maven-repository-metadata, maven-plugin-api, maven-artifact,
   maven-builder-support, maven-settings-builder, maven-model-builder,
@@ -167,10 +167,10 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 44 of its 51 jars (43 in
+   slf4j 2.0.20 — whose pins match this repo's). 45 of its 51 jars (44 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   remaining 7 dist jars:
+   remaining 6 dist jars:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
@@ -178,9 +178,8 @@ Ordered by impact toward the end goal:
    - [x] `aopalliance:aopalliance:1.0` — API-only jar, zero deps; no
      upstream git exists — sources jar from Central, the servlet-api
      precedent in Known compromises
-   - [ ] `org.apache.maven.resolver:maven-resolver-transport-wagon:2.0.26`
-     — module of the resolver reactor already built; deps all in-graph:
-     resolver api/spi/util + wagon-provider-api
+   - [x] `org.apache.maven.resolver:maven-resolver-transport-wagon:2.0.26`
+     — module of the resolver reactor
    - [ ] `org.apache.maven.wagon:wagon-file:3.5.3` — module of the wagon
      reactor (currently provider-api only); deps wagon-provider-api +
      plexus-utils

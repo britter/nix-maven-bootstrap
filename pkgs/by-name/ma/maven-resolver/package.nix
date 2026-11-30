@@ -13,8 +13,11 @@
   httpcore,
   javax-inject,
   jcl-over-slf4j,
+  plexus-classworlds,
+  plexus-utils,
   slf4j-api,
   sisu,
+  wagon-provider-api,
 }:
 let
   httpclient = fetchMavenArtifact {
@@ -187,6 +190,35 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       runtimeDependencies = [ jcl-over-slf4j ];
       compileOnlyDependencies = [
         javax-inject
+      ];
+      nativeBuildInputs = [
+        annotation-processor-hook
+        maven-pom-hook
+      ];
+      mavenGroupId = "org.apache.maven.resolver";
+      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+    };
+
+    maven-resolver-transport-wagon = buildJavaPackage {
+      pname = "maven-resolver-transport-wagon";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "maven-resolver-transport-wagon";
+      compileDependencies = [
+        finalAttrs.passthru.modules.maven-resolver-api
+        finalAttrs.passthru.modules.maven-resolver-spi
+        finalAttrs.passthru.modules.maven-resolver-util
+        wagon-provider-api
+        slf4j-api
+      ];
+      # optional in the pom (non-propagating); sisu-plexus supplies the
+      # org.codehaus.plexus containers classes its source tree vendors
+      compileOnlyDependencies = [
+        javax-inject
+        plexus-classworlds
+        plexus-utils
+        sisu.passthru.modules.sisu-plexus
       ];
       nativeBuildInputs = [
         annotation-processor-hook
