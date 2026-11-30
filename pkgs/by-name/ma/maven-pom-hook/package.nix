@@ -2,8 +2,10 @@
 # into build/classes, plus the module's pom.xml next to it — the layout
 # maven-jar-plugin produces for upstream jars.
 #
-#   mavenGroupId  the module's Maven groupId (required); artifactId and
-#                 version come from pname and version
+#   mavenGroupId       the module's Maven groupId (required); artifactId
+#                      defaults to pname, version comes from version
+#   mavenArtifactId    override when upstream's artifactId differs from
+#                      pname (e.g. error_prone_annotations)
 #
 # Requires the calling derivation's buildPhase to populate build/classes and
 # run `runHook postBuild`; the jar is packed from build/classes afterwards.

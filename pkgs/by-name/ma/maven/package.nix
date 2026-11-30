@@ -278,15 +278,32 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ];
       mavenGroupId = "org.apache.maven";
       # build.properties carries raw ${...} placeholders, filtered upstream by
-      # the buildnumber plugin; NON_CANONICAL is upstream's revisionOnScmFailure
-      # sentinel (no SCM in a tarball build). CLIReportingUtils reads the file
-      # for the `mvn -version` banner, so filtering is user-visible.
+      # the buildnumber plugin; the re-spin jar was built from the release
+      # commit (github tag maven-3.10.2), so that is the sha it recorded.
+      # CLIReportingUtils reads the file for the `mvn -version` banner, so
+      # filtering is user-visible.
       resourceFilterVars = {
-        buildNumber = "NON_CANONICAL";
+        buildNumber = "61b8bc355f4c4325463c22aa9afe4e7811a290f8";
         "project.version" = finalAttrs.version;
         distributionId = "apache-maven";
         distributionShortName = "Maven";
         distributionName = "Apache Maven";
+        # plugin-versions.properties' ${version.*} placeholders are filtered
+        # upstream by maven-parent's <properties> (inherited, not in this
+        # repo); values are what the 3.10.2 distribution ships
+        "version.maven-clean-plugin" = "3.5.0";
+        "version.maven-site-plugin" = "3.22.0";
+        "version.maven-resources-plugin" = "3.5.0";
+        "version.maven-compiler-plugin" = "3.16.0";
+        "version.maven-surefire-plugin" = "3.6.1";
+        "version.maven-install-plugin" = "3.2.0";
+        "version.maven-deploy-plugin" = "3.2.0";
+        "version.maven-jar-plugin" = "3.5.1";
+        "version.maven-ear-plugin" = "3.4.0";
+        "version.maven-ejb-plugin" = "3.3.0";
+        "version.maven-plugin-tools" = "3.16.0";
+        "version.maven-rar-plugin" = "3.1.0";
+        "version.maven-war-plugin" = "3.5.1";
       };
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];

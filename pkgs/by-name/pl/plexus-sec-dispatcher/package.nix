@@ -1,6 +1,7 @@
 {
   fetchFromGitHub,
   buildJavaPackage,
+  annotation-processor-hook,
   modello,
   maven-pom-hook,
   javax-inject,
@@ -19,8 +20,14 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-85qZQ/sVE6OTbiI4lWTqLfj9ibFN7Nebt1Ps2T37xRg=";
   };
 
-  nativeBuildInputs = [ modello maven-pom-hook ];
+  nativeBuildInputs = [
+    annotation-processor-hook
+    modello
+    maven-pom-hook
+  ];
   mavenGroupId = "org.codehaus.plexus";
+  annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+  annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
 
   # plexus-utils backs the modello-generated Xpp3 reader/writer
   # (org.codehaus.plexus.util.xml.pull)

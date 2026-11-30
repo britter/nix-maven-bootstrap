@@ -20,4 +20,5 @@ buildJavaPackage {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "com.google.errorprone";
+  mavenArtifactId = "error_prone_annotations";
 }

@@ -12,12 +12,13 @@ mavenPomHook() {
     # the jar step has a directory to pack from
     mkdir -p build/classes
 
-    local dir="build/classes/META-INF/maven/$mavenGroupId/${pname}"
+    local artifactId="${mavenArtifactId:-$pname}"
+    local dir="build/classes/META-INF/maven/$mavenGroupId/$artifactId"
     mkdir -p "$dir"
 
     # key order matches upstream's maven-jar-plugin output (alphabetical)
     cat > "$dir/pom.properties" <<EOF
-artifactId=${pname}
+artifactId=${artifactId}
 groupId=$mavenGroupId
 version=$version
 EOF

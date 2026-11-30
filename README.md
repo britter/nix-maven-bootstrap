@@ -96,11 +96,11 @@ Built from source:
 - `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; slf4j_2
   also builds slf4j-simple for the maven provider's class merge and
   jcl-over-slf4j for the resolver's apache transport)
-- the API-only tier of roadmap item 1: `servlet-api`, `osgi-core`,
+- the API-only tier: `servlet-api`, `osgi-core`,
   `javax-annotation-api`, `jakarta-annotation-api`, `javax-el-api`,
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
   `error-prone-annotations`, `jspecify`, `aopalliance`
-- the plain single-module tier of roadmap item 1: `commons-cli`,
+- the plain single-module tier: `commons-cli`,
   `commons-codec`, `gson`, `guava`, `guice`, `httpclient`, `httpcore`,
   `plexus-component-annotations`
   (2.2.0; modello's tool classpath moved off its own 2.1.0 pin),
@@ -123,6 +123,11 @@ logback-classic and logback's optional compile pins, and the annotation-only
 compile pins (guava's j2objc-annotations, guice's jsr305). Every jar in the
 distribution itself is built from source. The point of the bootstrap is to
 shrink the binary set until Maven no longer needs itself.
+
+A per-entry comparison of all 51 distribution jars (50 in `lib/`, plus
+`boot/`'s plexus-classworlds) against these source-built jars found no
+functional differences; the standing deltas are build-tooling artifacts,
+listed under Known compromises.
 
 ## Usage
 
@@ -164,47 +169,10 @@ pkgs/
 
 Ordered by impact toward the end goal:
 
-1. Build from source every jar that ships in the Maven distribution, so
-   that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
-   The reference is archive.apache.org's current apache-maven-3.10.2
-   tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). All 51 of its jars (50 in
-   `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are source-built:
-   - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
-     `slf4j_2` already fetches
-   - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
-     guava's sources import it (428 files)
-   - [x] `aopalliance:aopalliance:1.0` — API-only jar, zero deps; no
-     upstream git exists — sources jar from Central, the servlet-api
-     precedent in Known compromises
-   - [x] `org.apache.maven.resolver:maven-resolver-transport-wagon:2.0.26`
-     — module of the resolver reactor
-   - [x] `org.apache.maven.wagon:wagon-file:3.5.3` — module of the wagon
-     reactor
-   - [x] `org.apache.httpcomponents:httpclient:4.5.14` — compiled against
-     jcl-over-slf4j standing in for the pom's commons-logging, which never
-     ships in the dist
-   - [x] `org.apache.maven.wagon:wagon-http-shared:3.5.3` — module of the
-     wagon reactor
-   - [x] `org.apache.maven.wagon:wagon-http:3.5.3` — module of the wagon
-     reactor; the dist's jar is the thin variant
-   - [x] `com.google.guava:guava:33.8.0-jre` — deps failureaccess,
-     error-prone-annotations, jspecify, j2objc-annotations;
-     listenablefuture is the empty marker artifact, dropped; large
-     codebase, mechanically plain build
-   - [x] `com.google.inject:guice:5.1.0:classes` — deps javax.inject,
-     aopalliance, guava, asm. The `classes` classifier is the plain
-     compiled core: guice 5 replaced CGLIB with its own aop package, and
-     the jarjar asm relocation only applies to the main jar, which the
-     distribution does not ship
-   As a checkpoint we should compare the contents of all
-   upstream distribution jars with our jars and make sure class counts,
-   and additional resource files match.
-2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
-   configuration) so Nix produces a working `mvn`. This requires solving
-   item 1 first.
-3. Feed that `mvn` Maven's own POMs and verify it can build itself
-4. Build Modello from source (or replace the generated-classes need some
+1. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
+   configuration) so Nix produces a working `mvn`.
+2. Feed that `mvn` Maven's own POMs and verify it can build itself
+3. Build Modello from source (or replace the generated-classes need some
    other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
    Central (modello-core/-plugins plus their runtime closure — sisu, guice,
    asm, plexus, slf4j), and every `.mdo`-generating module depends on it.
@@ -214,7 +182,7 @@ Ordered by impact toward the end goal:
    plexus-utils 4.1.0, slf4j 1.7.36, ...) are independent of the
    source-built graph; a source build collapses that divergence and makes
    the bootstrap self-contained.
-5. Expose an overlay that sets this maven as `pkgs.maven`. This requires
+4. Expose an overlay that sets this maven as `pkgs.maven`. This requires
    re-attaching at least `maven.buildMavenPackage` to this maven, and
    preserving upstream maven's other config options and passthrus, so that
    the Nix-built maven becomes a drop-in replacement.
@@ -243,6 +211,25 @@ sources, accepted to keep the bootstrap moving:
   optional compile pins, and the annotation-only compile pins guava's
   j2objc-annotations and guice's jsr305); the goal is a distribution with
   no binary jars, not a flake with none.
+- **Upstream build-tooling resources are absent.** The distribution's jars
+  carry files their build tooling generates that our builder has no
+  equivalent for: a JPMS `module-info.class` in 13 jars (plexus-utils ships
+  its descriptors in-source and matches ours), the Apache
+  remote-resources bundle (`META-INF/DEPENDENCIES`, `LICENSE`, `NOTICE`)
+  plus scattered packaging files (guava's proguard configs, sisu's
+  `overview.html`, guice's `BUILD`), and maven-compat's generated
+  `META-INF/plexus/components.xml` (we fall back to runtime annotation
+  scanning, documented in the module). Natural work for the distribution
+  assembly. Embedded `pom.xml`s are the checked-in module poms rather than
+  upstream's release-installed ones; only failureaccess differs in
+  content, seven more only in line endings.
+- **Compiler artifacts.** Upstream's javac-7-era builds carry synthetic
+  enum-switch holder classes (guava 55, httpclient 3, guice 1) that javac
+  11+ nestmates don't emit; in exchange ours carry inert annotation-free
+  `package-info.class` files (53 across 6 jars).
+- **Bytecode floor.** Ours is at or above upstream everywhere; asm and
+  guava build at `--release 11` (documented in their packages), the rest
+  at 8 — only relevant to a Java-8 runtime, i.e. open question 2.
 
 ## Open Questions
 
@@ -279,7 +266,7 @@ Not decided whether this things will be included or not:
    Export-Package, Import-Package) — what bnd, the OSGi Alliance's actual
    build tool, would generate. bnd is itself a Maven-built multi-module
    project: the same binary-tool-builds-source-tool sequencing question as
-   Modello (roadmap item 4).
+   Modello (roadmap item 3).
 
 ## AI Disclosure
 
