@@ -197,14 +197,10 @@ Ordered by impact toward the end goal:
    - [ ] `com.google.inject:guice:5.1.0:classes` — deps javax.inject,
      aopalliance, guava, asm plus CGLIB/ASM repackaging — the one
      genuinely involved build
-   Converting the list above leaves the maven derivation's runtime
-   closure without binary jars. Binary pins that never ship in the
-   distribution stay out of scope: junit, junit-jupiter-api, testng,
-   guice-servlet (sisu test deps), j2objc-annotations (compile-only for
-   guava; the dist ships no j2objc), logback-classic (compile-only for
-   maven-embedder; the dist ships no logback), logback's optional
-   compile pins (janino, commons-compiler, mail), and modello's whole
-   tool closure including guice 4.2.3 — those belong to item 4.
+   After this, everything that end up in the Maven distribution is built
+   from source. As a checkpoint we should compare the contents of all
+   upstream distribution jars with our jars and make sure class counts,
+   and additional resource files match.
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`. This requires solving
    item 1 first.
