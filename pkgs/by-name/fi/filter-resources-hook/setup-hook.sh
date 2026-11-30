@@ -1,19 +1,5 @@
 # Filter-resources hook: substitutes ${placeholder} tokens in text resources
-# under build/classes — maven's process-resources phase for a from-source
-# build. maven-core's build.properties (org/apache/maven/messages/) carries
-# raw ${buildNumber}/${project.version}/... placeholders; CLIReportingUtils
-# (maven-embedder) reads it for the `mvn -version` banner, and maven's
-# reduce() turns unfilled ${...} into nulls, so filtering is user-visible.
-#
-# Sourced automatically when `filter-resources-hook` is listed in
-# nativeBuildInputs. Configured via the resourceFilterVars environment
-# variable (newline-separated name=value), which the builder marshals from
-# the Nix attribute set of the same name.
-#
-# Requirements on the calling derivation:
-#   - its buildPhase must copy resources into build/classes and run
-#     `runHook postBuild` afterwards
-#   - the jar must be packed from build/classes afterwards (installPhase)
+# under build/classes (see the package.nix header for the contract).
 
 filterResourcesHook() {
     # iterate over the declared placeholders only; undeclared ${...} stays

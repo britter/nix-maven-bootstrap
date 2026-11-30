@@ -67,8 +67,10 @@ Files are not nixfmt-formatted — don't bulk-reformat.
   classpath passthru, hook contract. The root `README.md` is the project
   doc: design story, reactor pattern, status, roadmap. Read both before
   touching the builder or hooks.
-- Design rationale lives in file-header comments at the point of use; keep
-  that style in new packages.
+- Comments say only what the code can't: deviations from the pom's scopes,
+  non-obvious pins, layout quirks. Don't restate names, repos, versions or
+  dependency lists; don't cross-reference the roadmap; a package with
+  nothing to explain carries no comment.
 - Commits: `<component>: lowercase summary` (e.g. `maven: build maven-core
   module with binary deps`); component is the package name or
   `buildJavaPackage`.

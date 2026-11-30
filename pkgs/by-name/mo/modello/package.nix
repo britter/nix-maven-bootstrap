@@ -1,11 +1,7 @@
-# Binary bootstrap of Modello 2.10.0 (the version pinned by maven 3.10.2 for
-# maven-model code generation), fetched from Maven Central instead of built
-# from source.
-#
-# Generators are looked up at runtime through a Sisu/Plexus container, so the
-# wrapper's classpath must contain the generator jars plus their transitive
-# runtime dependencies (sisu, guice, asm, plexus, ...). Versions follow the
-# dependencyManagement in modello-2.10.0's parent poms.
+# Binary bootstrap of Modello fetched from Maven Central (version pinned by
+# maven 3.10.2), not built from source. Generators are looked up at runtime
+# through a Sisu/Plexus container, so the wrapper's classpath carries the
+# generator jars plus their transitive runtime dependencies.
 {
   lib,
   stdenvNoCC,
@@ -120,10 +116,7 @@ let
     };
   };
 
-  # javax.inject is not among the fetched jars: it is source-built
-  # (pkgs/by-name/ja/javax-inject, same version 1) and pinned into the
-  # classpath by its share/java path (the builder installs jars as
-  # <pname>-<version>.jar).
+  # javax.inject is not among the fetched jars: it is source-built here
   classpath = lib.concatStringsSep ":" (
     lib.mapAttrsToList (_: jar: "${jar.jar}") jars
     ++ [ "${javax-inject}/share/java/${javax-inject.pname}-${javax-inject.version}.jar" ]
@@ -145,9 +138,8 @@ stdenvNoCC.mkDerivation {
       --add-flags "${classpath}" \
       --add-flags "org.codehaus.modello.ModelloCli"
 
-    # Setup hook: when modello is in nativeBuildInputs, this runs the
-    # generators configured via modelloModels/modelloTypes/modelloVersion
-    # during preBuild.
+    # setup hook: runs the generators configured via modelloModels/modelloTypes/
+    # modelloVersion during preBuild
     cp ${./setup-hook.sh} $out/nix-support/setup-hook
   '';
 

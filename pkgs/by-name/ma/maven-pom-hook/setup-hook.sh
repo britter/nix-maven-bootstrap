@@ -1,20 +1,6 @@
 # Maven POM metadata hook: writes META-INF/maven/<groupId>/<artifactId>/
-# pom.properties (the file maven's runtime reads for its own version, e.g.
-# DefaultRuntimeInformation) and copies the module's pom.xml next to it,
-# exactly as maven-jar-plugin does for upstream jars.
-#
-# Sourced automatically when `maven-pom-hook` is listed in nativeBuildInputs.
-# Configured through an environment variable, typically set as a derivation
-# attribute:
-#
-#   mavenGroupId   the module's Maven groupId; artifactId and version are
-#                  taken from the derivation's pname and version. Required:
-#                  the hook fails the build when it is unset.
-#
-# Requirements on the calling derivation:
-#   - its buildPhase must populate build/classes (created if absent) and run
-#     `runHook postBuild`
-#   - the jar must be packed from build/classes afterwards (installPhase)
+# pom.properties and copies the module's pom.xml next to it (see the
+# package.nix header for the contract).
 
 mavenPomHook() {
     if [ -z "${mavenGroupId:-}" ]; then

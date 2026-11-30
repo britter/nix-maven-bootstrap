@@ -1,21 +1,13 @@
-# Filter-resources setup hook: substitutes ${placeholder} tokens in text
-# resources (maven's process-resources phase), after the resources have been
-# copied into build/classes and before the jar is packed.
+# Setup hook substituting ${placeholder} tokens in text resources under
+# build/classes (maven's process-resources phase).
 #
-# Sourced automatically when `filter-resources-hook` is listed in
-# nativeBuildInputs. Configured through an environment variable, typically
-# marshaled from a derivation attribute by the builder:
+#   resourceFilterVars  newline-separated name=value pairs; only declared
+#                       placeholders are substituted, undeclared ${...} stays
+#                       untouched (maven filtering semantics)
 #
-#   resourceFilterVars   newline-separated name=value pairs; each name is a
-#                        ${name} placeholder replaced by value in the resource
-#                        files. Only declared placeholders are substituted —
-#                        undeclared ${...} stays untouched (maven filtering
-#                        semantics).
-#
-# Requirements on the calling derivation:
-#   - its buildPhase must copy resources into build/classes and run
-#     `runHook postBuild` afterwards
-#   - the jar must be packed from build/classes afterwards (installPhase)
+# Requires the calling derivation's buildPhase to copy resources into
+# build/classes and run `runHook postBuild`; the jar is packed from
+# build/classes afterwards.
 {
   lib,
   stdenvNoCC,

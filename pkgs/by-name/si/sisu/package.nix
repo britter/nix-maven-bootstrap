@@ -1,15 +1,5 @@
-# The Eclipse Sisu project (github.com/eclipse-sisu/sisu-project).
-#
-# Sisu-plexus is the Plexus container compat layer that maven-plugin-api and
-# maven-core compile against; sisu-inject is its compile-time sibling. Like
-# pkgs/by-name/ma/maven, this is a multi-module reactor modeled as one project
-# derivation with the module jars under passthru.modules (keys = artifactIds).
-#
-# The module poms keep most third-party jars in provided scope (often
-# optional): guice, and the junit family because the main jars ship
-# PlexusTestCase/InjectedTestCase. Those ride compileOnlyDependencies — on
-# javac's classpath, but out of the runtime closure; at runtime the container
-# provides them (maven's own guice/slf4j-api), exactly as upstream intends.
+# The Eclipse Sisu reactor: sisu-inject and its Plexus container compat layer
+# sisu-plexus, module jars under passthru.modules.
 {
   stdenvNoCC,
   fetchFromGitHub,
@@ -69,8 +59,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "sisu";
   version = "1.1.2";
 
-  # The monorepo source is shared by all modules; fetchFromGitHub is
-  # content-addressed, so every module unpacks the same store path.
   src = fetchFromGitHub {
     owner = "eclipse-sisu";
     repo = "sisu-project";
@@ -97,14 +85,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "org.eclipse.sisu.inject";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
-      # compile scope in the parent pom (javax.inject) and the module pom
-      # (asm: "ASM is required") — both jars ship in the maven dist
       compileDependencies = [
         javax-inject
         asm
       ];
-      # provided (optional) scope in the module pom; the container supplies
-      # them at runtime, the dist ships none of them
       compileOnlyDependencies = [
         guice
         guice-servlet
@@ -127,8 +111,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "org.eclipse.sisu.plexus";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
-      # compile scope in the module pom (plus javax.inject from the parent
-      # pom) — all ship in the maven dist
       compileDependencies = [
         finalAttrs.passthru.modules.sisu-inject
         javax-inject
@@ -136,9 +118,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-classworlds
         plexus-utils
       ];
-      # provided (optional) scope in the module pom; junit because the main
-      # jar ships PlexusTestCase. Supplied by the container at runtime, the
-      # dist ships none of them
+      # junit: the main jar ships PlexusTestCase
       compileOnlyDependencies = [
         guice
         javax-annotation-api

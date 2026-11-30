@@ -1,11 +1,3 @@
-# The SLF4J project (github.com/qos-ch/slf4j), 2.0.20.
-#
-# slf4j-api is the logging facade compiled against by maven and
-# maven-resolver (maven's tag pins 2.0.20); jcl-over-slf4j follows later
-# (the dist ships both).
-#
-# slf4j-api has zero compile dependencies. The 2.0.x series ships a
-# multi-release module-info under src/main/java9, which the builder skips.
 {
   stdenvNoCC,
   fetchFromGitHub,
@@ -16,8 +8,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "slf4j";
   version = "2.0.20";
 
-  # The monorepo source is shared by all modules; fetchFromGitHub is
-  # content-addressed, so every module unpacks the same store path.
   src = fetchFromGitHub {
     owner = "qos-ch";
     repo = "slf4j";
@@ -43,12 +33,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       mavenGroupId = "org.slf4j";
     };
 
-    # slf4j-simple is not a classpath dependency of anything: maven's
-    # slf4j-provider compiles its same-package subclasses against this jar
-    # and merges the classes into its own jar (the maven dist ships no
-    # separate slf4j-simple). The released jar carries an OSGi manifest
-    # without Automatic-Module-Name; src/main/java9 holds only a module
-    # descriptor, which the builder skips.
+    # not a classpath dependency of anything: maven's slf4j-provider compiles
+    # its same-package subclasses against this jar and merges the classes
+    # into its own jar (the dist ships no separate slf4j-simple)
     slf4j-simple = buildJavaPackage {
       pname = "slf4j-simple";
       version = "2.0.20";

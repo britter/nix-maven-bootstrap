@@ -1,19 +1,6 @@
-# The Apache Maven Resolver project (github.com/apache/maven-resolver).
-#
-# Like pkgs/by-name/ma/maven, this is a multi-module reactor modeled as one project
-# derivation with the module jars under passthru.modules. The main output is
-# a placeholder until it becomes meaningful; the dist assembly will collect
-# the modules, and maven's own maven-resolver-provider module consumes
-# api/spi/util/impl/connector-basic/transport-file/transport-apache at
-# compile scope.
-#
-# Modules NOT built here: transport-wagon (needs the separate wagon project),
-# supplier-mvn3 (nothing in maven's reactor consumes it — maven's own
-# maven-resolver-provider replaces it), and the hazelcast/redisson/jetty/
-# minio/jdk extras (not in the dist).
-#
-# Third-party pins are from resolver's root pom and the transport-apache pom;
-# none of the released resolver jars carry an Automatic-Module-Name.
+# The Apache Maven Resolver reactor: module jars under passthru.modules.
+# maven's maven-resolver-provider consumes api/spi/util/impl/connector-basic/
+# transport-file/transport-apache at compile scope.
 {
   stdenvNoCC,
   fetchFromGitHub,
@@ -45,8 +32,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven-resolver";
   version = "2.0.26";
 
-  # The monorepo source is shared by all modules; fetchFromGitHub is
-  # content-addressed, so every module unpacks the same store path.
   src = fetchFromGitHub {
     owner = "apache";
     repo = "maven-resolver";
@@ -101,7 +86,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-named-locks";
-      # javax.inject is provided scope in the pom — compile-only here
       compileDependencies = [
         slf4j-api
       ];
@@ -124,9 +108,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-impl";
-      # javax.inject and org.eclipse.sisu.inject are provided scope in the
-      # pom — compile-only here (sisu-inject's classes stay absent from the
-      # dist's resolver entries; maven's own graph ships both jars)
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -152,7 +133,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-connector-basic";
-      # javax.inject is provided scope in the pom — compile-only here
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -176,7 +156,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-transport-file";
-      # javax.inject is provided scope in the pom — compile-only here
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -199,7 +178,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       src = finalAttrs.src;
       subdir = "maven-resolver-transport-apache";
       # commons-logging is excluded from httpclient in the pom (jcl-over-slf4j
-      # replaces it at runtime); javax.inject is provided scope — compile-only
+      # replaces it at runtime)
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi

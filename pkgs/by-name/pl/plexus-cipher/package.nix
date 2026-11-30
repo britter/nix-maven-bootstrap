@@ -19,8 +19,8 @@ buildJavaPackage (finalAttrs: {
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.codehaus.plexus";
 
-  # provided-scope in the pom: javax.inject plus the org.eclipse.sisu.Typed
-  # annotation for the component's DI wiring (lives in sisu-inject)
+  # sisu-inject provides the org.eclipse.sisu.Typed annotation for the
+  # component's DI wiring
   compileDependencies = [
     javax-inject
     sisu.passthru.modules.sisu-inject

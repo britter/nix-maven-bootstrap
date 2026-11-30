@@ -1,13 +1,3 @@
-# Apache Commons Codec (github.com/apache/commons-codec), 1.23.0.
-#
-# maven-resolver-transport-apache compiles against it (URLCodec for
-# FileAuthenticationParser/TransporterProvider wiring); pinned in the
-# transport-apache pom. The repo root IS the module: no subdir, the
-# checkout's own pom.xml is the artifact's pom. groupId stays the legacy
-# `commons-codec`, not org.apache.commons. Zero compile dependencies —
-# the pom's dependencies (commons-lang3, commons-io, junit-jupiter) are
-# all test scope. Automatic-Module-Name from the pom's manifestEntries
-# (commons.module.name property).
 {
   fetchFromGitHub,
   buildJavaPackage,

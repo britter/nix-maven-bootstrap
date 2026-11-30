@@ -1,14 +1,5 @@
-# ASM (gitlab.ow2.org/asm/asm), the bytecode library sisu-inject uses for
-# runtime class-space scanning.
-#
-# The core asm module is the bottom of ASM's stack — zero dependencies, no
-# imports beyond java.* (asm-tree/commons/analysis/util depend ON it, and the
-# Maven dist ships only core). Their Gradle build cross-compiles the core to
-# Java-5 bytecode (major 49) with a legacy toolchain; modern javac's floor is
-# --release 9 (@Deprecated(forRemoval) needs it), and upstream's own Gradle
-# config says 11, so we build with javaRelease = 11 (major 55). The real jar
-# has no module-info, no Automatic-Module-Name — only OSGi headers generated
-# by their bnd build, which we don't reproduce.
+# Upstream's Gradle build cross-compiles the core module to Java-5 bytecode;
+# modern javac's floor is --release 9, and upstream's own build config says 11.
 {
   lib,
   fetchFromGitLab,

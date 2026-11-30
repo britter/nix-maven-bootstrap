@@ -1,8 +1,3 @@
-# JSR-330: javax.inject (github.com/javax-inject/javax-inject).
-#
-# Six classes, zero dependencies. The repo predates the Maven standard
-# layout: the java root is src/ itself, hence mainSourcesDir. The released
-# jar (2009) carries neither a manifest nor an Automatic-Module-Name.
 {
   fetchFromGitHub,
   buildJavaPackage,

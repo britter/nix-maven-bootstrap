@@ -1,10 +1,3 @@
-# The SLF4J project (github.com/qos-ch/slf4j), 1.7.36.
-#
-# slf4j-api is the logging facade compiled against by sisu (sisu 1.1.2
-# pins 1.7.36); jcl-over-slf4j follows later (the dist ships both).
-#
-# slf4j-api has zero compile dependencies. The 1.7.36 jar carries an
-# Automatic-Module-Name manifest attribute.
 {
   stdenvNoCC,
   fetchFromGitHub,
@@ -15,8 +8,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "slf4j";
   version = "1.7.36";
 
-  # The monorepo source is shared by all modules; fetchFromGitHub is
-  # content-addressed, so every module unpacks the same store path.
   src = fetchFromGitHub {
     owner = "qos-ch";
     repo = "slf4j";
