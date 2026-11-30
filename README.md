@@ -99,7 +99,7 @@ Built from source:
 - the API-only tier of roadmap item 1: `servlet-api`, `osgi-core`,
   `javax-annotation-api`, `jakarta-annotation-api`, `javax-el-api`,
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
-  `error-prone-annotations`, `jspecify`
+  `error-prone-annotations`, `jspecify`, `aopalliance`
 - the plain single-module tier of roadmap item 1: `commons-cli`,
   `commons-codec`, `gson`, `httpcore`, `plexus-component-annotations`
   (2.2.0; modello's tool classpath moved off its own 2.1.0 pin),
@@ -167,15 +167,15 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 43 of its 51 jars (42 in
+   slf4j 2.0.20 — whose pins match this repo's). 44 of its 51 jars (43 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   remaining 8 dist jars:
+   remaining 7 dist jars:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
      guava's sources import it (428 files)
-   - [ ] `aopalliance:aopalliance:1.0` — API-only jar, zero deps; no
+   - [x] `aopalliance:aopalliance:1.0` — API-only jar, zero deps; no
      upstream git exists — sources jar from Central, the servlet-api
      precedent in Known compromises
    - [ ] `org.apache.maven.resolver:maven-resolver-transport-wagon:2.0.26`
