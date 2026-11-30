@@ -95,6 +95,9 @@ Built from source:
   `plexus-cipher`, `plexus-sec-dispatcher`
 - `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; slf4j_2
   also builds slf4j-simple for the maven provider's class merge)
+- the API-only tier of roadmap item 1: `servlet-api`, `osgi-core`,
+  `javax-annotation-api`, `jakarta-annotation-api`, `javax-el-api`,
+  `javax-interceptor-api`, `cdi-api`, `failureaccess`
 - `modello` (used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
 - `wagon-provider-api`
@@ -159,11 +162,15 @@ Ordered by impact toward the end goal:
    complexity (transitive deps first, then build machinery: code
    generation, annotation processing, multi-module,
    needs-Maven-to-build) — simplest first, the natural conversion order:
-   - [ ] **API-only jars** — interfaces and annotations, zero deps, plain
+   - [x] **API-only jars** — interfaces and annotations, zero deps, plain
      `javac` + `jar`: servlet-api 2.5, osgi-core 5.0.0,
      jakarta.annotation-api 1.3.5, javax-annotation-api 1.3.2,
-     javax-inject 1 (already source-built; re-pin only), cdi-api 1.2,
-     failureaccess 1.0.3
+     javax-inject 1 (already source-built; re-pinned), cdi-api 1.2,
+     failureaccess 1.0.3. One correction to the inventory: cdi-api is not
+     zero-dep — its sources compile against javax.inject (already
+     in-graph) and two more API jars built for it, javax.el-api 3.0.0 and
+     javax.interceptor-api 1.2. servlet-api and osgi-core deviate from the
+     git-source ideal (see Known compromises).
    - [ ] **Plain single-module libraries, zero deps** — commons-cli 1.11.0,
      commons-codec 1.23.0, gson 2.15.0, httpcore 4.4.16,
      plexus-component-annotations 2.2.0/2.1.0, plexus-xml 3.1.1,
@@ -183,9 +190,8 @@ Ordered by impact toward the end goal:
      closure spans sisu, guice, plexus, asm, slf4j)
    - [ ] Already source-built elsewhere in the graph — modello pins binary
      copies of sisu 1.1.2, slf4j 1.7.36, asm, plexus-utils,
-     plexus-classworlds, javax-inject; re-pin those to the existing
-     packages instead of new builds (plus an slf4j-nop module for
-     slf4j_1, if missing).
+     plexus-classworlds; re-pin those to the existing packages instead of
+     new builds (plus an slf4j-nop module for slf4j_1, if missing).
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`. This requires solving
    item 1 first.

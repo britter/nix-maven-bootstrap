@@ -12,6 +12,7 @@
   jdk,
   fetchMavenArtifact,
   makeWrapper,
+  javax-inject,
 }:
 let
   version = "2.10.0";
@@ -75,12 +76,6 @@ let
       version = "1.0.3";
       hash = "sha256-y/w5BrGbj1XdfP1t/gqkUy6DQlDX8IC9jSEaPiRrWcs=";
     };
-    javax-inject = artifact {
-      groupId = "javax.inject";
-      artifactId = "javax.inject";
-      version = "1";
-      hash = "sha256-kcdwRKUMSBY2wy2Rb9ickRinIZU5BFLIEGUID5V95/8=";
-    };
     asm = artifact {
       groupId = "org.ow2.asm";
       artifactId = "asm";
@@ -125,7 +120,14 @@ let
     };
   };
 
-  classpath = lib.concatStringsSep ":" (lib.mapAttrsToList (_: jar: "${jar.jar}") jars);
+  # javax.inject is not among the fetched jars: it is source-built
+  # (pkgs/by-name/ja/javax-inject, same version 1) and pinned into the
+  # classpath by its share/java path (the builder installs jars as
+  # <pname>-<version>.jar).
+  classpath = lib.concatStringsSep ":" (
+    lib.mapAttrsToList (_: jar: "${jar.jar}") jars
+    ++ [ "${javax-inject}/share/java/${javax-inject.pname}-${javax-inject.version}.jar" ]
+  );
 in
 stdenvNoCC.mkDerivation {
   pname = "modello";
