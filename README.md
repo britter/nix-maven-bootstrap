@@ -101,7 +101,7 @@ Built from source:
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
   `error-prone-annotations`, `jspecify`, `aopalliance`
 - the plain single-module tier of roadmap item 1: `commons-cli`,
-  `commons-codec`, `gson`, `httpcore`, `plexus-component-annotations`
+  `commons-codec`, `gson`, `httpclient`, `httpcore`, `plexus-component-annotations`
   (2.2.0; modello's tool classpath moved off its own 2.1.0 pin),
   `plexus-xml`, `logback` (`logback-core`; `logback-classic` is still
   binary)
@@ -117,8 +117,8 @@ Built from source:
   maven-slf4j-provider, maven-embedder
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
-Maven's own root POM pins): the three dist jars under Roadmap item 1 (guice,
-guava, httpclient), plus pins that never ship in the distribution —
+Maven's own root POM pins): the two dist jars under Roadmap item 1 (guice,
+guava), plus pins that never ship in the distribution —
 modello's tool closure, sisu's test deps, logback-classic and logback's
 optional compile pins. The point of the bootstrap is to shrink that set
 until Maven no longer needs itself.
@@ -167,10 +167,10 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 46 of its 51 jars (45 in
+   slf4j 2.0.20 — whose pins match this repo's). 47 of its 51 jars (46 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   remaining 5 dist jars:
+   remaining 4 dist jars:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
@@ -182,10 +182,9 @@ Ordered by impact toward the end goal:
      — module of the resolver reactor
    - [x] `org.apache.maven.wagon:wagon-file:3.5.3` — module of the wagon
      reactor
-   - [ ] `org.apache.httpcomponents:httpclient:4.5.14` — deps httpcore +
-     commons-codec, plus the commons-logging API: either compile against
-     jcl-over-slf4j or source-build commons-logging compile-only (it
-     does not ship in the dist)
+   - [x] `org.apache.httpcomponents:httpclient:4.5.14` — compiled against
+     jcl-over-slf4j standing in for the pom's commons-logging, which never
+     ships in the dist
    - [ ] `org.apache.maven.wagon:wagon-http-shared:3.5.3` — module of the
      wagon reactor; deps httpclient, httpcore, plexus-utils, slf4j-api
    - [ ] `org.apache.maven.wagon:wagon-http:3.5.3` — module of the wagon

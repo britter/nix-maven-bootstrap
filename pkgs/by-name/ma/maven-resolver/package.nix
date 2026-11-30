@@ -4,29 +4,20 @@
 {
   stdenvNoCC,
   fetchFromGitHub,
-  fetchMavenArtifact,
   buildJavaPackage,
   annotation-processor-hook,
   maven-pom-hook,
   commons-codec,
   gson,
+  httpclient,
   httpcore,
   javax-inject,
-  jcl-over-slf4j,
   plexus-classworlds,
   plexus-utils,
   slf4j-api,
   sisu,
   wagon-provider-api,
 }:
-let
-  httpclient = fetchMavenArtifact {
-    groupId = "org.apache.httpcomponents";
-    artifactId = "httpclient";
-    version = "4.5.14";
-    hash = "sha256-yLx+HFGm1M5y9A0uu6vxxLaL/nbnMhBLBDgbSTR46dY=";
-  };
-in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven-resolver";
   version = "2.0.26";
@@ -176,8 +167,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       version = finalAttrs.version;
       src = finalAttrs.src;
       subdir = "maven-resolver-transport-apache";
-      # commons-logging is excluded from httpclient in the pom (jcl-over-slf4j
-      # replaces it at runtime)
+      # httpclient compiles against jcl-over-slf4j standing in for its pom's
+      # commons-logging (excluded from it here, as in the pom) — the jar rides
+      # httpclient's propagating runtime closure
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -187,7 +179,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         commons-codec
         slf4j-api
       ];
-      runtimeDependencies = [ jcl-over-slf4j ];
       compileOnlyDependencies = [
         javax-inject
       ];
