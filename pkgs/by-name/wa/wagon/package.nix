@@ -5,6 +5,7 @@
   maven-pom-hook,
   httpclient,
   httpcore,
+  jcl-over-slf4j,
   plexus-utils,
   slf4j-api,
 }:
@@ -89,6 +90,25 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-utils
         slf4j-api
       ];
+    };
+
+    # the dist's jar is the thin variant: no shading step. The pom's
+    # slf4j-api is test scope and its slf4j-simple compile pin is imported by
+    # no main source; the Plexus descriptors for role-hints http and https
+    # ship as checked-in resources
+    wagon-http = buildJavaPackage {
+      pname = "wagon-http";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "wagon-providers/wagon-http";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.apache.maven.wagon";
+      compileDependencies = [
+        finalAttrs.passthru.modules.wagon-http-shared
+        finalAttrs.passthru.modules.wagon-provider-api
+        httpclient
+      ];
+      runtimeDependencies = [ jcl-over-slf4j ];
     };
   };
 
