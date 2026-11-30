@@ -431,7 +431,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         mkdir build/slf4j-simple
         (
           cd build/slf4j-simple &&
-          jar -xf ${slf4j-simple}/share/java/slf4j-simple-2.0.20.jar
+          jar -xf ${lib.getJar slf4j-simple}
         )
         find build/slf4j-simple/org/slf4j/simple -name '*.class' \
           ! -name 'SimpleServiceProvider*' \

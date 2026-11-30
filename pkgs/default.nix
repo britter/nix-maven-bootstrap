@@ -12,6 +12,9 @@
 # - buildJavaPackage is the generic builder (pkgs/build-java-package), a
 #   function rather than a derivation, so it is wired here once and filtered
 #   out of the flake's packages output (flake.nix).
+# - lib is nixpkgs lib extended with java packaging helpers (getJar,
+#   makeClasspath): scope attributes win over nixpkgs, so every package's
+#   `lib` argument resolves to it.
 # - The slf4j module jars that other packages compile against are reactor
 #   members (passthru.modules of the slf4j projects), not packages of their
 #   own. callPackage resolves arguments by name, so the slf4j version is part
@@ -25,6 +28,28 @@ let
 in
 lib.makeScope pkgs.newScope (
   self: {
+    lib = pkgs.lib.extend (
+      self: _: {
+        # Path of a package's jar, like getExe for executables. Source-built
+        # packages (buildJavaPackage) install a single jar at
+        # share/java/<jarName> (re-exported on the derivation, defaulting to
+        # <pname>-<version>.jar); fetched artifacts (fetchMavenArtifact) expose
+        # the raw jar as passthru.jar — their own share/java name derives from
+        # the artifactId, which the derivation does not retain.
+        getJar =
+          pkg:
+          if pkg ? passthru.jar then
+            pkg.passthru.jar
+          else if pkg ? jarName then
+            "${pkg}/share/java/${pkg.jarName}"
+          else
+            "${pkg}/share/java/${pkg.pname}-${pkg.version}.jar";
+
+        # Colon-joined getJar over a list of packages, like makeLibraryPath.
+        makeClasspath = lib.concatMapStringsSep ":" self.getJar;
+      }
+    );
+
     # Wired with the scope's callPackage (not pkgs') so scope helpers like
     # classpathOrder reach the builder.
     buildJavaPackage = self.callPackage ./build-java-package { };

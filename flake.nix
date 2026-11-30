@@ -17,11 +17,12 @@
       _system: pkgs:
       let
         scope = import ./pkgs { inherit pkgs; };
-        # Drop the scope's non-derivation attributes (the makeScope plumbing
-        # and buildJavaPackage).
+        # Drop the scope's non-derivation attributes (the makeScope plumbing,
+        # the builder and the repo lib).
         cleaned = builtins.removeAttrs scope [
           "buildJavaPackage"
           "classpathOrder"
+          "lib"
           "callPackage"
           "newScope"
           "overrideScope"

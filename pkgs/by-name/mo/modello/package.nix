@@ -112,12 +112,12 @@ let
   };
 
   # javax.inject is not among the fetched jars: it is source-built here
-  classpath = lib.concatStringsSep ":" (
-    lib.mapAttrsToList (_: jar: "${jar.jar}") jars
+  classpath = lib.makeClasspath (
+    lib.attrValues jars
     ++ [
-      "${javax-inject}/share/java/${javax-inject.pname}-${javax-inject.version}.jar"
+      javax-inject
       # modello 2.10.0 pins 2.1.0; the annotation-only 2.2.0 serves it
-      "${plexus-component-annotations}/share/java/${plexus-component-annotations.pname}-${plexus-component-annotations.version}.jar"
+      plexus-component-annotations
     ]
   );
 in
