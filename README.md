@@ -101,7 +101,8 @@ Built from source:
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
   `error-prone-annotations`, `jspecify`, `aopalliance`
 - the plain single-module tier of roadmap item 1: `commons-cli`,
-  `commons-codec`, `gson`, `httpclient`, `httpcore`, `plexus-component-annotations`
+  `commons-codec`, `gson`, `guava`, `httpclient`, `httpcore`,
+  `plexus-component-annotations`
   (2.2.0; modello's tool classpath moved off its own 2.1.0 pin),
   `plexus-xml`, `logback` (`logback-core`; `logback-classic` is still
   binary)
@@ -117,8 +118,8 @@ Built from source:
   maven-slf4j-provider, maven-embedder
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
-Maven's own root POM pins): the two dist jars under Roadmap item 1 (guice,
-guava), plus pins that never ship in the distribution —
+Maven's own root POM pins): the last dist jar under Roadmap item 1 (guice),
+plus pins that never ship in the distribution —
 modello's tool closure, sisu's test deps, logback-classic and logback's
 optional compile pins. The point of the bootstrap is to shrink that set
 until Maven no longer needs itself.
@@ -167,10 +168,10 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 49 of its 51 jars (48 in
+   slf4j 2.0.20 — whose pins match this repo's). 50 of its 51 jars (49 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   remaining 2 dist jars:
+   remaining dist jar:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
@@ -189,7 +190,7 @@ Ordered by impact toward the end goal:
      wagon reactor
    - [x] `org.apache.maven.wagon:wagon-http:3.5.3` — module of the wagon
      reactor; the dist's jar is the thin variant
-   - [ ] `com.google.guava:guava:33.8.0-jre` — deps failureaccess,
+   - [x] `com.google.guava:guava:33.8.0-jre` — deps failureaccess,
      error-prone-annotations, jspecify, j2objc-annotations;
      listenablefuture is the empty marker artifact, dropped; large
      codebase, mechanically plain build

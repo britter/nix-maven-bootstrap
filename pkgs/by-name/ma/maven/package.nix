@@ -13,6 +13,7 @@
   logback-core,
   asm,
   failureaccess,
+  guava,
   jakarta-annotation-api,
   javax-inject,
   plexus-utils,
@@ -40,12 +41,6 @@ let
     version = "5.1.0";
     classifier = "classes";
     hash = "sha256-FCrUR14ZUk0v46yZWz98vJYvxyby7bnb3Mxh/qubK/k=";
-  };
-  guava = fetchMavenArtifact {
-    groupId = "com.google.guava";
-    artifactId = "guava";
-    version = "33.8.0-jre";
-    hash = "sha256-l7eew/LApjE6DC31HOGr34kH5lMYA0Z7ge/Kr5mzUWE=";
   };
   logback-classic = fetchMavenArtifact {
     groupId = "ch.qos.logback";
