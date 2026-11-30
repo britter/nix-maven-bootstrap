@@ -19,6 +19,7 @@
   plexus-interpolation,
   plexus-cipher,
   plexus-sec-dispatcher,
+  plexus-component-annotations,
   wagon-provider-api,
   modello,
   sisu,
@@ -44,12 +45,6 @@ let
     artifactId = "guava";
     version = "33.8.0-jre";
     hash = "sha256-l7eew/LApjE6DC31HOGr34kH5lMYA0Z7ge/Kr5mzUWE=";
-  };
-  plexus-component-annotations = fetchMavenArtifact {
-    groupId = "org.codehaus.plexus";
-    artifactId = "plexus-component-annotations";
-    version = "2.2.0";
-    hash = "sha256-UO25PHN4bmKCK0/hM24iiA/fFHGRNzz1yRE3DhZ0j88=";
   };
   logback-classic = fetchMavenArtifact {
     groupId = "ch.qos.logback";

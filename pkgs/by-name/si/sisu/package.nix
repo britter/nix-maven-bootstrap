@@ -12,6 +12,7 @@
   javax-inject,
   osgi-core,
   plexus-classworlds,
+  plexus-component-annotations,
   plexus-utils,
   servlet-api,
   slf4j-api_1,
@@ -47,12 +48,6 @@ let
     artifactId = "testng";
     version = "6.14.3";
     hash = "sha256-cma2i5Zo6gxOhuOE/XLMqimiCiU4sgxYb9OQLwCLEU4=";
-  };
-  plexus-component-annotations = fetchMavenArtifact {
-    groupId = "org.codehaus.plexus";
-    artifactId = "plexus-component-annotations";
-    version = "2.2.0";
-    hash = "sha256-UO25PHN4bmKCK0/hM24iiA/fFHGRNzz1yRE3DhZ0j88=";
   };
 in
 stdenvNoCC.mkDerivation (finalAttrs: {

@@ -9,6 +9,7 @@
   fetchMavenArtifact,
   makeWrapper,
   javax-inject,
+  plexus-component-annotations,
 }:
 let
   version = "2.10.0";
@@ -90,12 +91,6 @@ let
       version = "3.1.1";
       hash = "sha256-ZwgQEe3UksTpXVu5DiPYCt+Vmpn+ooQsD1Lxw9V1i/k=";
     };
-    plexus-component-annotations = artifact {
-      groupId = "org.codehaus.plexus";
-      artifactId = "plexus-component-annotations";
-      version = "2.1.0";
-      hash = "sha256-veNhfOm1vPlYQSYEYIAEOvaks7rqQKOxU/Aue7wyrKw=";
-    };
     plexus-classworlds = artifact {
       groupId = "org.codehaus.plexus";
       artifactId = "plexus-classworlds";
@@ -119,7 +114,11 @@ let
   # javax.inject is not among the fetched jars: it is source-built here
   classpath = lib.concatStringsSep ":" (
     lib.mapAttrsToList (_: jar: "${jar.jar}") jars
-    ++ [ "${javax-inject}/share/java/${javax-inject.pname}-${javax-inject.version}.jar" ]
+    ++ [
+      "${javax-inject}/share/java/${javax-inject.pname}-${javax-inject.version}.jar"
+      # modello 2.10.0 pins 2.1.0; the annotation-only 2.2.0 serves it
+      "${plexus-component-annotations}/share/java/${plexus-component-annotations.pname}-${plexus-component-annotations.version}.jar"
+    ]
   );
 in
 stdenvNoCC.mkDerivation {
