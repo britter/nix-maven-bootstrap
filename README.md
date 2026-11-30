@@ -116,9 +116,11 @@ Built from source:
   maven-slf4j-provider, maven-embedder
 
 Still fetched as binary jars via `fetchMavenArtifact` (pinned by hash from
-Maven's own root POM pins) — the full inventory, deduplicated and sorted
-by build complexity, is under Roadmap item 1 below. The point of the
-bootstrap is to shrink that set until Maven no longer needs itself.
+Maven's own root POM pins): the three dist jars under Roadmap item 1 (guice,
+guava, httpclient), plus pins that never ship in the distribution —
+modello's tool closure, sisu's test deps, logback-classic and logback's
+optional compile pins. The point of the bootstrap is to shrink that set
+until Maven no longer needs itself.
 
 ## Usage
 
@@ -160,54 +162,56 @@ pkgs/
 
 Ordered by impact toward the end goal:
 
-1. Handle runtime classpath aggregation for binary dependencies fetched
-   with `fetchMavenArtifact`. Either the transitive dependency graph is
-   derived somehow and those artifacts are fetched explicitly, or all
-   binary dependencies are converted to source dependencies.
-   The known binary dependencies, deduplicated and sorted by build
-   complexity (transitive deps first, then build machinery: code
-   generation, annotation processing, multi-module,
-   needs-Maven-to-build) — simplest first, the natural conversion order:
-   - [x] **API-only jars** — interfaces and annotations, zero deps, plain
-     `javac` + `jar`: servlet-api 2.5, osgi-core 5.0.0,
-     jakarta.annotation-api 1.3.5, javax-annotation-api 1.3.2,
-     javax-inject 1 (already source-built; re-pinned), cdi-api 1.2,
-     failureaccess 1.0.3. One correction to the inventory: cdi-api is not
-     zero-dep — its sources compile against javax.inject (already
-     in-graph) and two more API jars built for it, javax.el-api 3.0.0 and
-     javax.interceptor-api 1.2. servlet-api and osgi-core deviate from the
-     git-source ideal (see Known compromises).
-   - [x] **Plain single-module libraries, zero deps** — commons-cli 1.11.0,
-     commons-codec 1.23.0, gson 2.15.0, httpcore 4.4.16,
-     plexus-component-annotations 2.2.0/2.1.0, plexus-xml 3.1.1,
-     logback-core 1.2.13. One correction to the inventory: gson is not
-     zero-dep — its sources import error_prone_annotations
-     (@CanIgnoreReturnValue, @InlineMe), source-built as
-     error-prone-annotations and compile-only, like the released jar.
-     logback-core is not zero-dep either: its optional compile-scope
-     imports (janino, javax.mail, javax.servlet-api) ride binary
-     compile-only pins — servlet-api from the source-built 2.5 — and its
-     declared jansi is never imported, dropped. Building both versions of
-     plexus-component-annotations turned out unnecessary: one 2.2.0 build
-     serves everything, modello's tool classpath moved off its own 2.1.0
-     pin (annotation-only jar).
-   - [ ] **Deps all in-graph or tiny** — logback-classic 1.2.13
-     (logback-core + slf4j), httpclient 4.5.14 (httpcore +
-     commons-codec), junit 4.13.2 (hamcrest-core), junit-jupiter-api
-     5.14.4 (opentest4j, apiguardian-api), guice-servlet 4.2.3 (guice +
-     servlet-api), guava 33.8.0-jre (failureaccess; large codebase,
-     mechanically plain build)
-   - [ ] **Genuinely involved builds** — guice 4.2.3 and 5.1.0 (two versions
-     in active use; guava/failureaccess/javax.inject/aopalliance plus
-     CGLIB/ASM repackaging), testng 6.14.3 (many deps — guice,
-     jcommander, junit, snakeyaml, bsh; compile-only for sisu, least
-     payoff), modello 2.10.0 core + java/xml/xpp3 plugins (multi-module
-     Maven-plugin project expecting Maven to build — item 4; runtime
-     closure spans sisu, guice, plexus, asm, slf4j)
-   - [ ] Already source-built elsewhere in the graph — modello pins binary
-     copies of sisu 1.1.2, slf4j 1.7.36, asm, plexus-utils,
-     plexus-classworlds; re-pin those to the existing packages instead of
-     new builds (plus an slf4j-nop module for slf4j_1, if missing).
+1. Build from source every jar that ships in the Maven distribution, so
+   that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
+   The reference is archive.apache.org's current apache-maven-3.10.2
+   tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
+   slf4j 2.0.20 — whose pins match this repo's). 41 of its 51 jars (40 in
+   `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
+   source-built. One checkbox per missing library, simplest first — the
+   10 dist jars, plus j2objc-annotations, a compile-only dep of guava
+   that never ships in `lib/`:
+   - [ ] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
+     `slf4j_2` already fetches; slf4j-api its only dep; also a live
+     runtime gap: maven-resolver-transport-apache declares it
+     runtime-scope and today's maven derivation omits it
+   - [ ] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
+     guava's sources import it (428 files)
+   - [ ] `com.google.j2objc:j2objc-annotations:3.1` — annotation-only
+     jar, zero deps; compile-only for guava (57 files), never ships in
+     `lib/`
+   - [ ] `aopalliance:aopalliance:1.0` — API-only jar, zero deps; no
+     upstream git exists — sources jar from Central, the servlet-api
+     precedent in Known compromises
+   - [ ] `org.apache.maven.resolver:maven-resolver-transport-wagon:2.0.26`
+     — module of the resolver reactor already built; deps all in-graph:
+     resolver api/spi/util + wagon-provider-api
+   - [ ] `org.apache.maven.wagon:wagon-file:3.5.3` — module of the wagon
+     reactor (currently provider-api only); deps wagon-provider-api +
+     plexus-utils
+   - [ ] `org.apache.httpcomponents:httpclient:4.5.14` — deps httpcore +
+     commons-codec, plus the commons-logging API: either compile against
+     jcl-over-slf4j or source-build commons-logging compile-only (it
+     does not ship in the dist)
+   - [ ] `org.apache.maven.wagon:wagon-http-shared:3.5.3` — module of the
+     wagon reactor; deps httpclient, httpcore, plexus-utils, slf4j-api
+   - [ ] `org.apache.maven.wagon:wagon-http:3.5.3` — module of the wagon
+     reactor; deps wagon-http-shared + httpclient; the dist's jar is the
+     thin variant, no shading step
+   - [ ] `com.google.guava:guava:33.8.0-jre` — deps failureaccess,
+     error-prone-annotations, jspecify, j2objc-annotations;
+     listenablefuture is the empty marker artifact, dropped; large
+     codebase, mechanically plain build
+   - [ ] `com.google.inject:guice:5.1.0:classes` — deps javax.inject,
+     aopalliance, guava, asm plus CGLIB/ASM repackaging — the one
+     genuinely involved build
+   Converting the list above leaves the maven derivation's runtime
+   closure without binary jars. Binary pins that never ship in the
+   distribution stay out of scope: junit, junit-jupiter-api, testng,
+   guice-servlet (sisu test deps), logback-classic (compile-only for
+   maven-embedder; the dist ships no logback), logback's optional
+   compile pins (janino, commons-compiler, mail), and modello's whole
+   tool closure including guice 4.2.3 — those belong to item 4.
 2. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
    configuration) so Nix produces a working `mvn`. This requires solving
    item 1 first.
@@ -229,8 +233,8 @@ Ordered by impact toward the end goal:
 
 ## Known compromises
 
-Deviations from the ideal of building from the upstream project's git
-repository, accepted to get a package built from source at all:
+Deviations from the ideal of building everything from upstream git
+sources, accepted to keep the bootstrap moving:
 
 - **servlet-api is built from a source archive.** No git source for 2.5
   exists — java.net SVN is gone, and `jakartaee/servlet` and Tomcat's git
@@ -243,6 +247,13 @@ repository, accepted to get a package built from source at all:
   sources make up the org.osgi.core jar are merged into the Maven standard
   layout in the fetcher's `postFetch`, so the store path holds a
   re-laid-out tree, not the upstream checkout shape.
+- **Only jars that end up in Maven's distribution are built from source.**
+  The inventory is exactly the 51 jars of archive.apache.org's
+  apache-maven-3.10.2 tarball — 50 in `lib/` plus `boot/`'s
+  plexus-classworlds. Binary pins that never ship there stay fetched
+  (modello's tool closure, sisu's test deps, logback-classic and logback's
+  optional compile pins); the goal is a distribution with no binary jars,
+  not a flake with none.
 
 ## Open Questions
 
