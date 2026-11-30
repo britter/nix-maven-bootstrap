@@ -3,7 +3,10 @@
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
+  httpclient,
+  httpcore,
   plexus-utils,
+  slf4j-api,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "wagon";
@@ -68,6 +71,24 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         </component-set>
         EOF
       '';
+    };
+
+    wagon-http-shared = buildJavaPackage {
+      pname = "wagon-http-shared";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "wagon-providers/wagon-http-shared";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.apache.maven.wagon";
+      # the pom's slf4j-simple pin is imported by no main source;
+      # wagon-provider-api comes from the parent pom's dependency section
+      compileDependencies = [
+        finalAttrs.passthru.modules.wagon-provider-api
+        httpclient
+        httpcore
+        plexus-utils
+        slf4j-api
+      ];
     };
   };
 

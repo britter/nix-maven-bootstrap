@@ -107,7 +107,7 @@ Built from source:
   binary)
 - `modello` (used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
-- `wagon` (provider-api, file)
+- `wagon` (provider-api, file, http-shared)
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
   transport-file, transport-apache, transport-wagon)
 - `maven` — all fourteen reactor modules: maven-model, maven-settings,
@@ -167,10 +167,10 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 47 of its 51 jars (46 in
+   slf4j 2.0.20 — whose pins match this repo's). 48 of its 51 jars (47 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   remaining 4 dist jars:
+   remaining 3 dist jars:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
@@ -185,8 +185,8 @@ Ordered by impact toward the end goal:
    - [x] `org.apache.httpcomponents:httpclient:4.5.14` — compiled against
      jcl-over-slf4j standing in for the pom's commons-logging, which never
      ships in the dist
-   - [ ] `org.apache.maven.wagon:wagon-http-shared:3.5.3` — module of the
-     wagon reactor; deps httpclient, httpcore, plexus-utils, slf4j-api
+   - [x] `org.apache.maven.wagon:wagon-http-shared:3.5.3` — module of the
+     wagon reactor
    - [ ] `org.apache.maven.wagon:wagon-http:3.5.3` — module of the wagon
      reactor; deps wagon-http-shared + httpclient; the dist's jar is the
      thin variant, no shading step
