@@ -1,0 +1,77 @@
+{
+  stdenvNoCC,
+  fetchFromGitHub,
+  buildJavaPackage,
+  maven-pom-hook,
+  plexus-utils,
+}:
+stdenvNoCC.mkDerivation (finalAttrs: {
+  pname = "wagon";
+  version = "3.5.3";
+
+  src = fetchFromGitHub {
+    owner = "apache";
+    repo = "maven-wagon";
+    tag = "wagon-${finalAttrs.version}";
+    hash = "sha256-K/VvMXOijLg6XZt2sB249A8WvA8NPlGAPXBsuf3EnIw=";
+  };
+
+  dontUnpack = true;
+  dontBuild = true;
+
+  installPhase = ''
+    mkdir -p $out
+    ln -s ${finalAttrs.src} $out/src
+  '';
+
+  passthru.modules = {
+    wagon-provider-api = buildJavaPackage {
+      pname = "wagon-provider-api";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "wagon-provider-api";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.apache.maven.wagon";
+      compileDependencies = [ plexus-utils ];
+    };
+
+    wagon-file = buildJavaPackage {
+      pname = "wagon-file";
+      version = finalAttrs.version;
+      src = finalAttrs.src;
+      subdir = "wagon-providers/wagon-file";
+      nativeBuildInputs = [ maven-pom-hook ];
+      mavenGroupId = "org.apache.maven.wagon";
+      compileDependencies = [
+        finalAttrs.passthru.modules.wagon-provider-api
+        plexus-utils
+      ];
+      # FileWagon carries its Plexus component descriptor as a @plexus.component
+      # javadoc tag, turned into META-INF/plexus/components.xml by the
+      # plexus-component-metadata plugin; write the descriptor the dist jar
+      # carries, verbatim
+      postBuild = ''
+        mkdir -p build/classes/META-INF/plexus
+        cat > build/classes/META-INF/plexus/components.xml <<'EOF'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <component-set>
+          <components>
+            <component>
+              <role>org.apache.maven.wagon.Wagon</role>
+              <role-hint>file</role-hint>
+              <implementation>org.apache.maven.wagon.providers.file.FileWagon</implementation>
+              <instantiation-strategy>per-lookup</instantiation-strategy>
+              <description>Wagon Provider for Local File System</description>
+              <isolated-realm>false</isolated-realm>
+            </component>
+          </components>
+        </component-set>
+        EOF
+      '';
+    };
+  };
+
+  meta = {
+    description = "Apache Maven Wagon project; module jars under passthru.modules";
+  };
+})

@@ -107,7 +107,7 @@ Built from source:
   binary)
 - `modello` (used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
-- `wagon-provider-api`
+- `wagon` (provider-api, file)
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
   transport-file, transport-apache, transport-wagon)
 - `maven` — all fourteen reactor modules: maven-model, maven-settings,
@@ -167,10 +167,10 @@ Ordered by impact toward the end goal:
    that item 2 needs no `fetchMavenArtifact` jar in `lib/` or `boot/`.
    The reference is archive.apache.org's current apache-maven-3.10.2
    tarball (a dependency re-spin — resolver 2.0.26, guava 33.8.0-jre,
-   slf4j 2.0.20 — whose pins match this repo's). 45 of its 51 jars (44 in
+   slf4j 2.0.20 — whose pins match this repo's). 46 of its 51 jars (45 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   remaining 6 dist jars:
+   remaining 5 dist jars:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
@@ -180,9 +180,8 @@ Ordered by impact toward the end goal:
      precedent in Known compromises
    - [x] `org.apache.maven.resolver:maven-resolver-transport-wagon:2.0.26`
      — module of the resolver reactor
-   - [ ] `org.apache.maven.wagon:wagon-file:3.5.3` — module of the wagon
-     reactor (currently provider-api only); deps wagon-provider-api +
-     plexus-utils
+   - [x] `org.apache.maven.wagon:wagon-file:3.5.3` — module of the wagon
+     reactor
    - [ ] `org.apache.httpcomponents:httpclient:4.5.14` — deps httpcore +
      commons-codec, plus the commons-logging API: either compile against
      jcl-over-slf4j or source-build commons-logging compile-only (it

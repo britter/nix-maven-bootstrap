@@ -68,6 +68,9 @@ lib.makeScope pkgs.newScope (
     slf4j-simple = self.slf4j_2.passthru.modules.slf4j-simple;
     slf4j-api_1 = self.slf4j_1.passthru.modules.slf4j-api;
     jcl-over-slf4j = self.slf4j_2.passthru.modules.jcl-over-slf4j;
+    # wagon-provider-api is a reactor member of the wagon project (maven-compat
+    # and the resolver's wagon transport compile against it)
+    wagon-provider-api = self.wagon.passthru.modules.wagon-provider-api;
     # logback-core is a reactor member of the logback project (maven's
     # embedder compiles against it); logback-classic follows later.
     logback-core = self.logback.passthru.modules.logback-core;
