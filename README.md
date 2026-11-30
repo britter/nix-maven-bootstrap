@@ -170,15 +170,11 @@ Ordered by impact toward the end goal:
    slf4j 2.0.20 — whose pins match this repo's). 43 of its 51 jars (42 in
    `lib/`, plus `boot/`'s plexus-classworlds 2.12.1) are already
    source-built. One checkbox per missing library, simplest first — the
-   remaining 8 dist jars, plus j2objc-annotations, a compile-only dep of
-   guava that never ships in `lib/`:
+   remaining 8 dist jars:
    - [x] `org.slf4j:jcl-over-slf4j:2.0.20` — module of the slf4j reactor
      `slf4j_2` already fetches
    - [x] `org.jspecify:jspecify:1.0.1` — annotation-only jar, zero deps;
      guava's sources import it (428 files)
-   - [ ] `com.google.j2objc:j2objc-annotations:3.1` — annotation-only
-     jar, zero deps; compile-only for guava (57 files), never ships in
-     `lib/`
    - [ ] `aopalliance:aopalliance:1.0` — API-only jar, zero deps; no
      upstream git exists — sources jar from Central, the servlet-api
      precedent in Known compromises
@@ -207,7 +203,8 @@ Ordered by impact toward the end goal:
    Converting the list above leaves the maven derivation's runtime
    closure without binary jars. Binary pins that never ship in the
    distribution stay out of scope: junit, junit-jupiter-api, testng,
-   guice-servlet (sisu test deps), logback-classic (compile-only for
+   guice-servlet (sisu test deps), j2objc-annotations (compile-only for
+   guava; the dist ships no j2objc), logback-classic (compile-only for
    maven-embedder; the dist ships no logback), logback's optional
    compile pins (janino, commons-compiler, mail), and modello's whole
    tool closure including guice 4.2.3 — those belong to item 4.
