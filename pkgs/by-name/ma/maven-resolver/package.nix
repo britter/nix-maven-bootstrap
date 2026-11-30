@@ -21,12 +21,12 @@
   buildJavaPackage,
   annotation-processor-hook,
   maven-pom-hook,
+  commons-codec,
   javax-inject,
   slf4j-api,
   sisu,
 }:
 let
-  # Third-party compile-time jars, pinned by resolver's poms
   gson = fetchMavenArtifact {
     groupId = "com.google.code.gson";
     artifactId = "gson";
@@ -44,12 +44,6 @@ let
     artifactId = "httpcore";
     version = "4.4.16";
     hash = "sha256-bJs90UKgncRo4jrTmq1vdaDyuFElEERp8CblKkdORk8=";
-  };
-  commons-codec = fetchMavenArtifact {
-    groupId = "commons-codec";
-    artifactId = "commons-codec";
-    version = "1.23.0";
-    hash = "sha256-R1BKPOcdc6GwrwdnVUa42MWvh/gu8StjgfnrPBfdWls=";
   };
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
@@ -119,7 +113,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      nativeBuildInputs = [
+        annotation-processor-hook
+        maven-pom-hook
+      ];
       mavenGroupId = "org.apache.maven.resolver";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       # the processor rides -processorpath only: named-locks has no sisu dep
@@ -146,7 +143,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         javax-inject
         sisu.passthru.modules.sisu-inject
       ];
-      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      nativeBuildInputs = [
+        annotation-processor-hook
+        maven-pom-hook
+      ];
       mavenGroupId = "org.apache.maven.resolver";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
@@ -167,7 +167,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      nativeBuildInputs = [
+        annotation-processor-hook
+        maven-pom-hook
+      ];
       mavenGroupId = "org.apache.maven.resolver";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
@@ -186,7 +189,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      nativeBuildInputs = [
+        annotation-processor-hook
+        maven-pom-hook
+      ];
       mavenGroupId = "org.apache.maven.resolver";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
@@ -211,7 +217,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [ annotation-processor-hook maven-pom-hook ];
+      nativeBuildInputs = [
+        annotation-processor-hook
+        maven-pom-hook
+      ];
       mavenGroupId = "org.apache.maven.resolver";
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
