@@ -10,6 +10,7 @@
   makeWrapper,
   javax-inject,
   plexus-component-annotations,
+  plexus-xml,
 }:
 let
   version = "2.10.0";
@@ -85,12 +86,6 @@ let
       version = "4.1.0";
       hash = "sha256-ai/mnpgwGIK7K7Ba/jZBTrgtb3xjKZzM2y3AK0NYqWg=";
     };
-    plexus-xml = artifact {
-      groupId = "org.codehaus.plexus";
-      artifactId = "plexus-xml";
-      version = "3.1.1";
-      hash = "sha256-ZwgQEe3UksTpXVu5DiPYCt+Vmpn+ooQsD1Lxw9V1i/k=";
-    };
     plexus-classworlds = artifact {
       groupId = "org.codehaus.plexus";
       artifactId = "plexus-classworlds";
@@ -118,6 +113,7 @@ let
       javax-inject
       # modello 2.10.0 pins 2.1.0; the annotation-only 2.2.0 serves it
       plexus-component-annotations
+      plexus-xml
     ]
   );
 in
