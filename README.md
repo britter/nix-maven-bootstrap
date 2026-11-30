@@ -97,7 +97,13 @@ Built from source:
   also builds slf4j-simple for the maven provider's class merge)
 - the API-only tier of roadmap item 1: `servlet-api`, `osgi-core`,
   `javax-annotation-api`, `jakarta-annotation-api`, `javax-el-api`,
-  `javax-interceptor-api`, `cdi-api`, `failureaccess`
+  `javax-interceptor-api`, `cdi-api`, `failureaccess`,
+  `error-prone-annotations`
+- the plain single-module tier of roadmap item 1: `commons-cli`,
+  `commons-codec`, `gson`, `httpcore`, `plexus-component-annotations`
+  (2.2.0; modello's tool classpath moved off its own 2.1.0 pin),
+  `plexus-xml`, `logback` (`logback-core`; `logback-classic` is still
+  binary)
 - `modello` (used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
 - `wagon-provider-api`
@@ -171,10 +177,20 @@ Ordered by impact toward the end goal:
      in-graph) and two more API jars built for it, javax.el-api 3.0.0 and
      javax.interceptor-api 1.2. servlet-api and osgi-core deviate from the
      git-source ideal (see Known compromises).
-   - [ ] **Plain single-module libraries, zero deps** — commons-cli 1.11.0,
+   - [x] **Plain single-module libraries, zero deps** — commons-cli 1.11.0,
      commons-codec 1.23.0, gson 2.15.0, httpcore 4.4.16,
      plexus-component-annotations 2.2.0/2.1.0, plexus-xml 3.1.1,
-     logback-core 1.2.13
+     logback-core 1.2.13. One correction to the inventory: gson is not
+     zero-dep — its sources import error_prone_annotations
+     (@CanIgnoreReturnValue, @InlineMe), source-built as
+     error-prone-annotations and compile-only, like the released jar.
+     logback-core is not zero-dep either: its optional compile-scope
+     imports (janino, javax.mail, javax.servlet-api) ride binary
+     compile-only pins — servlet-api from the source-built 2.5 — and its
+     declared jansi is never imported, dropped. Building both versions of
+     plexus-component-annotations turned out unnecessary: one 2.2.0 build
+     serves everything, modello's tool classpath moved off its own 2.1.0
+     pin (annotation-only jar).
    - [ ] **Deps all in-graph or tiny** — logback-classic 1.2.13
      (logback-core + slf4j), httpclient 4.5.14 (httpcore +
      commons-codec), junit 4.13.2 (hamcrest-core), junit-jupiter-api

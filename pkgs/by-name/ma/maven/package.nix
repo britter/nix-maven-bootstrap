@@ -10,6 +10,7 @@
   fetchMavenArtifact,
   buildJavaPackage,
   commons-cli,
+  logback-core,
   asm,
   failureaccess,
   jakarta-annotation-api,
@@ -51,12 +52,6 @@ let
     artifactId = "logback-classic";
     version = "1.2.13";
     hash = "sha256-k3r7IguR2KOU14vv2/WHxxru0onVguKpHnKn2SFyNx0=";
-  };
-  logback-core = fetchMavenArtifact {
-    groupId = "ch.qos.logback";
-    artifactId = "logback-core";
-    version = "1.2.13";
-    hash = "sha256-B7FYb68iDAWCHQ8+2OLkF+IUyD9AZB926KkLE0wx/2s=";
   };
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
