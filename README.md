@@ -103,11 +103,14 @@ only manual wiring (the builder and the slf4j module-jar aliases).
 
 Built from source:
 
-- `plexus-utils`, `plexus-classworlds`, `plexus-interpolation`,
+- `plexus-utils` (two versions: 3.6.4, and 4.1.0 as `plexus-utils_4`
+  compiling Modello's source build),
+  `plexus-classworlds`, `plexus-interpolation`,
   `plexus-cipher`, `plexus-sec-dispatcher`
 - `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; the 2.0.20
   build also produces slf4j-simple, merged into maven-slf4j-provider's jar,
-  and jcl-over-slf4j for maven-resolver-transport-apache)
+  and jcl-over-slf4j for maven-resolver-transport-apache; the 1.7.36 build
+  also produces slf4j-nop, the Modello CLI's runtime binding)
 - the API-only tier: `servlet-api`, `osgi-core`,
   `javax-annotation-api`, `jakarta-annotation-api`, `javax-el-api`,
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
@@ -115,11 +118,12 @@ Built from source:
 - the plain single-module tier: `commons-cli`,
   `commons-codec`, `gson`, `guava`, `guice`, `httpclient`, `httpcore`,
   `plexus-component-annotations`
-  (2.2.0; the modello hook's tool classpath uses it in place of the 2.1.0
-  pin from modello's own build),
+  (2.2.0, the pin of the source-built sisu whose runtime carries it into the
+  Modello CLI's classpath),
   `plexus-xml`, `logback` (`logback-core`; `logback-classic` is fetched as a
   binary jar, see below)
-- `modello` (used as a build-time tool by the hook)
+- `modello` (source-built: core plus the java/xml/xpp3 plugins under
+  `passthru.modules`, used as a build-time tool by the hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
 - `wagon` (provider-api, file, http-shared, http)
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
@@ -142,7 +146,7 @@ distribution ships no binary jars.
 
 A handful of jars are still fetched as binary artifacts via
 `fetchMavenArtifact`: pins that never ship in the distribution, namely
-modello's tool closure, sisu's test dependencies, logback-classic and
+sisu's test dependencies, logback-classic and
 logback's optional compile pins, and the annotation-only compile pins (guava's
 j2objc-annotations, guice's jsr305).
 
@@ -232,21 +236,6 @@ pkgs/
 └── default.nix              scope wiring: builder + slf4j module-jar aliases
 ```
 
-## Roadmap
-
-Ordered by impact:
-
-1. Build Modello from source (or replace the generated-classes need some
-   other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
-   Central (modello-core/-plugins plus their runtime closure: sisu, guice,
-   asm, plexus, slf4j), and every `.mdo`-generating module depends on it.
-   Modello's own build expects Maven, which is what this flake is trying to
-   produce. The binary tool can build the source tool, though, so the
-   situation is a sequencing problem rather than circularity. Its pinned
-   versions (sisu 1.1.2, plexus-utils 4.1.0, slf4j 1.7.36, ...) are
-   independent of the source-built graph; a source build collapses that
-   divergence and makes the bootstrap self-contained.
-
 ## Known compromises
 
 Deviations from the ideal of building everything from upstream git sources,
@@ -263,8 +252,9 @@ accepted to keep the bootstrap moving:
   sources make up the org.osgi.core jar are merged into the Maven standard
   layout in the fetcher's `postFetch`, so the store path holds a re-laid-out
   tree instead of the upstream checkout shape.
-- Only jars that end up in Maven's distribution are built from source. The
-  inventory is exactly the 51 jars of archive.apache.org's
+- Only jars that end up in Maven's distribution, plus the build-time tooling
+  that generates their sources (Modello), are built from source. The
+  distribution's inventory is exactly the 51 jars of archive.apache.org's
   apache-maven-3.10.2 tarball. Binary pins that never ship there stay fetched
   (the list is under [Current status](#current-status)); the goal is a
   distribution with no binary jars, not a flake with none.
@@ -325,8 +315,7 @@ Not yet decided whether these will be included:
    manifest headers (Bundle-SymbolicName, versioned Export-Package,
    Import-Package), which is what bnd, the OSGi Alliance's actual build tool,
    would generate. bnd is itself a Maven-built multi-module project: the same
-   binary-tool-builds-source-tool sequencing question as Modello (roadmap
-   item 2).
+   binary-tool-builds-source-tool sequencing question as Modello.
 8. Should the custom dependency attributes be replaced with stdenv's input
    attributes? The classpath is aggregated from `compileDependencies`,
    `runtimeDependencies` and `compileOnlyDependencies`; stdenv has

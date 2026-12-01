@@ -68,6 +68,8 @@ lib.makeScope pkgs.newScope (
     slf4j-api = self.slf4j_2.passthru.modules.slf4j-api;
     slf4j-simple = self.slf4j_2.passthru.modules.slf4j-simple;
     slf4j-api_1 = self.slf4j_1.passthru.modules.slf4j-api;
+    # only slf4j 1.7.36 builds slf4j-nop (the modello CLI's runtime binding)
+    slf4j-nop = self.slf4j_1.passthru.modules.slf4j-nop;
     jcl-over-slf4j = self.slf4j_2.passthru.modules.jcl-over-slf4j;
     # wagon-provider-api is a reactor member of the wagon project (maven-compat
     # and the resolver's wagon transport compile against it)
