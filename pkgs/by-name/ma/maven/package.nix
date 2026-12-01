@@ -11,6 +11,8 @@
   classpathOrder,
   fetchFromGitHub,
   fetchMavenArtifact,
+  fetchurl,
+  diffutils,
   buildJavaPackage,
   commons-cli,
   logback-core,
@@ -626,6 +628,13 @@ in
       modelloModels = [ "maven-embedder/src/main/mdo/core-extensions.mdo" ];
       modelloVersion = "1.1.0";
     };
+  };
+
+  passthru.tests.distribution-compare = import ./distribution-compare.nix {
+    inherit lib stdenvNoCC fetchurl diffutils;
+    maven = finalAttrs.finalPackage;
+    inherit libJars;
+    bootJar = plexus-classworlds;
   };
 
   meta = {
