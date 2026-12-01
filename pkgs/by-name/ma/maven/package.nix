@@ -7,6 +7,7 @@
   lib,
   stdenvNoCC,
   jdk,
+  versionCheckHook,
   classpathOrder,
   fetchFromGitHub,
   fetchMavenArtifact,
@@ -132,6 +133,12 @@ in
 
   dontUnpack = true;
   dontBuild = true;
+
+  # The mvn script resolves MAVEN_HOME with dirname(1) from PATH — the
+  # hook's environment sanitization must keep it.
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
+  versionCheckKeepEnvironment = "PATH";
 
   installPhase = ''
     mkdir -p $out/bin $out/boot $out/conf/logging $out/lib/ext
