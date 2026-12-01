@@ -13,6 +13,7 @@
   fetchMavenArtifact,
   fetchurl,
   diffutils,
+  writeShellScriptBin,
   buildJavaPackage,
   commons-cli,
   logback-core,
@@ -636,6 +637,42 @@ in
     inherit libJars;
     bootJar = plexus-classworlds;
   };
+
+  # Builds Apache Maven from its own source tree and POM descriptions with
+  # this distribution — the upstream-distribution build, packaged as a
+  # script. The reactor's plugins and dependencies resolve from Maven
+  # Central, so it runs on the host, not in the Nix sandbox:
+  #   nix build .#maven.passthru.self-build && ./result/bin/self-build
+  passthru.self-build = writeShellScriptBin "self-build" ''
+    set -eu
+
+    # upstream's own mvn launcher has no JAVACMD fallback; JAVA_HOME is its
+    # documented interface, and the distribution's JDK serves it
+    export JAVA_HOME=${jdk}
+
+    tree=$(mktemp -d /tmp/maven-self-build.XXXXXX)
+    git clone -q --branch maven-${finalAttrs.version} --depth 1 \
+      https://github.com/apache/maven "$tree"
+    cd "$tree"
+
+    ${finalAttrs.finalPackage}/bin/mvn -B -DskipTests package
+
+    tarball=apache-maven/target/apache-maven-${finalAttrs.version}-bin.tar.gz
+    test -f "$tarball" || {
+      echo "self-build: the reactor did not assemble $tarball" >&2
+      exit 1
+    }
+
+    # full circle: the freshly built distribution reports its version
+    tar -xzf "$tarball" -C "$tree"
+    banner=$("$tree/apache-maven-${finalAttrs.version}/bin/mvn" --version)
+    echo "$banner"
+    echo "$banner" | grep -q "Apache Maven ${finalAttrs.version}" || {
+      echo "self-build: unexpected version banner" >&2
+      exit 1
+    }
+    echo "self-build passed (tree left in $tree)" >&2
+  '';
 
   meta = {
     homepage = "https://maven.apache.org/";

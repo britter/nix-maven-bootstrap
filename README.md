@@ -169,13 +169,12 @@ Jars land in `share/java/<name>-<version>.jar`; `passthru.modules.<artifactId>`
 gives you the individual module jars of a reactor project.
 
 Building Maven with the distribution itself (requires network access to
-Maven Central):
+Maven Central) — the `self-build` passthru packages the build as a
+script: clone, full reactor build, freshly built distribution's version
+banner:
 
-```console
-nix build .#maven
-git clone --branch maven-3.10.2 https://github.com/apache/maven
-cd maven
-../result/bin/mvn -DskipTests package
+```bash
+nix run .#maven.passthru.self-build
 ```
 
 ## Repository layout
@@ -197,16 +196,10 @@ pkgs/
 
 Ordered by impact:
 
-1. Add distribution verification checks: compare the list of jars in this
-   flake's distribution against upstream's, and compare jar contents where
-   that makes sense. Known deltas, all deliberate: some libraries build newer
-   than upstream's pins (jar filenames carry versions),
-   `error_prone_annotations`' artifact naming, and the rendered `LICENSE`'s
-   embedded dependency listing. Add a simple Maven project as a test build. If
-   possible, add a check that builds the upstream distribution from the
-   upstream source tree using its POM descriptions, as described under
-   [Current status](#current-status). The challenge: that build requires
-   network access to Maven Central.
+1. Expose an overlay that sets this maven as `pkgs.maven`. This requires
+   re-attaching at least `maven.buildMavenPackage` to this maven, and
+   preserving upstream maven's other config options and passthrus, so that
+   the Nix-built maven becomes a drop-in replacement.
 2. Build Modello from source (or replace the generated-classes need some
    other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
    Central (modello-core/-plugins plus their runtime closure: sisu, guice,
@@ -217,10 +210,6 @@ Ordered by impact:
    versions (sisu 1.1.2, plexus-utils 4.1.0, slf4j 1.7.36, ...) are
    independent of the source-built graph; a source build collapses that
    divergence and makes the bootstrap self-contained.
-3. Expose an overlay that sets this maven as `pkgs.maven`. This requires
-   re-attaching at least `maven.buildMavenPackage` to this maven, and
-   preserving upstream maven's other config options and passthrus, so that
-   the Nix-built maven becomes a drop-in replacement.
 
 ## Known compromises
 
