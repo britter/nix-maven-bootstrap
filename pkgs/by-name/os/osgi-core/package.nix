@@ -1,4 +1,5 @@
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -34,4 +35,7 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.osgi";
+
+  # the OSGi Alliance's API sources are released under the Apache license
+  meta.license = lib.licenses.asl20;
 })

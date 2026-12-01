@@ -24,6 +24,7 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Generic setup hook running javac annotation processors during compilation";
+    license = lib.licenses.mit;
     platforms = lib.platforms.unix;
   };
 }

@@ -141,6 +141,15 @@ A per-entry comparison of all 51 distribution jars (50 in `lib/`, plus
 functional differences; the standing deltas are build-tooling artifacts,
 listed under Known compromises.
 
+The end goal is demonstrated: fed Maven's own POM build descriptions (the
+maven-3.10.2 source tree), the distribution's `mvn` compiles the whole
+reactor and assembles a Maven distribution from it (`mvn -DskipTests
+package`, plugins and dependencies fetched from Maven Central). The result
+matches the upstream binary release where compared: the launcher banner
+reports the same version and commit, the jar set matches modulo the
+deliberate deltas, and the `<artifactId>.license` texts it ships are
+byte-identical to ours.
+
 ## Usage
 
 ```console
@@ -182,15 +191,17 @@ pkgs/
 
 Ordered by impact toward the end goal:
 
-1. Feed that `mvn` Maven's own POMs and verify it can build itself
-2. Add distribution verification checks: compare the list of jars in our
+1. Add distribution verification checks: compare the list of jars in our
    distribution against upstream's, and compare jar contents where that
-   makes sense. Add a simple Maven project as a test build. If possible,
+   makes sense. Known deltas, all deliberate: some libraries build newer
+   than upstream's pins (jar filenames carry versions),
+   `error_prone_annotations`' artifact naming, and the rendered `LICENSE`'s
+   embedded dependency listing. Add a simple Maven project as a test build. If possible,
    add a check that builds the upstream distribution from the upstream
    GitHub sources, using the pom.xml descriptions — essentially automating
-   item 1. The challenge: that build requires network access to talk to
-   Maven Central.
-3. Build Modello from source (or replace the generated-classes need some
+   the manual self-build verification. The challenge: that build requires
+   network access to talk to Maven Central.
+2. Build Modello from source (or replace the generated-classes need some
    other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
    Central (modello-core/-plugins plus their runtime closure — sisu, guice,
    asm, plexus, slf4j), and every `.mdo`-generating module depends on it.
@@ -200,7 +211,7 @@ Ordered by impact toward the end goal:
    plexus-utils 4.1.0, slf4j 1.7.36, ...) are independent of the
    source-built graph; a source build collapses that divergence and makes
    the bootstrap self-contained.
-4. Expose an overlay that sets this maven as `pkgs.maven`. This requires
+3. Expose an overlay that sets this maven as `pkgs.maven`. This requires
    re-attaching at least `maven.buildMavenPackage` to this maven, and
    preserving upstream maven's other config options and passthrus, so that
    the Nix-built maven becomes a drop-in replacement.
@@ -238,7 +249,11 @@ sources, accepted to keep the bootstrap moving:
   `overview.html`, guice's `BUILD`), and maven-compat's generated
   `META-INF/plexus/components.xml` (we fall back to runtime annotation
   scanning, documented in the module). Natural work for the distribution
-  assembly. Embedded `pom.xml`s are the checked-in module poms rather than
+  assembly — its distribution-level slice now ships: every third-party
+  jar carries its license text next to it as `<artifactId>.license`
+  (`boot/` for classworlds), taken from the canonical texts the source
+  tree ships, byte-identical to upstream's rendered set. Embedded
+  `pom.xml`s are the checked-in module poms rather than
   upstream's release-installed ones; only failureaccess differs in
   content, seven more only in line endings.
 - **Compiler artifacts.** Upstream's javac-7-era builds carry synthetic
@@ -284,7 +299,7 @@ Not decided whether this things will be included or not:
    Export-Package, Import-Package) — what bnd, the OSGi Alliance's actual
    build tool, would generate. bnd is itself a Maven-built multi-module
    project: the same binary-tool-builds-source-tool sequencing question as
-   Modello (roadmap item 3).
+   Modello (roadmap item 2).
 
 ## AI Disclosure
 

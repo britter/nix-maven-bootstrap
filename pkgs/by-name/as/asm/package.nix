@@ -23,4 +23,8 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.ow2.asm";
+
+  # asm's own license text is BSD-3-Clause — upstream's rendered distribution
+  # ships the BSD-3-Clause text for it
+  meta.license = lib.licenses.bsd3;
 })

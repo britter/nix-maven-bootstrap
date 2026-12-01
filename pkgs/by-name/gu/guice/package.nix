@@ -8,6 +8,7 @@
 # resource copy accidentally packs BUILD and META-INF
 # LICENSE/NOTICE/DEPENDENCIES — dropped here.
 {
+  lib,
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
@@ -45,6 +46,8 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "com.google.inject";
+
+  meta.license = lib.licenses.asl20;
 
   compileDependencies = [
     aopalliance

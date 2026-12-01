@@ -1,4 +1,5 @@
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   annotation-processor-hook,
@@ -26,6 +27,9 @@ buildJavaPackage (finalAttrs: {
     maven-pom-hook
   ];
   mavenGroupId = "org.codehaus.plexus";
+
+  meta.license = lib.licenses.asl20;
+
   annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
   annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
 

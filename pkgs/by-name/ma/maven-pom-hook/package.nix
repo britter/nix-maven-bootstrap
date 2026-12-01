@@ -26,6 +26,7 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Setup hook writing META-INF/maven pom.properties + pom.xml into the jar";
+    license = lib.licenses.mit;
     platforms = lib.platforms.unix;
   };
 }

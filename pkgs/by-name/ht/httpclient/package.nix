@@ -1,4 +1,5 @@
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -44,6 +45,9 @@ buildJavaPackage {
 
   nativeBuildInputs = [ maven-pom-hook filter-resources-hook ];
   mavenGroupId = "org.apache.httpcomponents";
+
+  meta.license = lib.licenses.asl20;
+
   # version.properties carries ${pom.version} (filtered upstream) and
   # ${mvn.timestamp} (upstream ships it unfiltered — inert, stays raw)
   resourceFilterVars."pom.version" = "4.5.14";

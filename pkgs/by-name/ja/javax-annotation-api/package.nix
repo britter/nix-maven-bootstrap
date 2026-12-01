@@ -1,4 +1,5 @@
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -16,6 +17,14 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "javax.annotation";
+
+  # CDDL-1.1 OR GPL-2.0-only with classpath exception, the JavaEE API license;
+  # no single nixpkgs license attribute — and this jar does not ship in the
+  # distribution, so no license text is needed for it
+  meta.license = {
+    spdxId = "CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0";
+    fullName = "CDDL + GPLv2 with classpath exception";
+  };
 
   manifest."Automatic-Module-Name" = "java.annotation";
 })

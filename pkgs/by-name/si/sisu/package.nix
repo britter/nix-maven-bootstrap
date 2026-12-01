@@ -1,6 +1,7 @@
 # The Eclipse Sisu reactor: sisu-inject and its Plexus container compat layer
 # sisu-plexus, module jars under passthru.modules.
 {
+  lib,
   stdenvNoCC,
   fetchFromGitHub,
   fetchMavenArtifact,
@@ -81,6 +82,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "org.eclipse.sisu.inject";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
+      meta.license = lib.licenses.epl20;
       compileDependencies = [
         javax-inject
         asm
@@ -112,6 +114,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ finalAttrs.passthru.modules.sisu-inject ];
       mavenGroupId = "org.eclipse.sisu";
+      meta.license = lib.licenses.epl20;
       compileDependencies = [
         finalAttrs.passthru.modules.sisu-inject
         javax-inject
@@ -134,5 +137,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Eclipse Sisu project; module jars under passthru.modules";
+    license = lib.licenses.epl20;
   };
 })

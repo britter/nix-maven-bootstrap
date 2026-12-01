@@ -1,4 +1,5 @@
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -19,6 +20,8 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook filter-resources-hook ];
   mavenGroupId = "org.apache.httpcomponents";
+
+  meta.license = lib.licenses.asl20;
 
   manifest."Automatic-Module-Name" = "org.apache.httpcomponents.httpcore";
 

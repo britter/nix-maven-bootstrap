@@ -1,6 +1,7 @@
 # Upstream artifactId is error_prone_annotations; pname normalizes the
 # underscores to dashes.
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -21,4 +22,6 @@ buildJavaPackage {
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "com.google.errorprone";
   mavenArtifactId = "error_prone_annotations";
+
+  meta.license = lib.licenses.asl20;
 }

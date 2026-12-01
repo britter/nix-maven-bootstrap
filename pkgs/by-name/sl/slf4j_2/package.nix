@@ -1,4 +1,5 @@
 {
+  lib,
   stdenvNoCC,
   fetchFromGitHub,
   buildJavaPackage,
@@ -31,6 +32,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "slf4j-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
+      meta.license = lib.licenses.mit;
     };
 
     # not a classpath dependency of anything: maven's slf4j-provider compiles
@@ -43,6 +45,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "slf4j-simple";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
+      meta.license = lib.licenses.mit;
       compileDependencies = [ finalAttrs.passthru.modules.slf4j-api ];
     };
 
@@ -56,11 +59,16 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "jcl-over-slf4j";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
+      # the module's own pom declares Apache-2.0 (it reimplements the
+      # commons-logging API), not slf4j's MIT — the distribution's
+      # jcl-over-slf4j.license must carry the Apache text
+      meta.license = lib.licenses.asl20;
       compileDependencies = [ finalAttrs.passthru.modules.slf4j-api ];
     };
   };
 
   meta = {
     description = "SLF4J project; module jars under passthru.modules";
+    license = lib.licenses.mit;
   };
 })

@@ -1,4 +1,5 @@
 {
+  lib,
   stdenvNoCC,
   fetchFromGitHub,
   buildJavaPackage,
@@ -36,6 +37,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "wagon-provider-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
+      meta.license = lib.licenses.asl20;
       compileDependencies = [ plexus-utils ];
     };
 
@@ -46,6 +48,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "wagon-providers/wagon-file";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
+      meta.license = lib.licenses.asl20;
       compileDependencies = [
         finalAttrs.passthru.modules.wagon-provider-api
         plexus-utils
@@ -81,6 +84,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "wagon-providers/wagon-http-shared";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
+      meta.license = lib.licenses.asl20;
       # the pom's slf4j-simple pin is imported by no main source;
       # wagon-provider-api comes from the parent pom's dependency section
       compileDependencies = [
@@ -103,6 +107,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "wagon-providers/wagon-http";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
+      meta.license = lib.licenses.asl20;
       compileDependencies = [
         finalAttrs.passthru.modules.wagon-http-shared
         finalAttrs.passthru.modules.wagon-provider-api
@@ -114,5 +119,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Apache Maven Wagon project; module jars under passthru.modules";
+    license = lib.licenses.asl20;
   };
 })

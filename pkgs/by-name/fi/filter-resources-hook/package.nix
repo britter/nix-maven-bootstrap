@@ -25,6 +25,7 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Setup hook substituting \${placeholder} tokens in text resources";
+    license = lib.licenses.mit;
     platforms = lib.platforms.unix;
   };
 }

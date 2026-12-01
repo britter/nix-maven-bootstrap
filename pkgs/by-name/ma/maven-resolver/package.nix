@@ -2,6 +2,7 @@
 # maven's maven-resolver-provider consumes api/spi/util/impl/connector-basic/
 # transport-file/transport-apache at compile scope.
 {
+  lib,
   stdenvNoCC,
   fetchFromGitHub,
   buildJavaPackage,
@@ -45,6 +46,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-resolver-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
     };
 
     maven-resolver-spi = buildJavaPackage {
@@ -54,6 +56,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-resolver-spi";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         slf4j-api
@@ -68,6 +71,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "maven-resolver-util";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       compileDependencies = [ finalAttrs.passthru.modules.maven-resolver-api ];
     };
 
@@ -87,6 +91,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         maven-pom-hook
       ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       # the processor rides -processorpath only: named-locks has no sisu dep
       # in its pom, yet upstream's jar carries a component index
@@ -114,6 +119,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         maven-pom-hook
       ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
@@ -137,6 +143,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         maven-pom-hook
       ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
@@ -158,6 +165,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         maven-pom-hook
       ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
@@ -187,6 +195,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         maven-pom-hook
       ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
@@ -216,6 +225,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         maven-pom-hook
       ];
       mavenGroupId = "org.apache.maven.resolver";
+      meta.license = lib.licenses.asl20;
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
     };
@@ -223,5 +233,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Apache Maven Resolver project; module jars under passthru.modules";
+    license = lib.licenses.asl20;
   };
 })

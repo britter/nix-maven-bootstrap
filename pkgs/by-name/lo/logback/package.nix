@@ -4,6 +4,7 @@
 # maven-resolver/slf4j; only logback-core is built here, logback-classic
 # comes separately (it is what maven-embedder compiles against).
 {
+  lib,
   stdenvNoCC,
   fetchFromGitHub,
   fetchMavenArtifact,
@@ -58,6 +59,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "logback-core";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "ch.qos.logback";
+
+      # logback 1.2 is dual-licensed EPL-1.0 or LGPL-2.1-only
+      meta.license = [
+        lib.licenses.epl10
+        lib.licenses.lgpl21Only
+      ];
       # Optional compile scope in the pom; the sources import janino
       # (JaninoEventEvaluatorBase, PropertyEvalScriptBuilder,
       # SSLParametersConfiguration), javax.mail (SMTPAppenderBase,
@@ -78,5 +85,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Logback project; module jars under passthru.modules";
+    # logback 1.2 is dual-licensed EPL-1.0 or LGPL-2.1-only
+    license = [
+      lib.licenses.epl10
+      lib.licenses.lgpl21Only
+    ];
   };
 })

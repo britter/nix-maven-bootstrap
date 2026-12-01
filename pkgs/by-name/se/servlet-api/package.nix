@@ -3,6 +3,7 @@
 # JSR-154 expert group's own source archive, compiled here instead of the
 # binary jar.
 {
+  lib,
   fetchzip,
   buildJavaPackage,
   maven-pom-hook,
@@ -34,4 +35,8 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "javax.servlet";
+
+  # the 2.5 sources are the JSR-154 expert group's Tomcat-derived servlet
+  # sources, distributed under the Apache license
+  meta.license = lib.licenses.asl20;
 })

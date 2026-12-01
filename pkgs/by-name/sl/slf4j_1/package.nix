@@ -1,4 +1,5 @@
 {
+  lib,
   stdenvNoCC,
   fetchFromGitHub,
   buildJavaPackage,
@@ -31,11 +32,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       subdir = "slf4j-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
+      meta.license = lib.licenses.mit;
       manifest."Automatic-Module-Name" = "org.slf4j";
     };
   };
 
   meta = {
     description = "SLF4J project; module jars under passthru.modules";
+    license = lib.licenses.mit;
   };
 })

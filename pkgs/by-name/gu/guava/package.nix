@@ -6,6 +6,7 @@
 # it, so bytecode is Java 11 — javac 11+ nestmates also drop the 55 synthetic
 # access classes the -target 8 jar carries.
 {
+  lib,
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
@@ -38,6 +39,8 @@ buildJavaPackage {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "com.google.guava";
+
+  meta.license = lib.licenses.asl20;
 
   compileDependencies = [
     error-prone-annotations

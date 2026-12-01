@@ -1,4 +1,5 @@
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -21,4 +22,6 @@ buildJavaPackage {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "com.google.guava";
+
+  meta.license = lib.licenses.asl20;
 }

@@ -1,4 +1,5 @@
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -23,6 +24,8 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "com.google.code.gson";
+
+  meta.license = lib.licenses.asl20;
 
   # GsonBuildConfig.java is generated upstream by templating-maven-plugin
   # with the project version

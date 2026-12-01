@@ -5,6 +5,7 @@
 # bnd OSGi manifest headers; the builder never compiles module-info and this
 # repo builds no OSGi headers (same compromise as osgi-core).
 {
+  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,
@@ -22,6 +23,8 @@ buildJavaPackage {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.jspecify";
+
+  meta.license = lib.licenses.asl20;
 
   # NullMarked's @Target references ElementType.MODULE, which --release 8
   # (the builder default) does not provide. Upstream keeps Java 8 bytecode by

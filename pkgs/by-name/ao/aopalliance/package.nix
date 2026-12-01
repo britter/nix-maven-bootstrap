@@ -3,6 +3,7 @@
 # compiled here instead of the binary jar — the servlet-api precedent in
 # Known compromises.
 {
+  lib,
   fetchzip,
   buildJavaPackage,
   maven-pom-hook,
@@ -36,4 +37,8 @@ buildJavaPackage (finalAttrs: {
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "aopalliance";
+
+  # the API has no formal license; upstream's rendered distribution ships a
+  # "Public Domain" text for it (appended-resources/licenses/Public-Domain.txt)
+  meta.license = lib.licenses.publicDomain;
 })
