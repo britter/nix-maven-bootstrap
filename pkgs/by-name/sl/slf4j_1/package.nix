@@ -28,7 +28,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     slf4j-api = buildJavaPackage {
       pname = "slf4j-api";
       version = "1.7.36";
-      src = finalAttrs.src;
+      inherit (finalAttrs) src;
       subdir = "slf4j-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";

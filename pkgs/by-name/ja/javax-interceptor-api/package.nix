@@ -1,5 +1,4 @@
 {
-  lib,
   fetchFromGitHub,
   buildJavaPackage,
   maven-pom-hook,

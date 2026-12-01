@@ -30,9 +30,9 @@ let
   # jar basename -> artifactId, tab-separated. The distribution's lib/ and
   # boot/ listings are resolved through this map, so an installed jar the
   # distribution does not declare shows up as an unresolved name.
-  jarIdMap = lib.concatMapStringsSep "\n" (
-    dep: "${jarId dep}\t${baseNameOf (lib.getJar dep)}"
-  ) (libJars ++ [ bootJar ]);
+  jarIdMap = lib.concatMapStringsSep "\n" (dep: "${jarId dep}\t${baseNameOf (lib.getJar dep)}") (
+    libJars ++ [ bootJar ]
+  );
 in
 stdenvNoCC.mkDerivation {
   name = "maven-${maven.version}-distribution-compare";

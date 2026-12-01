@@ -22,12 +22,13 @@
 #   maven-resolver against 2.x.
 { pkgs }:
 let
-  lib = pkgs.lib;
+  inherit (pkgs) lib;
 
   byName = import ./by-name-overlay.nix ./by-name;
 in
 lib.makeScope pkgs.newScope (
-  self: {
+  self:
+  {
     lib = pkgs.lib.extend (
       self: _: {
         # Path of a package's jar, like getExe for executables. Source-built
@@ -38,12 +39,12 @@ lib.makeScope pkgs.newScope (
         # the artifactId, which the derivation does not retain.
         getJar =
           pkg:
-          if pkg ? passthru.jar then
-            pkg.passthru.jar
-          else if pkg ? jarName then
-            "${pkg}/share/java/${pkg.jarName}"
-          else
-            "${pkg}/share/java/${pkg.pname}-${pkg.version}.jar";
+          pkg.passthru.jar or (
+            if pkg ? jarName then
+              "${pkg}/share/java/${pkg.jarName}"
+            else
+              "${pkg}/share/java/${pkg.pname}-${pkg.version}.jar"
+          );
 
         # Colon-joined getJar over a list of packages, like makeLibraryPath.
         makeClasspath = lib.concatMapStringsSep ":" self.getJar;
@@ -60,8 +61,8 @@ lib.makeScope pkgs.newScope (
     # no single classpath here carries duplicate classes, and the
     # distribution's lib/ is globbed at runtime. Overlapping jars on one
     # classpath are a graph bug to fix, not an ordering knob.
-    classpathOrder = lib.sort (a: b:
-      "${a.pname or ""}-${a.version or ""}" < "${b.pname or ""}-${b.version or ""}"
+    classpathOrder = lib.sort (
+      a: b: "${a.pname or ""}-${a.version or ""}" < "${b.pname or ""}-${b.version or ""}"
     );
 
     slf4j-api = self.slf4j_2.passthru.modules.slf4j-api;
@@ -74,5 +75,6 @@ lib.makeScope pkgs.newScope (
     # logback-core is a reactor member of the logback project (maven's
     # embedder compiles against it); logback-classic follows later.
     logback-core = self.logback.passthru.modules.logback-core;
-  } // byName self
+  }
+  // byName self
 )

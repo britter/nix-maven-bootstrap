@@ -15,9 +15,21 @@
 let
   version = "2.10.0";
 
-  artifact = { groupId, artifactId, version, hash }: fetchMavenArtifact {
-    inherit groupId artifactId version hash;
-  };
+  artifact =
+    {
+      groupId,
+      artifactId,
+      version,
+      hash,
+    }:
+    fetchMavenArtifact {
+      inherit
+        groupId
+        artifactId
+        version
+        hash
+        ;
+    };
 
   jars = {
     modello-core = artifact {

@@ -9,7 +9,7 @@ code is Nix plus bash setup hooks — there is no Java build tool in this repo.
 
 ## Verify changes
 
-No tests, no CI, no lint config. Verification is building:
+No tests, no CI. Verification is building:
 
 ```console
 nix build .#plexus-utils                       # a single package
@@ -18,7 +18,10 @@ nix build .#maven                              # full graph; output is the runna
 ```
 
 `nix flake show` / `nix eval .#<pkg>.name` check evaluation without building.
-Files are not nixfmt-formatted — don't bulk-reformat.
+Formatting is treefmt (`treefmt.nix`: nixfmt, deadnix, statix): `nix fmt`
+formats the tree, `nix build .#checks.<system>.treefmt` fails on unformatted
+or dead code, and the devShell (entered via `.envrc`) installs the same
+wrapper as a pre-commit hook (`pre-commit.nix`).
 
 ## Package conventions
 

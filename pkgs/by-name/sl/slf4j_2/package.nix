@@ -28,7 +28,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     slf4j-api = buildJavaPackage {
       pname = "slf4j-api";
       version = "2.0.20";
-      src = finalAttrs.src;
+      inherit (finalAttrs) src;
       subdir = "slf4j-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
@@ -41,7 +41,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     slf4j-simple = buildJavaPackage {
       pname = "slf4j-simple";
       version = "2.0.20";
-      src = finalAttrs.src;
+      inherit (finalAttrs) src;
       subdir = "slf4j-simple";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
@@ -55,7 +55,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     jcl-over-slf4j = buildJavaPackage {
       pname = "jcl-over-slf4j";
       version = "2.0.20";
-      src = finalAttrs.src;
+      inherit (finalAttrs) src;
       subdir = "jcl-over-slf4j";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";

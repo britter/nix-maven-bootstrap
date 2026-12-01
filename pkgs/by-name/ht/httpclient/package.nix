@@ -43,7 +43,10 @@ buildJavaPackage {
     cp -r httpclient/src/main/java-deprecated/. build/generated-sources/
   '';
 
-  nativeBuildInputs = [ maven-pom-hook filter-resources-hook ];
+  nativeBuildInputs = [
+    maven-pom-hook
+    filter-resources-hook
+  ];
   mavenGroupId = "org.apache.httpcomponents";
 
   meta.license = lib.licenses.asl20;

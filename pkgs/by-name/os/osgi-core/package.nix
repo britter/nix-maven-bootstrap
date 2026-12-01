@@ -4,7 +4,7 @@
   buildJavaPackage,
   maven-pom-hook,
 }:
-buildJavaPackage (finalAttrs: {
+buildJavaPackage (_finalAttrs: {
   pname = "org.osgi.core";
   version = "5.0.0";
 

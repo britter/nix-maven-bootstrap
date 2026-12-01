@@ -77,8 +77,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.modules = {
     sisu-inject = buildJavaPackage {
       pname = "org.eclipse.sisu.inject";
-      version = finalAttrs.version;
-      src = finalAttrs.src;
+      inherit (finalAttrs) version;
+      inherit (finalAttrs) src;
       subdir = "org.eclipse.sisu.inject";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
@@ -104,8 +104,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
     sisu-plexus = buildJavaPackage {
       pname = "org.eclipse.sisu.plexus";
-      version = finalAttrs.version;
-      src = finalAttrs.src;
+      inherit (finalAttrs) version;
+      inherit (finalAttrs) src;
       subdir = "org.eclipse.sisu.plexus";
       nativeBuildInputs = [
         annotation-processor-hook

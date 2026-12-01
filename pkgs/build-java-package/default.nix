@@ -136,13 +136,9 @@ let
       runtimeDependencies = args.runtimeDependencies or [ ];
       # The propagating half of the graph: what runtimeClasspath folds over.
       # Compile-only deps are on javac's classpath only.
-      propagatingDependencies = classpathOrder (
-        lib.unique (compileDependencies ++ runtimeDependencies)
-      );
+      propagatingDependencies = classpathOrder (lib.unique (compileDependencies ++ runtimeDependencies));
       compileClasspath = classpathOrder (
-        lib.unique (
-          compileDependencies ++ (args.compileOnlyDependencies or [ ])
-        )
+        lib.unique (compileDependencies ++ (args.compileOnlyDependencies or [ ]))
       );
       runtimeClasspath = classpathOrder (
         lib.unique (

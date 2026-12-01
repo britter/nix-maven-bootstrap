@@ -54,8 +54,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.modules = {
     logback-core = buildJavaPackage {
       pname = "logback-core";
-      version = finalAttrs.version;
-      src = finalAttrs.src;
+      inherit (finalAttrs) version;
+      inherit (finalAttrs) src;
       subdir = "logback-core";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "ch.qos.logback";

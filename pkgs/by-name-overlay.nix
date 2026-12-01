@@ -11,7 +11,12 @@
 # unresolved function argument.
 directory:
 let
-  inherit (builtins) readDir attrNames concatLists listToAttrs;
+  inherit (builtins)
+    readDir
+    attrNames
+    concatLists
+    listToAttrs
+    ;
 
   # One { name, value = package.nix path } pair per package under a shard.
   # Non-directories (e.g. a README.md next to the shards) are ignored.
@@ -20,16 +25,17 @@ let
     if (readDir directory).${shard} != "directory" then
       [ ]
     else
-      map
-        (name: {
-          inherit name;
-          value = directory + "/${shard}/${name}/package.nix";
-        })
-        (attrNames (readDir (directory + "/${shard}")));
+      map (name: {
+        inherit name;
+        value = directory + "/${shard}/${name}/package.nix";
+      }) (attrNames (readDir (directory + "/${shard}")));
 
   packageEntries = concatLists (map namesForShard (attrNames (readDir directory)));
 in
-self: listToAttrs (map (entry: {
-  inherit (entry) name;
-  value = self.callPackage entry.value { };
-}) packageEntries)
+self:
+listToAttrs (
+  map (entry: {
+    inherit (entry) name;
+    value = self.callPackage entry.value { };
+  }) packageEntries
+)

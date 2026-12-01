@@ -32,8 +32,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.modules = {
     wagon-provider-api = buildJavaPackage {
       pname = "wagon-provider-api";
-      version = finalAttrs.version;
-      src = finalAttrs.src;
+      inherit (finalAttrs) version;
+      inherit (finalAttrs) src;
       subdir = "wagon-provider-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
@@ -43,8 +43,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
     wagon-file = buildJavaPackage {
       pname = "wagon-file";
-      version = finalAttrs.version;
-      src = finalAttrs.src;
+      inherit (finalAttrs) version;
+      inherit (finalAttrs) src;
       subdir = "wagon-providers/wagon-file";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
@@ -79,8 +79,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
     wagon-http-shared = buildJavaPackage {
       pname = "wagon-http-shared";
-      version = finalAttrs.version;
-      src = finalAttrs.src;
+      inherit (finalAttrs) version;
+      inherit (finalAttrs) src;
       subdir = "wagon-providers/wagon-http-shared";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
@@ -102,8 +102,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     # ship as checked-in resources
     wagon-http = buildJavaPackage {
       pname = "wagon-http";
-      version = finalAttrs.version;
-      src = finalAttrs.src;
+      inherit (finalAttrs) version;
+      inherit (finalAttrs) src;
       subdir = "wagon-providers/wagon-http";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
