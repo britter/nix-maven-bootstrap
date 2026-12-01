@@ -193,10 +193,16 @@ nixpkgs' `maven`:
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   inputs.nix-maven-bootstrap.url = "github:britter/nix-maven-bootstrap";
 
-  outputs = { self, nixpkgs, nix-maven-bootstrap }: {
-    # ...
-    nixpkgs.overlays = [ nix-maven-bootstrap.overlays.default ];
-  };
+  outputs = { self, nixpkgs, nix-maven-bootstrap }:
+    let
+      pkgs = import nixpkgs {
+        system = "x86_64-linux";
+        overlays = [ nix-maven-bootstrap.overlays.default ];
+      };
+    in
+    {
+      # ... pkgs.maven is now the source-built distribution
+    };
 }
 ```
 
