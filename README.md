@@ -177,6 +177,46 @@ banner:
 nix run .#maven.passthru.self-build
 ```
 
+## Replacing `pkgs.maven`
+
+The flake exposes an overlay that makes the source-built distribution
+nixpkgs' `maven`:
+
+```nix
+{
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  inputs.nix-maven-bootstrap.url = "github:britter/nix-maven-bootstrap";
+
+  outputs = { self, nixpkgs, nix-maven-bootstrap }: {
+    # ...
+    nixpkgs.overlays = [ nix-maven-bootstrap.overlays.default ];
+  };
+}
+```
+
+The overlay re-attaches nixpkgs' Maven build support by reusing the binary
+maven's own machinery: `mkBuildMavenPackage` passes through (the factory
+`maven_4` already builds on), `buildMavenPackage` binds that builder to the
+source-built maven, and `buildMaven` is rebound so its offline build derivation
+does not silently run the binary maven. Everything in the nixpkgs manual's
+Maven section - `maven.buildMavenPackage`, `mvnHash`, `overrideMavenAttrs`,
+`buildOffline`, `manualMvnArtifacts` - works unchanged.
+
+Drop-in contract, and the differences to nixpkgs' binary maven:
+
+- Same install layout: the distribution lives under `$out/maven` (what
+  `M2_HOME`-style consumers address), with `$out/bin/mvn` and
+  `$out/bin/mvnDebug` wrappers defaulting `JAVA_HOME` to the bundled
+  `jdk_headless` — overridable at eval time
+  (`maven.override { jdk_headless = ... }`) and at runtime (the env var wins
+  over the default).
+- `meta.sourceProvenance` is unset: no fetched bytecode ships.
+- Known compromises affecting jars-as-libraries (missing
+  `module-info.class` in 13 jars, checked-in embedded poms) apply; `mvn`
+  runs are unaffected.
+- Additive passthrus: `passthru.modules.<artifactId>` (the reactor's module
+  jars), `passthru.self-build`, `passthru.tests.distribution-compare`.
+
 ## Repository layout
 
 ```
@@ -196,11 +236,7 @@ pkgs/
 
 Ordered by impact:
 
-1. Expose an overlay that sets this maven as `pkgs.maven`. This requires
-   re-attaching at least `maven.buildMavenPackage` to this maven, and
-   preserving upstream maven's other config options and passthrus, so that
-   the Nix-built maven becomes a drop-in replacement.
-2. Build Modello from source (or replace the generated-classes need some
+1. Build Modello from source (or replace the generated-classes need some
    other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
    Central (modello-core/-plugins plus their runtime closure: sisu, guice,
    asm, plexus, slf4j), and every `.mdo`-generating module depends on it.

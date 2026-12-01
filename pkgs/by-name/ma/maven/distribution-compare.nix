@@ -98,30 +98,30 @@ stdenvNoCC.mkDerivation {
 
     echo '--- lib/ (jars and .license files, by artifactId)'
     compare \
-      <(ids_from_dist ${maven}/lib) \
+      <(ids_from_dist ${maven}/maven/lib) \
       <(ids_from_upstream "$upstreamDir/lib")
 
     echo '--- boot/ (jars and .license files, by artifactId)'
     compare \
-      <(ids_from_dist ${maven}/boot) \
+      <(ids_from_dist ${maven}/maven/boot) \
       <(ids_from_upstream "$upstreamDir/boot")
 
     # bin/: upstream's Windows launchers and the YourKit profiling script
     # are deliberately not shipped
     echo '--- bin/'
     compare \
-      <(file_list ${maven}/bin) \
+      <(file_list ${maven}/maven/bin) \
       <(file_list "$upstreamDir/bin" | grep -vxE 'mvn\.cmd|mvnDebug\.cmd|mvnyjp')
 
     echo '--- conf/'
-    compare <(file_list ${maven}/conf) <(file_list "$upstreamDir/conf")
+    compare <(file_list ${maven}/maven/conf) <(file_list "$upstreamDir/conf")
 
     echo '--- lib/ext/'
-    compare <(file_list ${maven}/lib/ext) <(file_list "$upstreamDir/lib/ext")
+    compare <(file_list ${maven}/maven/lib/ext) <(file_list "$upstreamDir/lib/ext")
 
     echo '--- distribution root'
     compare \
-      <(find ${maven} -maxdepth 1 -type f -printf '%f\n' | sort) \
+      <(find ${maven}/maven -maxdepth 1 -type f -printf '%f\n' | sort) \
       <(find "$upstreamDir" -maxdepth 1 -type f -printf '%f\n' | sort)
 
     if [ "$fail" -ne 0 ]; then

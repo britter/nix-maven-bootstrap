@@ -3,10 +3,16 @@
 # the module jars under passthru.modules and their runtime closures make up
 # lib/, the launchers and conf files ship verbatim from the source tree.
 # Modules cross-reference siblings via finalAttrs.passthru.modules.
+#
+# Install layout and args mirror nixpkgs' maven package (the distribution
+# under $out/maven, a wrapped bin/mvn, a jdk_headless argument) so this
+# derivation can replace it: consumers address ${maven}/maven as M2_HOME and
+# override the JDK with maven.override { jdk_headless = ... }.
 {
   lib,
   stdenvNoCC,
-  jdk,
+  jdk_headless,
+  makeWrapper,
   versionCheckHook,
   classpathOrder,
   fetchFromGitHub,
@@ -137,6 +143,8 @@ in
   dontUnpack = true;
   dontBuild = true;
 
+  nativeBuildInputs = [ makeWrapper ];
+
   # The mvn script resolves MAVEN_HOME with dirname(1) from PATH — the
   # hook's environment sanitization must keep it.
   nativeInstallCheckInputs = [ versionCheckHook ];
@@ -144,47 +152,50 @@ in
   versionCheckKeepEnvironment = "PATH";
 
   installPhase = ''
-    mkdir -p $out/bin $out/boot $out/conf/logging $out/lib/ext
+    mkdir -p $out/maven/bin $out/maven/boot $out/maven/conf/logging $out/maven/lib/ext $out/bin
 
-    ${lib.concatMapStringsSep "\n" (dep: "ln -s ${lib.getJar dep} $out/lib/") libJars}
+    ${lib.concatMapStringsSep "\n" (dep: "ln -s ${lib.getJar dep} $out/maven/lib/") libJars}
 
     # <artifactId>.license next to every third-party jar: the license texts
     # of the distribution's lib set, like the rendered upstream distribution
-    ${lib.concatMapStringsSep "\n" (licenseFile "lib") (lib.filter (dep: !isFirstParty dep) libJars)}
+    ${lib.concatMapStringsSep "\n" (licenseFile "maven/lib") (lib.filter (dep: !isFirstParty dep) libJars)}
 
     # boot/: the classworlds launcher jar the mvn script globs
-    ln -s ${lib.getJar plexus-classworlds} $out/boot/
-    ${licenseFile "boot" plexus-classworlds}
+    ln -s ${lib.getJar plexus-classworlds} $out/maven/boot/
+    ${licenseFile "maven/boot" plexus-classworlds}
 
     # bin/: launchers and classworlds config, verbatim. The Windows launchers
-    # and the YourKit script are not shipped. The JAVACMD discovery gains a
-    # fallback to the JDK this distribution references, so it works without
-    # JAVA_HOME or java on PATH; upstream's semantics (JAVA_HOME, then java
-    # on PATH) are kept. Anchored on the closing java`" — the only line of
-    # the discovery block that ends so — the JAVACMD= line itself carries
-    # backslash-escaped commands (\\unset, \\command) not worth re-escaping
-    # in a sed pattern.
-    install -Dm555 ${finalAttrs.src}/apache-maven/src/bin/mvn $out/bin/mvn
-    install -Dm555 ${finalAttrs.src}/apache-maven/src/bin/mvnDebug $out/bin/mvnDebug
-    install -Dm444 ${finalAttrs.src}/apache-maven/src/bin/m2.conf $out/bin/m2.conf
-    sed -i 's!^\(  JAVACMD="`.*java`"\)$!\1\n  # Nix: fall back to the JDK this distribution carries\n  [ -n "$JAVACMD" ] || JAVACMD="${jdk}/bin/java"!' $out/bin/mvn
+    # and the YourKit script are not shipped. The mvn script resolves its own
+    # MAVEN_HOME from its location, so the wrappers below are its only
+    # entry points that need no JAVA_HOME.
+    install -Dm555 ${finalAttrs.src}/apache-maven/src/bin/mvn $out/maven/bin/mvn
+    install -Dm555 ${finalAttrs.src}/apache-maven/src/bin/mvnDebug $out/maven/bin/mvnDebug
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/bin/m2.conf $out/maven/bin/m2.conf
+
+    makeWrapper $out/maven/bin/mvn $out/bin/mvn \
+      --set-default JAVA_HOME ${jdk_headless}
+    makeWrapper $out/maven/bin/mvnDebug $out/bin/mvnDebug \
+      --set-default JAVA_HOME ${jdk_headless}
 
     # conf/: default settings, toolchains and the simplelogger config the
     # classworlds config loads
-    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/settings.xml $out/conf/settings.xml
-    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/toolchains.xml $out/conf/toolchains.xml
-    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/logging/simplelogger.properties $out/conf/logging/simplelogger.properties
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/settings.xml $out/maven/conf/settings.xml
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/toolchains.xml $out/maven/conf/toolchains.xml
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/logging/simplelogger.properties $out/maven/conf/logging/simplelogger.properties
 
     # lib/ext/: user extension jars are optionally loaded by the classworlds
     # config; ship upstream's README pointers for its two defaults
-    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/README.txt $out/lib/ext/README.txt
-    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/hazelcast/README.txt $out/lib/ext/hazelcast/README.txt
-    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/redisson/README.txt $out/lib/ext/redisson/README.txt
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/README.txt $out/maven/lib/ext/README.txt
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/hazelcast/README.txt $out/maven/lib/ext/hazelcast/README.txt
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/redisson/README.txt $out/maven/lib/ext/redisson/README.txt
 
-    install -Dm444 ${finalAttrs.src}/LICENSE $out/LICENSE
-    install -Dm444 ${finalAttrs.src}/NOTICE $out/NOTICE
-    install -Dm444 ${finalAttrs.src}/apache-maven/README.txt $out/README.txt
+    install -Dm444 ${finalAttrs.src}/LICENSE $out/maven/LICENSE
+    install -Dm444 ${finalAttrs.src}/NOTICE $out/maven/NOTICE
+    install -Dm444 ${finalAttrs.src}/apache-maven/README.txt $out/maven/README.txt
   '';
+
+  # nixpkgs' maven build support defaults its JDK to this (mvnJdk ? maven.jdk)
+  passthru.jdk = jdk_headless;
 
   passthru.modules = {
     maven-model = buildJavaPackage (moduleFinalAttrs: {
@@ -648,7 +659,7 @@ in
 
     # upstream's own mvn launcher has no JAVACMD fallback; JAVA_HOME is its
     # documented interface, and the distribution's JDK serves it
-    export JAVA_HOME=${jdk}
+    export JAVA_HOME=${jdk_headless}
 
     tree=$(mktemp -d /tmp/maven-self-build.XXXXXX)
     git clone -q --branch maven-${finalAttrs.version} --depth 1 \
@@ -689,6 +700,6 @@ in
     maintainers = with lib.maintainers; [
       britter
     ];
-    inherit (jdk.meta) platforms;
+    inherit (jdk_headless.meta) platforms;
   };
 })
