@@ -2,7 +2,6 @@
   lib,
   fetchFromGitHub,
   buildJavaPackage,
-  annotation-processor-hook,
   modello,
   maven-pom-hook,
   javax-inject,
@@ -22,7 +21,6 @@ buildJavaPackage (finalAttrs: {
   };
 
   nativeBuildInputs = [
-    annotation-processor-hook
     modello
     maven-pom-hook
   ];
@@ -30,8 +28,8 @@ buildJavaPackage (finalAttrs: {
 
   meta.license = lib.licenses.asl20;
 
-  annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-  annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+  annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+  annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
 
   # plexus-utils backs the modello-generated Xpp3 reader/writer
   # (org.codehaus.plexus.util.xml.pull)

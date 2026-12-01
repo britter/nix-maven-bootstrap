@@ -67,6 +67,8 @@ so arguments can reference each other). Attributes consumed by the builder:
 | `compileDependencies` | jars javac compiles against; they propagate at runtime. Maven's transitivity is flattened by hand: transitives become explicit, test-scope deps are omitted | `[]` |
 | `runtimeDependencies` | jars only the runtime graph needs — kept off javac's classpath, still in the runtime closure (Maven runtime scope, or pom compile scope the sources never import) | `[]` |
 | `compileOnlyDependencies` | jars javac compiles against that do not propagate: Maven's provided scope (the container provides them at runtime), or compile scope the runtime graph satisfies some other way (e.g. classes merged into the module's own jar). They — and their transitive closures — stay out of `passthru.runtimeClasspath` | `[]` |
+| `annotationProcessorDependencies` | jars on javac's `-processorpath` only: annotation processors run during the main compilation. They stay off the compile classpath and out of both classpath passthrus | `[]` |
+| `annotationProcessors` | processor entrypoint classes (FQCNs), passed as javac `-processor`; processors left unlisted are discovered via `META-INF/services` on the processor path | none |
 | `javaRelease` | `javac --release` for the main sources | `8` |
 | `javacFlags` | extra flags appended to every `javac` invocation, one flag per list element (e.g. `-parameters`) | none |
 | `manifest` | extra jar manifest attributes (`name` → `value`), appended to the builder's prefill (`Manifest-Version: 1.0`, `Build-By: Nix`, `Multi-Release: true`) | `{}` |
@@ -84,7 +86,7 @@ Every built package exposes its classpath graph through `passthru`:
 | Passthru attribute | Meaning |
 |---|---|
 | `passthru.compileClasspath` | the declared `compileDependencies` plus `compileOnlyDependencies` — what javac compiles against |
-| `passthru.runtimeClasspath` | the declared compile and runtime dependencies plus every dep's `runtimeClasspath`, applied recursively: the transitive runtime dependency closure, deduplicated and sorted by `pname`-`version`. Compile-only dependencies — and their transitive closures — are excluded. Excludes the module's own jar and build-time tools (hook jars, annotation processors); deps without the attribute (binary stopgaps from `fetchMavenArtifact`) are leaves and contribute themselves only |
+| `passthru.runtimeClasspath` | the declared compile and runtime dependencies plus every dep's `runtimeClasspath`, applied recursively: the transitive runtime dependency closure, deduplicated and sorted by `pname`-`version`. Compile-only dependencies — and their transitive closures — are excluded. Excludes the module's own jar and build-time tools (hook jars, annotation processor jars); deps without the attribute (binary stopgaps from `fetchMavenArtifact`) are leaves and contribute themselves only |
 
 Both classpaths are in a canonical order (`classpathOrder` in
 `pkgs/default.nix`): reordering a dependency declaration cannot change the
@@ -138,9 +140,9 @@ Modello, Sisu, or Maven metadata. It only guarantees a contract —
 `runHook preBuild`/`postBuild` around compilation, sources read from
 `build/generated-sources`, jar packed from `build/classes` — and hooks plug
 into that contract. The hooks in this repository (modello,
-annotation-processor-hook, maven-pom-hook, filter-resources-hook) are
-indexed in the [root README](../../README.md#build-hooks); each hook
-documents its own configuration attributes in its file-header comment.
+maven-pom-hook, filter-resources-hook) are indexed in the
+[root README](../../README.md#build-hooks); each hook documents its own
+configuration attributes in its file-header comment.
 
 For example, `maven-model` uses the Modello hook like this:
 

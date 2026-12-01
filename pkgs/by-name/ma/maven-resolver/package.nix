@@ -6,7 +6,6 @@
   stdenvNoCC,
   fetchFromGitHub,
   buildJavaPackage,
-  annotation-processor-hook,
   maven-pom-hook,
   commons-codec,
   gson,
@@ -86,16 +85,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [
-        annotation-processor-hook
-        maven-pom-hook
-      ];
+      nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
-      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       # the processor rides -processorpath only: named-locks has no sisu dep
       # in its pom, yet upstream's jar carries a component index
-      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-impl = buildJavaPackage {
@@ -114,14 +110,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         javax-inject
         sisu.passthru.modules.sisu-inject
       ];
-      nativeBuildInputs = [
-        annotation-processor-hook
-        maven-pom-hook
-      ];
+      nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
-      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-connector-basic = buildJavaPackage {
@@ -138,14 +131,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [
-        annotation-processor-hook
-        maven-pom-hook
-      ];
+      nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
-      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-transport-file = buildJavaPackage {
@@ -160,14 +150,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [
-        annotation-processor-hook
-        maven-pom-hook
-      ];
+      nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
-      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-transport-apache = buildJavaPackage {
@@ -190,14 +177,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       compileOnlyDependencies = [
         javax-inject
       ];
-      nativeBuildInputs = [
-        annotation-processor-hook
-        maven-pom-hook
-      ];
+      nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
-      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
     };
 
     maven-resolver-transport-wagon = buildJavaPackage {
@@ -220,14 +204,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         plexus-utils
         sisu.passthru.modules.sisu-plexus
       ];
-      nativeBuildInputs = [
-        annotation-processor-hook
-        maven-pom-hook
-      ];
+      nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
-      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-      annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+      annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
     };
   };
 

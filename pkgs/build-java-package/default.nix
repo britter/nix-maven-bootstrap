@@ -33,6 +33,14 @@
 #                         other way, e.g. classes merged into the module's
 #                         own jar). They — and their transitive closures —
 #                         stay out of the runtime classpath (default: [])
+#   annotationProcessorDependencies
+#                         jars on javac's -processorpath only: annotation
+#                         processors run during the main compilation. They
+#                         stay off the compile classpath and out of both
+#                         classpath passthrus (default: [])
+#   annotationProcessors  processor entrypoint classes (javac -processor).
+#                         With neither attribute set, javac runs with
+#                         -proc:none (default: none)
 #   javaRelease           javac --release for the main sources (default: 8)
 #   javacFlags            extra flags appended to every javac invocation,
 #                         one flag per list element (default: none)
@@ -99,6 +107,8 @@ let
         "compileDependencies"
         "runtimeDependencies"
         "compileOnlyDependencies"
+        "annotationProcessorDependencies"
+        "annotationProcessors"
         "javaRelease"
         "javacFlags"
         "manifest"
@@ -155,6 +165,33 @@ let
         compileDependencies ++ runtimeDependencies
       );
 
+      # Annotation processing: -processorpath from the declared processor
+      # dependencies (canonical order, like the classpaths), -processor the
+      # entrypoint classes. With neither attribute set, javac runs with
+      # -proc:none. Processor jars are build-time tools: on -processorpath
+      # only, never on the compile classpath, never in the passthrus.
+      #
+      # The processor path is globbed to explicit jars by the build phase
+      # (below): javac expands dir/* wildcards in -classpath, but not in
+      # -processorpath.
+      annotationProcessorDependencies = classpathOrder (
+        lib.unique (args.annotationProcessorDependencies or [ ])
+      );
+      annotationProcessors = args.annotationProcessors or [ ];
+      annotationProcessorArgs =
+        if annotationProcessors == [ ] && annotationProcessorDependencies == [ ] then
+          "-proc:none"
+        else
+          lib.concatStringsSep " " (
+            lib.optionals (annotationProcessors != [ ]) [
+              "-processor"
+              (lib.concatStringsSep "," annotationProcessors)
+            ]
+            ++ lib.optionals (annotationProcessorDependencies != [ ]) [
+              ''-processorpath "$processorPath"''
+            ]
+          );
+
       classpath = lib.concatMapStringsSep ":" (dep: "${dep}/share/java/*") compileClasspath;
       # Quoted: bash must not glob the wildcard entries (a multi-entry pattern
       # matches nothing and would vanish); javac expands dir/* itself
@@ -202,10 +239,20 @@ let
         find ${mainSourcesArgs}build/generated-sources -name '*.java' \
           ! -name module-info.java > build/sources.txt
 
+        # annotation processor path: the declared processor dependencies'
+        # jars, globbed to explicit store paths (see the classpath comment)
+        processorPath=""
+        for dep in ${toString annotationProcessorDependencies}; do
+          for jar in "$dep"/share/java/*; do
+            [ -e "$jar" ] || continue
+            processorPath="''${processorPath:+$processorPath:}$jar"
+          done
+        done
+
         javac \
           --release ${toString (args.javaRelease or 8)} \
           -encoding UTF-8 \
-          ''${annotationProcessorFlags:--proc:none} \
+          ${annotationProcessorArgs} \
           ${javacFlags} \
           -Xpkginfo:always \
           ${classpathArgs} \

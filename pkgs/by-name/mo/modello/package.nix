@@ -7,9 +7,9 @@
 # Generators are looked up at runtime through a Sisu/Plexus container, so
 # the classpath carries the generator jars plus their transitive runtime
 # dependencies. Upstream generates the Sisu component index reactor-wide
-# with sisu-maven-plugin; here the annotation-processor-hook produces the
-# same META-INF/sisu/javax.inject.Named at compile time (the SisuIndexAPT6
-# processor from the source-built sisu-inject).
+# with sisu-maven-plugin; here the builder's annotation processing (the
+# SisuIndexAPT6 processor from the source-built sisu-inject) produces the
+# same META-INF/sisu/javax.inject.Named at compile time.
 {
   lib,
   stdenvNoCC,
@@ -18,7 +18,6 @@
   classpathOrder,
   fetchFromGitHub,
   buildJavaPackage,
-  annotation-processor-hook,
   maven-pom-hook,
   javax-inject,
   plexus-xml,
@@ -102,12 +101,9 @@ stdenvNoCC.mkDerivation (
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
         subdir = "modello-core";
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        nativeBuildInputs = [ maven-pom-hook ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         mavenGroupId = "org.codehaus.modello";
         meta.license = lib.licenses.mit;
         compileDependencies = [
@@ -136,12 +132,9 @@ stdenvNoCC.mkDerivation (
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
         subdir = "modello-plugins/modello-plugin-java";
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        nativeBuildInputs = [ maven-pom-hook ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         mavenGroupId = "org.codehaus.modello";
         meta.license = lib.licenses.mit;
         compileDependencies = [
@@ -159,12 +152,9 @@ stdenvNoCC.mkDerivation (
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
         subdir = "modello-plugins/modello-plugin-xml";
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        nativeBuildInputs = [ maven-pom-hook ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         mavenGroupId = "org.codehaus.modello";
         meta.license = lib.licenses.mit;
         compileDependencies = [
@@ -186,12 +176,9 @@ stdenvNoCC.mkDerivation (
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
         subdir = "modello-plugins/modello-plugin-xpp3";
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        nativeBuildInputs = [ maven-pom-hook ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         mavenGroupId = "org.codehaus.modello";
         meta.license = lib.licenses.mit;
         compileDependencies = [

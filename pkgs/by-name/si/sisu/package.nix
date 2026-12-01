@@ -6,7 +6,6 @@
   fetchFromGitHub,
   fetchMavenArtifact,
   buildJavaPackage,
-  annotation-processor-hook,
   maven-pom-hook,
   asm,
   cdi-api,
@@ -107,12 +106,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
       subdir = "org.eclipse.sisu.plexus";
-      nativeBuildInputs = [
-        annotation-processor-hook
-        maven-pom-hook
-      ];
-      annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-      annotationProcessorJars = [ finalAttrs.passthru.modules.sisu-inject ];
+      nativeBuildInputs = [ maven-pom-hook ];
+      annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+      annotationProcessorDependencies = [ finalAttrs.passthru.modules.sisu-inject ];
       mavenGroupId = "org.eclipse.sisu";
       meta.license = lib.licenses.epl20;
       compileDependencies = [

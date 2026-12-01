@@ -42,7 +42,6 @@
   slf4j-api,
   slf4j-simple,
   maven-resolver,
-  annotation-processor-hook,
   maven-pom-hook,
   filter-resources-hook,
 }:
@@ -329,14 +328,11 @@ stdenvNoCC.mkDerivation (
           plexus-sec-dispatcher
           javax-inject
         ];
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
+        nativeBuildInputs = [ maven-pom-hook ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.settings.builder";
       };
 
@@ -359,14 +355,11 @@ stdenvNoCC.mkDerivation (
           slf4j-api
         ];
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.model.builder";
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
+        nativeBuildInputs = [ maven-pom-hook ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
       };
 
       maven-resolver-provider = buildJavaPackage {
@@ -394,14 +387,11 @@ stdenvNoCC.mkDerivation (
           slf4j-api
         ];
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.resolver.provider";
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
+        nativeBuildInputs = [ maven-pom-hook ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
       };
 
       maven-core = buildJavaPackage {
@@ -414,7 +404,6 @@ stdenvNoCC.mkDerivation (
         # toolchains.mdo generates code; extension.mdo is pre-site docs only.
         nativeBuildInputs = [
           modello
-          annotation-processor-hook
           maven-pom-hook
           filter-resources-hook
         ];
@@ -455,8 +444,8 @@ stdenvNoCC.mkDerivation (
           substituteInPlace build/classes/org/apache/maven/messages/build.properties \
             --replace 'buildNumber=''${buildNumber}' "buildNumber=$(cat ${finalAttrs.src}/COMMIT)"
         '';
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];
         modelloVersion = "1.1.0";
         compileDependencies = [
@@ -545,14 +534,11 @@ stdenvNoCC.mkDerivation (
           javax-inject
           sisu.passthru.modules.sisu-inject
         ];
-        nativeBuildInputs = [
-          annotation-processor-hook
-          maven-pom-hook
-        ];
+        nativeBuildInputs = [ maven-pom-hook ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.jline";
       };
 
@@ -640,13 +626,12 @@ stdenvNoCC.mkDerivation (
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.embedder";
         nativeBuildInputs = [
           modello
-          annotation-processor-hook
           maven-pom-hook
         ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
-        annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
-        annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
+        annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
+        annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
         modelloModels = [ "maven-embedder/src/main/mdo/core-extensions.mdo" ];
         modelloVersion = "1.1.0";
       };

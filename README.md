@@ -39,7 +39,10 @@ Two conventions carry the whole design:
    graph supplies some other way (or does without). This replaces Maven's
    transitive dependency resolution with the Nix dependency graph: a package
    sees exactly what it declares, and the resolution of what that implies
-   happens in Nix.
+   happens in Nix. Annotation processors follow the same shape:
+   `annotationProcessorDependencies` lists the packages whose jars javac puts
+   on `-processorpath` (never the compile classpath), and `annotationProcessors`
+   names the processor entrypoint classes.
 
 ## Build hooks
 
@@ -55,7 +58,6 @@ hooks in this repo:
 | Hook | Runs | Purpose |
 |---|---|---|
 | [`pkgs/by-name/mo/modello`](pkgs/by-name/mo/modello) | `preBuild` | Generates Java sources from `.mdo` models with the [Modello](https://codehaus-plexus.github.io/modello/) CLI, e.g. the `maven-model` / `maven-settings` classes. Configured via `modelloModels`, `modelloVersion`, `modelloTypes`, `modelloPluralExceptions`. |
-| [`pkgs/by-name/an/annotation-processor-hook`](pkgs/by-name/an/annotation-processor-hook) | sets javac flags | Runs explicit annotation processors during the main compilation (replacing the builder's default `-proc:none`), e.g. the Sisu `SisuIndexAPT6` component indexer. Processor jars go on `-processorpath` only, not on the compile classpath. |
 | [`pkgs/by-name/ma/maven-pom-hook`](pkgs/by-name/ma/maven-pom-hook) | `postBuild` | Writes `META-INF/maven/<groupId>/<artifactId>/pom.properties` and copies the module's `pom.xml` into the jar, exactly as `maven-jar-plugin` does for upstream jars. This is what Maven's runtime reads for its own version. |
 | [`pkgs/by-name/fi/filter-resources-hook`](pkgs/by-name/fi/filter-resources-hook) | `postBuild` | Substitutes `${placeholder}` tokens in text resources (Maven's process-resources filtering), e.g. `maven-core`'s `build.properties` for the `mvn -version` banner. Configured via `resourceFilterVars`. |
 
@@ -226,7 +228,6 @@ Drop-in contract, and the differences to nixpkgs' binary maven:
 ```
 pkgs/
 ├── by-name/                 auto-discovered packages (by-name-overlay.nix)
-│   ├── an/annotation-processor-hook/
 │   ├── ma/maven/            one directory per upstream project; the two-letter
 │   ├── ma/maven-pom-hook/   shard is the name's first two letters
 │   ├── mo/modello/
@@ -294,29 +295,27 @@ Not yet decided whether these will be included:
    (reproducible packing needs the sorted, `--date`-capable jar tool) or the
    builder to ensure reproducible jars by other means (e.g. post-processing
    the archive).
-3. Should annotation processing be a hook or should it be built into
-   `buildJavaPackage`?
-4. Should additional build phases be added, such as processResources instead
+3. Should additional build phases be added, such as processResources instead
    of attaching this work to pre/postBuild?
-5. Should the GAV (groupId/artifactId/version) concept be modelled more
+4. Should the GAV (groupId/artifactId/version) concept be modelled more
    explicitly, e.g. by having `buildMavenPackage` expose `artifactId` and
    `groupId` options and creating `pname` from these components instead of
    using pname for `artifactId`?
-6. For `maven-slf4j-provider`'s merged slf4j-simple classes: upstream
+5. For `maven-slf4j-provider`'s merged slf4j-simple classes: upstream
    recompiles the slf4j-simple sources into the jar (sources-jar unpack +
    build-helper add-source); this flake builds slf4j-simple once, then
    unpacks the compiled classes jar in an inline `postBuild` and copies the
    classes over. Is it more correct to recompile the sources into the module
    (worth a first-class "extra source set" builder attribute), or is
    compile, unpack, merge fine as-is?
-7. Should the bnd tool be built from source, so osgi can be built more
+6. Should the bnd tool be built from source, so osgi can be built more
    accurately? The current osgi-core build compiles the API sources with
    plain `javac` (see Known compromises): the jar carries no OSGi bundle
    manifest headers (Bundle-SymbolicName, versioned Export-Package,
    Import-Package), which is what bnd, the OSGi Alliance's actual build tool,
    would generate. bnd is itself a Maven-built multi-module project: the same
    binary-tool-builds-source-tool sequencing question as Modello.
-8. Should the custom dependency attributes be replaced with stdenv's input
+7. Should the custom dependency attributes be replaced with stdenv's input
    attributes? The classpath is aggregated from `compileDependencies`,
    `runtimeDependencies` and `compileOnlyDependencies`; stdenv has
    `nativeBuildInputs` for build-time and `buildInputs` for runtime
