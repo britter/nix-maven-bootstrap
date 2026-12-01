@@ -1,10 +1,12 @@
 # The Apache Maven reactor: one source tree, many jars. The project
-# derivation is a placeholder carrying the module jars under
-# passthru.modules; modules cross-reference siblings via
-# finalAttrs.passthru.modules.
+# derivation assembles the distribution (upstream's apache-maven module):
+# the module jars under passthru.modules and their runtime closures make up
+# lib/, the launchers and conf files ship verbatim from the source tree.
+# Modules cross-reference siblings via finalAttrs.passthru.modules.
 {
   lib,
   stdenvNoCC,
+  jdk,
   classpathOrder,
   fetchFromGitHub,
   fetchMavenArtifact,
@@ -24,6 +26,7 @@
   plexus-sec-dispatcher,
   plexus-component-annotations,
   wagon-provider-api,
+  wagon,
   modello,
   sisu,
   slf4j-api,
@@ -34,6 +37,17 @@
   filter-resources-hook,
 }:
 let
+  # Distribution-only runtime wiring: the upstream distribution pom adds
+  # wagon-file, wagon-http and maven-resolver-transport-wagon to lib/ for
+  # the wagon providers maven-compat looks up by protocol hint at runtime —
+  # no reactor module depends on them, so they never enter the modules'
+  # runtime closures.
+  distributionDependencies = [
+    wagon.passthru.modules.wagon-file
+    wagon.passthru.modules.wagon-http
+    maven-resolver.passthru.modules.maven-resolver-transport-wagon
+  ];
+
   # Third-party jars pinned by maven's root pom.
   logback-classic = fetchMavenArtifact {
     groupId = "ch.qos.logback";
@@ -42,7 +56,25 @@ let
     hash = "sha256-k3r7IguR2KOU14vv2/WHxxru0onVguKpHnKn2SFyNx0=";
   };
 in
-stdenvNoCC.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation (finalAttrs:
+let
+  # The distribution's lib set: module jars plus their transitive runtime
+  # closures (runtimeClasspath carries dep jars, not the roots themselves),
+  # plus the distribution wiring. plexus-classworlds is filtered out: the
+  # launcher script keeps it on -classpath alone (boot/), it must not load
+  # twice.
+  libJars = classpathOrder (
+    lib.unique (
+      lib.filter (dep: dep != plexus-classworlds) (
+        lib.attrValues finalAttrs.passthru.modules
+        ++ lib.concatMap (module: module.passthru.runtimeClasspath) (lib.attrValues finalAttrs.passthru.modules)
+        ++ distributionDependencies
+        ++ lib.concatMap (dep: dep.passthru.runtimeClasspath) distributionDependencies
+      )
+    )
+  );
+in
+{
   pname = "maven";
   version = "3.10.2";
 
@@ -50,28 +82,54 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     owner = "apache";
     repo = "maven";
     tag = "maven-${finalAttrs.version}";
-    hash = "sha256-QpZeaZGQRsV1NNEOvARrc/kk4uHFBj6KBcwYXLQdYME=";
+    hash = "sha256-/5YEZnasuBSWZE6QP8rsG2gFbQnzmFHsIHG3/GYOtVw=";
+    # The commit the tag resolves to, for maven-core's buildNumber (the
+    # `mvn -version` banner): the fetch is the only place that sees git —
+    # the packed tree carries no .git.
+    postCheckout = ''
+      cd "$out" && git rev-parse HEAD > COMMIT
+    '';
   };
 
   dontUnpack = true;
   dontBuild = true;
 
   installPhase = ''
-    mkdir -p $out/lib
+    mkdir -p $out/bin $out/boot $out/conf/logging $out/lib/ext
 
-    # The shared monorepo source tree.
-    ln -s ${finalAttrs.src} $out/src
+    ${lib.concatMapStringsSep "\n" (dep: "ln -s ${lib.getJar dep} $out/lib/") libJars}
 
-    # Module jars plus their transitive runtime closures (runtimeClasspath
-    # carries dep jars, not the roots themselves).
-    ${lib.concatMapStringsSep "\n" (p: "ln -s ${p}/share/java/*.jar $out/lib/") (
-      classpathOrder (
-        lib.unique (
-          lib.attrValues finalAttrs.passthru.modules
-          ++ lib.concatMap (m: m.passthru.runtimeClasspath) (lib.attrValues finalAttrs.passthru.modules)
-        )
-      )
-    )}
+    # boot/: the classworlds launcher jar the mvn script globs
+    ln -s ${lib.getJar plexus-classworlds} $out/boot/
+
+    # bin/: launchers and classworlds config, verbatim. The Windows launchers
+    # and the YourKit script are not shipped. The JAVACMD discovery gains a
+    # fallback to the JDK this distribution references, so it works without
+    # JAVA_HOME or java on PATH; upstream's semantics (JAVA_HOME, then java
+    # on PATH) are kept. Anchored on the closing java`" — the only line of
+    # the discovery block that ends so — the JAVACMD= line itself carries
+    # backslash-escaped commands (\\unset, \\command) not worth re-escaping
+    # in a sed pattern.
+    install -Dm555 ${finalAttrs.src}/apache-maven/src/bin/mvn $out/bin/mvn
+    install -Dm555 ${finalAttrs.src}/apache-maven/src/bin/mvnDebug $out/bin/mvnDebug
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/bin/m2.conf $out/bin/m2.conf
+    sed -i 's!^\(  JAVACMD="`.*java`"\)$!\1\n  # Nix: fall back to the JDK this distribution carries\n  [ -n "$JAVACMD" ] || JAVACMD="${jdk}/bin/java"!' $out/bin/mvn
+
+    # conf/: default settings, toolchains and the simplelogger config the
+    # classworlds config loads
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/settings.xml $out/conf/settings.xml
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/toolchains.xml $out/conf/toolchains.xml
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/conf/logging/simplelogger.properties $out/conf/logging/simplelogger.properties
+
+    # lib/ext/: user extension jars are optionally loaded by the classworlds
+    # config; ship upstream's README pointers for its two defaults
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/README.txt $out/lib/ext/README.txt
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/hazelcast/README.txt $out/lib/ext/hazelcast/README.txt
+    install -Dm444 ${finalAttrs.src}/apache-maven/src/lib/ext/redisson/README.txt $out/lib/ext/redisson/README.txt
+
+    install -Dm444 ${finalAttrs.src}/LICENSE $out/LICENSE
+    install -Dm444 ${finalAttrs.src}/NOTICE $out/NOTICE
+    install -Dm444 ${finalAttrs.src}/apache-maven/README.txt $out/README.txt
   '';
 
   passthru.modules = {
@@ -278,12 +336,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ];
       mavenGroupId = "org.apache.maven";
       # build.properties carries raw ${...} placeholders, filtered upstream by
-      # the buildnumber plugin; the re-spin jar was built from the release
-      # commit (github tag maven-3.10.2), so that is the sha it recorded.
-      # CLIReportingUtils reads the file for the `mvn -version` banner, so
-      # filtering is user-visible.
+      # the buildnumber plugin; CLIReportingUtils reads the file for the
+      # `mvn -version` banner, so filtering is user-visible.
+      # plugin-versions.properties' ${version.*} placeholders are filtered
+      # upstream by maven-parent's <properties> (inherited, not in this
+      # repo); values are what the 3.10.2 distribution ships
       resourceFilterVars = {
-        buildNumber = "61b8bc355f4c4325463c22aa9afe4e7811a290f8";
         "project.version" = finalAttrs.version;
         distributionId = "apache-maven";
         distributionShortName = "Maven";
@@ -305,6 +363,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         "version.maven-rar-plugin" = "3.1.0";
         "version.maven-war-plugin" = "3.5.1";
       };
+      # the banner's buildNumber is the commit the release tag resolves to,
+      # captured by the fetcher into COMMIT — unknown at eval time, so it is
+      # substituted from there rather than pinned in resourceFilterVars
+      postBuild = ''
+        substituteInPlace build/classes/org/apache/maven/messages/build.properties \
+          --replace 'buildNumber=''${buildNumber}' "buildNumber=$(cat ${finalAttrs.src}/COMMIT)"
+      '';
       annotationProcessorClasses = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorJars = [ sisu.passthru.modules.sisu-inject ];
       modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];
@@ -499,6 +564,20 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   meta = {
-    description = "Apache Maven project; module jars under passthru.modules";
+    homepage = "https://maven.apache.org/";
+    description = "Build automation tool (used primarily for Java projects)";
+    longDescription = ''
+      Apache Maven is a software project management and comprehension
+      tool. Based on the concept of a project object model (POM), Maven can
+      manage a project's build, reporting and documentation from a central piece
+      of information.
+    '';
+    changelog = "https://maven.apache.org/docs/${finalAttrs.version}/release-notes.html";
+    license = lib.licenses.asl20;
+    mainProgram = "mvn";
+    maintainers = with lib.maintainers; [
+      britter
+    ];
+    inherit (jdk.meta) platforms;
   };
 })

@@ -117,6 +117,18 @@ Built from source:
   maven-resolver-provider, maven-core, maven-compat, maven-jline,
   maven-slf4j-provider, maven-embedder
 
+The project derivation itself assembles the distribution (upstream's
+apache-maven module): `bin/mvn` and `bin/mvnDebug` launchers plus the
+classworlds config, taken verbatim from the source tree (the upstream
+assembly ships them unfiltered), `boot/`'s plexus-classworlds jar, `conf/`
+defaults, and a 50-jar `lib/` — the reactor runtime closure minus
+classworlds, plus the wagon wiring (`wagon-file`, `wagon-http`,
+`maven-resolver-transport-wagon`) that the distribution pom adds for
+maven-compat's wagon lookup and no reactor module depends on. `bin/mvn`
+falls back to the JDK in the distribution's closure when neither
+`JAVA_HOME` nor `java` on PATH exists; the distribution ships no binary
+jars.
+
 Still fetched as binary jars via `fetchMavenArtifact`: pins that never ship
 in the distribution — modello's tool closure, sisu's test deps,
 logback-classic and logback's optional compile pins, and the annotation-only
@@ -141,10 +153,11 @@ nix build .#plexus-utils
 # a module of the maven reactor
 nix build .#maven.passthru.modules.maven-core
 
-# the maven project derivation: collects every module jar plus every
-# dependency jar (the runtime classpath closure) under $out/lib — the raw
-# material for the distribution assembly
+# the maven distribution: upstream's apache-maven layout assembled from
+# the source-built jars — bin/mvn, boot/ classworlds, conf/, and the
+# 50-jar lib/; a working mvn
 nix build .#maven
+./result/bin/mvn --version
 ```
 
 Jars land in `share/java/<name>-<version>.jar`; `passthru.modules.<artifactId>`
@@ -169,9 +182,14 @@ pkgs/
 
 Ordered by impact toward the end goal:
 
-1. Assemble the distribution (`bin/mvn`, boot prefix, classworlds
-   configuration) so Nix produces a working `mvn`.
-2. Feed that `mvn` Maven's own POMs and verify it can build itself
+1. Feed that `mvn` Maven's own POMs and verify it can build itself
+2. Add distribution verification checks: compare the list of jars in our
+   distribution against upstream's, and compare jar contents where that
+   makes sense. Add a simple Maven project as a test build. If possible,
+   add a check that builds the upstream distribution from the upstream
+   GitHub sources, using the pom.xml descriptions — essentially automating
+   item 1. The challenge: that build requires network access to talk to
+   Maven Central.
 3. Build Modello from source (or replace the generated-classes need some
    other way): `pkgs/by-name/mo/modello` wraps jars fetched from Maven
    Central (modello-core/-plugins plus their runtime closure — sisu, guice,

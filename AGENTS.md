@@ -14,7 +14,7 @@ No tests, no CI, no lint config. Verification is building:
 ```console
 nix build .#plexus-utils                       # a single package
 nix build .#maven.passthru.modules.maven-core  # one reactor module
-nix build .#maven                              # full graph (output is a placeholder, but builds all modules)
+nix build .#maven                              # full graph; output is the runnable distribution
 ```
 
 `nix flake show` / `nix eval .#<pkg>.name` check evaluation without building.
@@ -57,9 +57,9 @@ Files are not nixfmt-formatted — don't bulk-reformat.
   pinned by SRI hash. A stopgap is a leaf in the runtime classpath: its
   transitives must be hand-resolved from the artifact's pom into the
   consuming dependency lists, including runtime-only ones javac will not
-  catch (see Roadmap item 1 in the README). The point of the bootstrap is
-  to replace them with source builds (the tiered inventory in Roadmap
-  item 1) — don't add new ones casually.
+  catch (see the README's Known compromises). The point of the bootstrap is
+  to replace them with source builds (the inventory in the README's
+  Current status) — don't add new ones casually.
 
 ## Pointers
 

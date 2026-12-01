@@ -95,14 +95,16 @@ that is a graph bug to fix, not an ordering knob.
 
 The jar set needed to run against a package is
 `[ pkg ] ++ pkg.passthru.runtimeClasspath`; the distribution's `lib/` is the
-union of that over the reactor modules — which is what `nix build .#maven`
-collects. The closure follows the propagating graph (compile + runtime
+union of that over the reactor modules, collected by the maven package
+itself. The closure follows the propagating graph (compile + runtime
 scopes), so provided-scope and optional jars — sisu's guice 4.2.3 and junit
 family, the standalone slf4j-simple whose classes `maven-slf4j-provider`
-merges into its own jar, embedder's logback — stay out of it. What remains
-diverges from upstream's distribution `lib/` only by under-approximation:
-jars the dist ships whose sources are not built (or fetched) yet — the
-inventory of roadmap item 1.
+merges into its own jar, embedder's logback — stay out of it. The maven
+package's assembly completes this set to exactly upstream's 50-jar `lib/`:
+it drops plexus-classworlds (the launcher keeps it on `-classpath` alone,
+in `boot/`) and adds the wagon wiring the upstream distribution pom
+declares (`wagon-file`, `wagon-http`, `maven-resolver-transport-wagon`) —
+every jar in it built from source.
 
 ## What the builder handles for you
 
