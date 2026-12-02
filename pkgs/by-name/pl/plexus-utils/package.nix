@@ -4,14 +4,14 @@
   buildJavaPackage,
   maven-pom-hook,
 }:
-buildJavaPackage {
+buildJavaPackage (finalAttrs: {
   pname = "plexus-utils";
   version = "3.6.4";
 
   src = fetchFromGitHub {
     owner = "codehaus-plexus";
     repo = "plexus-utils";
-    tag = "plexus-utils-3.6.4";
+    tag = "plexus-utils-${finalAttrs.version}";
     hash = "sha256-LXIVIH+yvFy2srcdKaOX9Lk0A5RxkUdkyT2UdDpihac=";
   };
 
@@ -21,4 +21,4 @@ buildJavaPackage {
   meta.license = lib.licenses.asl20;
 
   manifest."Automatic-Module-Name" = "org.codehaus.plexus.util";
-}
+})
