@@ -3,8 +3,9 @@
 # the runtime graph, exactly how the dist runs guava without it.
 # listenablefuture (the pom's empty marker artifact) is dropped. Upstream
 # compiles sun.misc.Unsafe with -source/-target 8; --release 8 does not see
-# it, so bytecode is Java 11 — javac 11+ nestmates also drop the 55 synthetic
-# access classes the -target 8 jar carries.
+# it, so bytecode is Java 11 — javac 8-era builds also emit 55 empty
+# synthetic classes (a type-use annotation artifact) that modern javac
+# doesn't, so the -target 8 jar carries them.
 {
   lib,
   fetchFromGitHub,

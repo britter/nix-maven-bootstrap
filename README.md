@@ -71,9 +71,13 @@ built with `finalAttrs`, modules cross-reference jars of the same project:
 ```nix
 passthru.modules = {
   maven-model = buildJavaPackage { ... };
-  maven-settings = buildJavaPackage {
+  maven-plugin-api = buildJavaPackage {
     # ...
-    compileDependencies = [ plexus-utils finalAttrs.passthru.modules.maven-model ];
+    compileDependencies = [
+      plexus-utils
+      finalAttrs.passthru.modules.maven-model
+      finalAttrs.passthru.modules.maven-artifact
+    ];
   };
 };
 ```
@@ -280,9 +284,9 @@ accepted to keep the bootstrap moving:
   checked-in module poms rather than
   upstream's release-installed ones; only failureaccess differs in content,
   seven more only in line endings.
-- Compiler artifacts differ. Upstream's javac-7-era builds carry synthetic
-  enum-switch holder classes (guava 55, httpclient 3, guice 1) that javac 11+
-  nestmates don't emit; in exchange this flake's jars carry inert
+- Compiler artifacts differ. Upstream's javac 8-era builds carry empty
+  synthetic classes (guava 55, httpclient 3, guice 1) that modern javac
+  doesn't emit; in exchange this flake's jars carry inert
   annotation-free `package-info.class` files (53 across 6 jars).
 - The bytecode floor sits at or above upstream's everywhere: asm and guava
   build at `--release 11` (documented in their packages), the rest at 8. That
