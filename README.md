@@ -110,17 +110,15 @@ The drop-in contract is a claim about code that lives in nixpkgs;
 packages that call `maven.buildMavenPackage`, built with this distribution:
 
 ```console
-nix build .#maven.passthru.tests.smoke-cfr         # whole build: fetch + offline mvn
-nix build .#maven.passthru.tests.smoke-checkstyle  # dependency fetch only (heavy consumer)
+nix build .#maven.passthru.tests.smoke-<name>
 ```
 
-A consumer's dependency fetch is a fixed-output derivation whose hash is
-nixpkgs' pinned `mvnHash`: passing means the source-built maven resolved the
-exact artifact graph nixpkgs pinned; failing names the artifacts that
-resolved differently. `pkgs/maven-smoke.nix` holds the sample — small
-consumers whole, heavy ones at their `fetchedMavenDeps` fetch — and
-`smoke-jfmt-java` builds through `maven_4`, guarding the
-`mkBuildMavenPackage` passthrough rather than this maven.
+`pkgs/maven-smoke.nix` holds the set — small consumers built whole, the
+offline `mvn` run included; heavy ones at their `fetchedMavenDeps` fetch, the
+maven-sensitive part. A consumer's dependency fetch is a fixed-output
+derivation whose hash is nixpkgs' pinned `mvnHash`: passing means the
+source-built maven resolved the exact artifact graph nixpkgs pinned; failing
+names the artifacts that resolved differently.
 
 Two mechanics worth knowing, both inherited from how nixpkgs builds these:
 
@@ -137,7 +135,7 @@ Two mechanics worth knowing, both inherited from how nixpkgs builds these:
 
 - `overrideMavenAttrs` is broken in nixpkgs for consumers written in the
   `finalAttrs:` form (the wrapper merges the original lambda into the
-  override arguments), so the harness routes its overrides through the
+  override arguments), so the smoke file routes its overrides through the
   derivation attributes instead.
 
 ## How it works
