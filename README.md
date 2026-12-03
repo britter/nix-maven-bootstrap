@@ -312,8 +312,10 @@ accepted to keep the bootstrap moving:
   layout in the fetcher's `postFetch`, so the store path holds a re-laid-out
   tree instead of the upstream checkout shape.
 - Only jars that end up in Maven's distribution, plus the build-time tooling
-  that generates their sources (Modello), are built from source. The
-  distribution's inventory is exactly the 51 jars of archive.apache.org's
+  that generates their sources (Modello, plexus-metadata-generator), are built
+  from source. The tooling's own classpath is not binary-free: the metadata
+  generator runs against fetched jdom2 and qdox jars. The distribution's
+  inventory is exactly the 51 jars of archive.apache.org's
   apache-maven-3.10.2 tarball. Binary pins that never ship there stay fetched
   (the list is under [Current status](#current-status)); the goal is a
   distribution with no binary jars, not a flake with none.
