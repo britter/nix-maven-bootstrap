@@ -56,7 +56,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # FileWagon carries its Plexus component descriptor as a @plexus.component
       # javadoc tag, turned into META-INF/plexus/components.xml by the
       # plexus-component-metadata plugin; write the descriptor the dist jar
-      # carries, verbatim
+      # carries, verbatim — including the CRLF line endings the plugin's
+      # jdom2 writer emits
       postBuild = ''
         mkdir -p build/classes/META-INF/plexus
         cat > build/classes/META-INF/plexus/components.xml <<'EOF'
@@ -74,6 +75,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
           </components>
         </component-set>
         EOF
+        sed -i 's/$/\r/' build/classes/META-INF/plexus/components.xml
       '';
     };
 
@@ -114,6 +116,32 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         httpclient
       ];
       runtimeDependencies = [ jcl-over-slf4j ];
+      # the checked-in descriptor resource carries an ASF license header the
+      # plexus-component-metadata output in the release jar does not have, and
+      # the generated file is CRLF; overwrite the copied resource with the
+      # bytes the release jar carries
+      postBuild = ''
+        cat > build/classes/META-INF/plexus/components.xml <<'EOF'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <component-set>
+            <components>
+              <component>
+                <role>org.apache.maven.wagon.Wagon</role>
+                <role-hint>http</role-hint>
+                <implementation>org.apache.maven.wagon.providers.http.HttpWagon</implementation>
+                <instantiation-strategy>per-lookup</instantiation-strategy>
+              </component>
+              <component>
+                <role>org.apache.maven.wagon.Wagon</role>
+                <role-hint>https</role-hint>
+                <implementation>org.apache.maven.wagon.providers.http.HttpWagon</implementation>
+                <instantiation-strategy>per-lookup</instantiation-strategy>
+              </component>
+            </components>
+        </component-set>
+        EOF
+        sed -i 's/$/\r/' build/classes/META-INF/plexus/components.xml
+      '';
     };
   };
 
