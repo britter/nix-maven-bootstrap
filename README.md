@@ -41,9 +41,9 @@ nix build .#maven
 Jars land in `share/java/<name>-<version>.jar`; `passthru.modules.<artifactId>`
 gives you the individual module jars of a reactor project.
 
-Building Maven with the distribution itself (requires network access to
-Maven Central) — the `self-build` passthru packages the build as a
-script: clone, full reactor build, freshly built distribution's version
+Building Maven with the distribution itself requires network access to
+Maven Central. The `self-build` passthru packages the build as a script:
+clone, full reactor build, freshly built distribution's version
 banner:
 
 ```bash
@@ -77,7 +77,7 @@ The maven package attaches nixpkgs' Maven build support in its `passthru` —
 `mkBuildMavenPackage` (the factory `maven_4` already builds on) and
 `buildMavenPackage` bound to the source-built maven — so it survives
 `maven.override { jdk_headless = ... }`, which drops attributes merged on
-top of a derivation. The overlay adds the factory passthrough the passthru
+top of a derivation. The overlay adds the factory passthrough that the
 attachment resolves through, and rebinds `buildMaven`, whose offline build
 derivation does not silently run the binary maven (`buildMaven` itself does
 not survive `maven.override`; the deprecated mvn2nix path has no
@@ -96,9 +96,9 @@ Drop-in contract, and the differences to nixpkgs' binary maven:
 - `meta.sourceProvenance` is unset: no fetched bytecode ships.
 - Known compromises affecting jars-as-libraries (missing
   `module-info.class` in 13 jars, checked-in embedded poms) apply. The one
-  that also affected `mvn` runs — old plugins' legacy lookups need
+  that also affected `mvn` runs (old plugins' legacy lookups need
   maven-compat's generated `META-INF/plexus/components.xml`, and without it
-  they failed with Guice binding errors — is closed: the descriptor is
+  they failed with Guice binding errors) is closed: the descriptor is
   generated in the module's build (see the build hooks below).
 - Additive passthrus: `passthru.modules.<artifactId>` (the reactor's module
   jars), `passthru.self-build`, `passthru.tests.distribution-compare`.
@@ -120,7 +120,7 @@ derivation whose hash is nixpkgs' pinned `mvnHash`: passing means the
 source-built maven resolved the exact artifact graph nixpkgs pinned; failing
 names the artifacts that resolved differently.
 
-Two mechanics worth knowing, both inherited from how nixpkgs builds these:
+Two mechanics, both inherited from how nixpkgs builds these:
 
 - The fetch derivations are content-addressed by `mvnHash`, and nixpkgs CI
   builds them with the binary maven: once substituted, the copy sits in the
@@ -167,7 +167,7 @@ Two conventions carry the whole design:
 
 ### Build hooks
 
-The builder knows nothing about Modello, Sisu, or Maven metadata — that is
+The builder knows nothing about Modello, Sisu, or Maven metadata; that is
 expressed as *hooks*: ordinary Nix packages containing a `setup-hook.sh` that
 registers in a stdenv phase hook. The activation and configuration mechanics
 and the builder-side contract (`preBuild`/`postBuild`, generated sources,
