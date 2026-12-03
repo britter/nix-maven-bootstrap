@@ -19,7 +19,86 @@ entirely. Compiling Java is just `javac` plus `jar`. Everything Maven does for
 you (dependency aggregation, code generation, resource filtering, packaging
 metadata) is re-expressed as Nix derivations and setup hooks.
 
-## `buildJavaPackage`
+## Usage
+
+```console
+# everything the flake exposes
+nix flake show
+
+# a single jar
+nix build .#plexus-utils
+
+# a module of the maven reactor
+nix build .#maven.passthru.modules.maven-core
+
+# the maven distribution: upstream's apache-maven layout assembled from
+# the source-built jars — bin/mvn, boot/ classworlds, conf/, and the
+# 50-jar lib/; a working mvn
+nix build .#maven
+./result/bin/mvn --version
+```
+
+Jars land in `share/java/<name>-<version>.jar`; `passthru.modules.<artifactId>`
+gives you the individual module jars of a reactor project.
+
+Building Maven with the distribution itself (requires network access to
+Maven Central) — the `self-build` passthru packages the build as a
+script: clone, full reactor build, freshly built distribution's version
+banner:
+
+```bash
+nix run .#maven.passthru.self-build
+```
+
+## Replacing `pkgs.maven`
+
+The flake exposes an overlay that makes the source-built distribution
+nixpkgs' `maven`:
+
+```nix
+{
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  inputs.nix-maven-bootstrap.url = "github:britter/nix-maven-bootstrap";
+
+  outputs = { self, nixpkgs, nix-maven-bootstrap }:
+    let
+      pkgs = import nixpkgs {
+        system = "x86_64-linux";
+        overlays = [ nix-maven-bootstrap.overlays.default ];
+      };
+    in
+    {
+      # ... pkgs.maven is now the source-built distribution
+    };
+}
+```
+
+The overlay re-attaches nixpkgs' Maven build support by reusing the binary
+maven's own machinery: `mkBuildMavenPackage` passes through (the factory
+`maven_4` already builds on), `buildMavenPackage` binds that builder to the
+source-built maven, and `buildMaven` is rebound so its offline build derivation
+does not silently run the binary maven. Everything in the nixpkgs manual's
+Maven section - `maven.buildMavenPackage`, `mvnHash`, `overrideMavenAttrs`,
+`buildOffline`, `manualMvnArtifacts` - works unchanged.
+
+Drop-in contract, and the differences to nixpkgs' binary maven:
+
+- Same install layout: the distribution lives under `$out/maven` (what
+  `M2_HOME`-style consumers address), with `$out/bin/mvn` and
+  `$out/bin/mvnDebug` wrappers defaulting `JAVA_HOME` to the bundled
+  `jdk_headless` — overridable at eval time
+  (`maven.override { jdk_headless = ... }`) and at runtime (the env var wins
+  over the default).
+- `meta.sourceProvenance` is unset: no fetched bytecode ships.
+- Known compromises affecting jars-as-libraries (missing
+  `module-info.class` in 13 jars, checked-in embedded poms) apply; `mvn`
+  runs are unaffected.
+- Additive passthrus: `passthru.modules.<artifactId>` (the reactor's module
+  jars), `passthru.self-build`, `passthru.tests.distribution-compare`.
+
+## How it works
+
+### `buildJavaPackage`
 
 The core primitive is `pkgs/build-java-package`, a generic builder that
 compiles Java sources and packs them into a jar. It works on
@@ -44,7 +123,7 @@ Two conventions carry the whole design:
    on `-processorpath` (never the compile classpath), and `annotationProcessors`
    names the processor entrypoint classes.
 
-## Build hooks
+### Build hooks
 
 The builder knows nothing about Modello, Sisu, or Maven metadata — that is
 expressed as *hooks*: ordinary Nix packages containing a `setup-hook.sh` that
@@ -61,7 +140,7 @@ hooks in this repo:
 | [`pkgs/by-name/ma/maven-pom-hook`](pkgs/by-name/ma/maven-pom-hook) | `postBuild` | Writes `META-INF/maven/<groupId>/<artifactId>/pom.properties` and copies the module's `pom.xml` into the jar, exactly as `maven-jar-plugin` does for upstream jars. This is what Maven's runtime reads for its own version. |
 | [`pkgs/by-name/fi/filter-resources-hook`](pkgs/by-name/fi/filter-resources-hook) | `postBuild` | Substitutes `${placeholder}` tokens in text resources (Maven's process-resources filtering), e.g. `maven-core`'s `build.properties` for the `mvn -version` banner. Configured via `resourceFilterVars`. |
 
-## Multi-module projects
+### Multi-module projects
 
 Maven and Maven Resolver are multi-module reactors: one repository produces
 many jars. These are modeled as one project derivation per repository, with
@@ -155,83 +234,6 @@ A handful of jars are still fetched as binary artifacts via
 sisu's test dependencies, logback-classic and
 logback's optional compile pins, and the annotation-only compile pins (guava's
 j2objc-annotations, guice's jsr305).
-
-## Usage
-
-```console
-# everything the flake exposes
-nix flake show
-
-# a single jar
-nix build .#plexus-utils
-
-# a module of the maven reactor
-nix build .#maven.passthru.modules.maven-core
-
-# the maven distribution: upstream's apache-maven layout assembled from
-# the source-built jars — bin/mvn, boot/ classworlds, conf/, and the
-# 50-jar lib/; a working mvn
-nix build .#maven
-./result/bin/mvn --version
-```
-
-Jars land in `share/java/<name>-<version>.jar`; `passthru.modules.<artifactId>`
-gives you the individual module jars of a reactor project.
-
-Building Maven with the distribution itself (requires network access to
-Maven Central) — the `self-build` passthru packages the build as a
-script: clone, full reactor build, freshly built distribution's version
-banner:
-
-```bash
-nix run .#maven.passthru.self-build
-```
-
-## Replacing `pkgs.maven`
-
-The flake exposes an overlay that makes the source-built distribution
-nixpkgs' `maven`:
-
-```nix
-{
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-  inputs.nix-maven-bootstrap.url = "github:britter/nix-maven-bootstrap";
-
-  outputs = { self, nixpkgs, nix-maven-bootstrap }:
-    let
-      pkgs = import nixpkgs {
-        system = "x86_64-linux";
-        overlays = [ nix-maven-bootstrap.overlays.default ];
-      };
-    in
-    {
-      # ... pkgs.maven is now the source-built distribution
-    };
-}
-```
-
-The overlay re-attaches nixpkgs' Maven build support by reusing the binary
-maven's own machinery: `mkBuildMavenPackage` passes through (the factory
-`maven_4` already builds on), `buildMavenPackage` binds that builder to the
-source-built maven, and `buildMaven` is rebound so its offline build derivation
-does not silently run the binary maven. Everything in the nixpkgs manual's
-Maven section - `maven.buildMavenPackage`, `mvnHash`, `overrideMavenAttrs`,
-`buildOffline`, `manualMvnArtifacts` - works unchanged.
-
-Drop-in contract, and the differences to nixpkgs' binary maven:
-
-- Same install layout: the distribution lives under `$out/maven` (what
-  `M2_HOME`-style consumers address), with `$out/bin/mvn` and
-  `$out/bin/mvnDebug` wrappers defaulting `JAVA_HOME` to the bundled
-  `jdk_headless` — overridable at eval time
-  (`maven.override { jdk_headless = ... }`) and at runtime (the env var wins
-  over the default).
-- `meta.sourceProvenance` is unset: no fetched bytecode ships.
-- Known compromises affecting jars-as-libraries (missing
-  `module-info.class` in 13 jars, checked-in embedded poms) apply; `mvn`
-  runs are unaffected.
-- Additive passthrus: `passthru.modules.<artifactId>` (the reactor's module
-  jars), `passthru.self-build`, `passthru.tests.distribution-compare`.
 
 ## Repository layout
 
