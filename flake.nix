@@ -60,14 +60,17 @@
     in
     {
       # Sets the source-built maven as pkgs.maven, with nixpkgs' maven build
-      # support re-attached. The re-attachment reuses prev.maven's own
-      # machinery instead of vendoring the builder: mkBuildMavenPackage is
-      # nixpkgs' declared reuse interface for the builder (maven_4 builds on
-      # it) and stays a passthrough, so maven_4 keeps working under this
-      # overlay; buildMavenPackage binds it to the source-built maven (its
-      # mvnJdk default, PATH mvn and meta.platforms all resolve here);
-      # buildMaven is rebound explicitly, or its build derivation would
-      # silently run the binary maven.
+      # support re-attached. buildMavenPackage is attached in the maven
+      # package's passthru, sourced from pkgs.maven — under this overlay
+      # that resolves through the // merge to the factory passthrough
+      # below, whose right side lazily shadows the package's own member
+      # (removing it would make that lookup self-referential). Attached in
+      # passthru rather than here, it survives maven.override
+      # { jdk_headless = ... } (anyk's pattern), which drops attributes
+      # merged on top of a derivation. The overlay only binds buildMaven
+      # itself, whose build derivation would otherwise silently run the
+      # binary maven — build-maven.nix closes over prev's maven and cannot
+      # be reattached from inside the scope.
       overlays.default =
         final: prev:
         let
@@ -76,7 +79,6 @@
         {
           maven = maven // {
             mkBuildMavenPackage = prev.maven.mkBuildMavenPackage;
-            buildMavenPackage = prev.maven.mkBuildMavenPackage maven;
             buildMaven = prev.maven.buildMaven.override { inherit maven; };
             tests = maven.tests or { } // {
               version = final.testers.testVersion {
@@ -105,13 +107,32 @@
             "overrideScope"
             "packages"
           ];
+          # Smoke tests ride with the maven package: they build nixpkgs'
+          # maven.buildMavenPackage consumers against the overlay's maven
+          # (pkgs/maven-smoke.nix), checking its drop-in contract, and sit
+          # next to distribution-compare under passthru.tests.
+          maven = cleaned.maven // {
+            passthru = cleaned.maven.passthru // {
+              tests =
+                (cleaned.maven.passthru.tests or { })
+                // lib.mapAttrs' (name: pkg: lib.nameValuePair "smoke-${name}" pkg) (
+                  import ./pkgs/maven-smoke.nix {
+                    inherit pkgs;
+                    overlay = inputs.self.overlays.default;
+                  }
+                );
+            };
+          };
         in
         # Building the scope selects from pkgs (lib, newScope). On systems
         # nixpkgs no longer ships (darwin, dropped in 26.11) that evaluation
         # throws at the scope's own whnf — outside nix flake show's per-leaf
         # error handling, so it would crash the whole command. Degrade such
         # systems to an empty set; their packages could not evaluate anyway.
-        if (builtins.tryEval (builtins.attrNames cleaned)).success then cleaned else { }
+        if (builtins.tryEval (builtins.attrNames cleaned)).success then
+          cleaned // { inherit maven; }
+        else
+          { }
       ) inputs.nixpkgs.legacyPackages;
     }
     # formatter, checks and devShells come from the per-system wiring,

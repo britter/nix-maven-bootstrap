@@ -73,11 +73,15 @@ nixpkgs' `maven`:
 }
 ```
 
-The overlay re-attaches nixpkgs' Maven build support by reusing the binary
-maven's own machinery: `mkBuildMavenPackage` passes through (the factory
-`maven_4` already builds on), `buildMavenPackage` binds that builder to the
-source-built maven, and `buildMaven` is rebound so its offline build derivation
-does not silently run the binary maven. Everything in the nixpkgs manual's
+The maven package attaches nixpkgs' Maven build support in its `passthru` —
+`mkBuildMavenPackage` (the factory `maven_4` already builds on) and
+`buildMavenPackage` bound to the source-built maven — so it survives
+`maven.override { jdk_headless = ... }`, which drops attributes merged on
+top of a derivation. The overlay adds the factory passthrough the passthru
+attachment resolves through, and rebinds `buildMaven`, whose offline build
+derivation does not silently run the binary maven (`buildMaven` itself does
+not survive `maven.override`; the deprecated mvn2nix path has no
+`.override` consumers). Everything in the nixpkgs manual's
 Maven section - `maven.buildMavenPackage`, `mvnHash`, `overrideMavenAttrs`,
 `buildOffline`, `manualMvnArtifacts` - works unchanged.
 
@@ -98,6 +102,43 @@ Drop-in contract, and the differences to nixpkgs' binary maven:
   generated in the module's build (see the build hooks below).
 - Additive passthrus: `passthru.modules.<artifactId>` (the reactor's module
   jars), `passthru.self-build`, `passthru.tests.distribution-compare`.
+
+### Smoke tests against nixpkgs consumers
+
+The drop-in contract is a claim about code that lives in nixpkgs;
+`passthru.tests.smoke-<name>` checks it against real consumers — nixpkgs
+packages that call `maven.buildMavenPackage`, built with this distribution:
+
+```console
+nix build .#maven.passthru.tests.smoke-cfr         # whole build: fetch + offline mvn
+nix build .#maven.passthru.tests.smoke-checkstyle  # dependency fetch only (heavy consumer)
+```
+
+A consumer's dependency fetch is a fixed-output derivation whose hash is
+nixpkgs' pinned `mvnHash`: passing means the source-built maven resolved the
+exact artifact graph nixpkgs pinned; failing names the artifacts that
+resolved differently. `pkgs/maven-smoke.nix` holds the sample — small
+consumers whole, heavy ones at their `fetchedMavenDeps` fetch — and
+`smoke-jfmt-java` builds through `maven_4`, guarding the
+`mkBuildMavenPackage` passthrough rather than this maven.
+
+Two mechanics worth knowing, both inherited from how nixpkgs builds these:
+
+- The fetch derivations are content-addressed by `mvnHash`, and nixpkgs CI
+  builds them with the binary maven: once substituted, the copy sits in the
+  local store and `nix build` skips it. The fetch entries carry
+  `allowSubstitutes = false`; on a machine that already substituted them,
+  a scratch store forces the local run:
+
+  ```console
+  nix build -L --store /tmp/opencode/maven-smoke-store \
+    --option substituters '' .#maven.passthru.tests.smoke-checkstyle
+  ```
+
+- `overrideMavenAttrs` is broken in nixpkgs for consumers written in the
+  `finalAttrs:` form (the wrapper merges the original lambda into the
+  override arguments), so the harness routes its overrides through the
+  derivation attributes instead.
 
 ## How it works
 

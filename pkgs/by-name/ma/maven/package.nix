@@ -10,6 +10,7 @@
 # override the JDK with maven.override { jdk_headless = ... }.
 {
   lib,
+  pkgs,
   stdenvNoCC,
   jdk_headless,
   makeWrapper,
@@ -205,6 +206,15 @@ stdenvNoCC.mkDerivation (
 
     # nixpkgs' maven build support defaults its JDK to this (mvnJdk ? maven.jdk)
     passthru.jdk = jdk_headless;
+
+    # nixpkgs' builder factory and this distribution's buildMavenPackage,
+    # attached in passthru so maven.override { jdk_headless = ... } keeps
+    # them (anyk's pattern calls buildMavenPackage on the overridden maven).
+    # Under the overlay pkgs.maven is this derivation again; the overlay's
+    # // merge is lazy, so the factory lookup resolves to its passthrough of
+    # nixpkgs' factory without re-entering this derivation.
+    passthru.mkBuildMavenPackage = pkgs.maven.mkBuildMavenPackage;
+    passthru.buildMavenPackage = pkgs.maven.mkBuildMavenPackage finalAttrs.finalPackage;
 
     passthru.modules = {
       maven-model = buildJavaPackage (moduleFinalAttrs: {
