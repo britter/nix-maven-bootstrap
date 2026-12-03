@@ -91,8 +91,11 @@ Drop-in contract, and the differences to nixpkgs' binary maven:
   over the default).
 - `meta.sourceProvenance` is unset: no fetched bytecode ships.
 - Known compromises affecting jars-as-libraries (missing
-  `module-info.class` in 13 jars, checked-in embedded poms) apply; `mvn`
-  runs are unaffected.
+  `module-info.class` in 13 jars, checked-in embedded poms) apply. The one
+  that also affected `mvn` runs — old plugins' legacy lookups need
+  maven-compat's generated `META-INF/plexus/components.xml`, and without it
+  they failed with Guice binding errors — is closed: the descriptor is
+  generated in the module's build (see the build hooks below).
 - Additive passthrus: `passthru.modules.<artifactId>` (the reactor's module
   jars), `passthru.self-build`, `passthru.tests.distribution-compare`.
 
@@ -139,6 +142,7 @@ hooks in this repo:
 | [`pkgs/by-name/mo/modello`](pkgs/by-name/mo/modello) | `preBuild` | Generates Java sources from `.mdo` models with the [Modello](https://codehaus-plexus.github.io/modello/) CLI, e.g. the `maven-model` / `maven-settings` classes. Configured via `modelloModels`, `modelloVersion`, `modelloTypes`, `modelloPluralExceptions`. |
 | [`pkgs/by-name/ma/maven-pom-hook`](pkgs/by-name/ma/maven-pom-hook) | `postBuild` | Writes `META-INF/maven/<groupId>/<artifactId>/pom.properties` and copies the module's `pom.xml` into the jar, exactly as `maven-jar-plugin` does for upstream jars. This is what Maven's runtime reads for its own version. |
 | [`pkgs/by-name/fi/filter-resources-hook`](pkgs/by-name/fi/filter-resources-hook) | `postBuild` | Substitutes `${placeholder}` tokens in text resources (Maven's process-resources filtering), e.g. `maven-core`'s `build.properties` for the `mvn -version` banner. Configured via `resourceFilterVars`. |
+| [`pkgs/by-name/pl/plexus-metadata-generator`](pkgs/by-name/pl/plexus-metadata-generator) | `postBuild` | Generates a module's `META-INF/plexus/components.xml` from the Plexus `@Component` annotations on its compiled classes — the descriptor that `plexus-component-metadata:generate-metadata` produces for upstream's jars (e.g. maven-compat's). Configured via `plexusMetadataClasspath`. |
 
 ### Multi-module projects
 
@@ -208,7 +212,9 @@ Built from source:
   `plexus-xml`, `logback` (`logback-core`; `logback-classic` is fetched as a
   binary jar, see below)
 - `modello` (source-built: core plus the java/xml/xpp3 plugins under
-  `passthru.modules`, used as a build-time tool by the hook)
+  `passthru.modules`, used as a build-time tool by the hook), and
+  `plexus-metadata-generator` (the descriptor generator from the
+  plexus-containers sources, used as a build-time tool by its hook)
 - `sisu` (`sisu-inject`, `sisu-plexus`)
 - `wagon` (provider-api, file, http-shared, http)
 - `maven-resolver` (api, spi, util, named-locks, impl, connector-basic,
@@ -232,8 +238,9 @@ distribution ships no binary jars.
 A handful of jars are still fetched as binary artifacts via
 `fetchMavenArtifact`: pins that never ship in the distribution, namely
 sisu's test dependencies, logback-classic and
-logback's optional compile pins, and the annotation-only compile pins (guava's
-j2objc-annotations, guice's jsr305).
+logback's optional compile pins, the annotation-only compile pins (guava's
+j2objc-annotations, guice's jsr305), and the metadata generator's build
+pins (jdom2, qdox).
 
 ## Repository layout
 
@@ -276,9 +283,10 @@ accepted to keep the bootstrap moving:
   equivalent for: a JPMS `module-info.class` in 13 jars (plexus-utils ships
   its descriptors in-source and matches), the Apache remote-resources bundle
   (`META-INF/DEPENDENCIES`, `LICENSE`, `NOTICE`) plus scattered packaging
-  files (guava's proguard configs, sisu's `overview.html`, guice's `BUILD`),
-  and maven-compat's generated `META-INF/plexus/components.xml` (the runtime
-  container falls back to annotation scanning, documented in the module).
+  files (guava's proguard configs, sisu's `overview.html`, guice's `BUILD`).
+  maven-compat's generated `META-INF/plexus/components.xml` used to be on
+  this list and moved off it: the plexus-metadata-generator hook produces
+  it in the module's build.
   The distribution assembly is the natural place to add them; its license
   slice is covered already, with every third-party jar shipping its license
   text next to it as `<artifactId>.license` (`boot/` for classworlds), taken
