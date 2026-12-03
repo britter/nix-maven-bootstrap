@@ -129,7 +129,7 @@ Two mechanics worth knowing, both inherited from how nixpkgs builds these:
   a scratch store forces the local run:
 
   ```console
-  nix build -L --store /tmp/opencode/maven-smoke-store \
+  nix build -L --store "$(mktemp -d)" \
     --option substituters '' .#maven.passthru.tests.smoke-checkstyle
   ```
 
