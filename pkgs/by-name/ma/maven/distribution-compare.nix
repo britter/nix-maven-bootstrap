@@ -8,11 +8,19 @@
 # from upstream's artifactId (error_prone_annotations), so both sides are
 # reduced to the artifactId space. Everything else (bin/, conf/, lib/ext/,
 # the distribution root) is compared as a plain file listing.
+#
+# Jar contents are compared only where the runtime container reads them:
+# the DI descriptor files (META-INF/plexus/components.xml,
+# META-INF/sisu/javax.inject.Named) are compared per jar by presence —
+# a descriptor upstream ships and ours doesn't means components bound
+# nowhere at runtime — and components.xml is byte-compared when both
+# sides carry it.
 {
   lib,
   stdenvNoCC,
   fetchurl,
   diffutils,
+  unzip,
   maven,
   libJars,
   bootJar,
@@ -37,7 +45,10 @@ in
 stdenvNoCC.mkDerivation {
   name = "maven-${maven.version}-distribution-compare";
 
-  nativeBuildInputs = [ diffutils ];
+  nativeBuildInputs = [
+    diffutils
+    unzip
+  ];
 
   dontUnpack = true;
 
@@ -52,7 +63,7 @@ stdenvNoCC.mkDerivation {
     fail=0
 
     compare() {
-      if ! diff -u --label ours --label upstream "$1" "$2"; then
+      if ! diff -u --label "ours''${3:+ ($3)}" --label "upstream''${3:+ ($3)}" "$1" "$2"; then
         fail=1
       fi
     }
@@ -105,6 +116,40 @@ stdenvNoCC.mkDerivation {
     compare \
       <(ids_from_dist ${maven}/maven/boot) \
       <(ids_from_upstream "$upstreamDir/boot")
+
+    # DI descriptors, per jar, keyed by artifactId like the inventories
+    # above. Presence is compared as a set: a descriptor one side carries
+    # and the other doesn't is a runtime-visible difference (the Plexus
+    # container binds components.xml, the Sisu container reads the index —
+    # a missing one leaves its components unbound). When both carry
+    # components.xml it is byte-compared: the container consumes roles,
+    # hints and requirements verbatim from it.
+    echo '--- DI descriptors (per jar, presence; components.xml byte-wise)'
+    for f in "$upstreamDir"/lib/*.jar "$upstreamDir"/boot/*.jar; do
+      [ -e "$f" ] || continue
+      base=$(basename "$f")
+      id=$(printf '%s\n' "''${base%.jar}" | sed -E 's/-[0-9].*$//')
+      ourBase=$(awk -F '\t' -v id="$id" '$1 == id { print $2 }' jar-id-map.tsv)
+      # an upstream jar our distribution does not declare is already
+      # reported by the lib/ and boot/ inventory compares
+      [ -n "$ourBase" ] || continue
+      ours=${maven}/maven/lib/$ourBase
+      [ -f "$ours" ] || ours=${maven}/maven/boot/$ourBase
+      up=$(unzip -l "$f" | awk '{print $NF}' | grep -xE 'META-INF/plexus/components\.xml|META-INF/sisu/javax\.inject\.Named' | sort || true)
+      our_=$(unzip -l "$ours" | awk '{print $NF}' | grep -xE 'META-INF/plexus/components\.xml|META-INF/sisu/javax\.inject\.Named' | sort || true)
+      if [ "$up" != "$our_" ]; then
+        fail=1
+        diff -u \
+          --label "ours:$id" --label "upstream:$id" \
+          <(if [ -n "$our_" ]; then printf '%s\n' "$our_"; fi) \
+          <(if [ -n "$up" ]; then printf '%s\n' "$up"; fi) || :
+      elif printf '%s' "$up" | grep -q components.xml; then
+        compare \
+          <(unzip -p "$ours" META-INF/plexus/components.xml) \
+          <(unzip -p "$f" META-INF/plexus/components.xml) \
+          "$id components.xml"
+      fi
+    done
 
     # bin/: upstream's Windows launchers and the YourKit profiling script
     # are deliberately not shipped

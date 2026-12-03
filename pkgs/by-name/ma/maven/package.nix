@@ -17,8 +17,7 @@
   classpathOrder,
   fetchFromGitHub,
   fetchMavenArtifact,
-  fetchurl,
-  diffutils,
+  callPackage,
   writeShellScriptBin,
   buildJavaPackage,
   commons-cli,
@@ -643,16 +642,10 @@ stdenvNoCC.mkDerivation (
       };
     };
 
-    passthru.tests.distribution-compare = import ./distribution-compare.nix {
-      inherit
-        lib
-        stdenvNoCC
-        fetchurl
-        diffutils
-        ;
+    passthru.tests.distribution-compare = callPackage ./distribution-compare.nix {
       maven = finalAttrs.finalPackage;
-      inherit libJars;
       bootJar = plexus-classworlds;
+      inherit libJars;
     };
 
     # Builds Apache Maven from its own source tree and POM descriptions with
