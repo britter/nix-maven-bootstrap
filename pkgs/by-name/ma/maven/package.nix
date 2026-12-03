@@ -39,6 +39,7 @@
   wagon,
   modello,
   sisu,
+  plexus-metadata-generator,
   slf4j-api,
   slf4j-simple,
   maven-resolver,
@@ -509,6 +510,7 @@ stdenvNoCC.mkDerivation (
         nativeBuildInputs = [
           modello
           maven-pom-hook
+          plexus-metadata-generator
         ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
@@ -519,7 +521,11 @@ stdenvNoCC.mkDerivation (
         ];
         modelloVersion = "1.0.0";
         # main sources carry no javax.inject components, so no SisuIndexAPT6
-        # run here — the runtime container falls back to annotation scanning
+        # run here — and with the SCANNING_INDEX container Maven boots,
+        # unindexed @Component classes bind from nothing (no full-classpath
+        # annotation scan): the generated components.xml is what this
+        # module's 34 legacy components need to be looked up at all
+        plexusMetadataClasspath = moduleFinalAttrs.passthru.compileClasspath;
       });
 
       maven-jline = buildJavaPackage {
