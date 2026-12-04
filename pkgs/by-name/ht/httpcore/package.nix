@@ -16,7 +16,7 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-2Fk8UnvEJDI95AV/92N3Jzg6MMHZdyRHQXsbpRq+Td4=";
   };
 
-  subdir = "httpcore";
+  sourceRoot = "${finalAttrs.src.name}/httpcore";
 
   nativeBuildInputs = [
     maven-pom-hook
@@ -35,8 +35,9 @@ buildJavaPackage (finalAttrs: {
 
   # src/main/java-deprecated is upstream's second compile source root
   # (build-helper add-source); its classes ship in the released jar.
+  # Phases run inside sourceRoot, so the path is relative to it
   preBuild = ''
     mkdir -p build/generated-sources
-    cp -r httpcore/src/main/java-deprecated/. build/generated-sources/
+    cp -r src/main/java-deprecated/. build/generated-sources/
   '';
 })

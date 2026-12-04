@@ -21,11 +21,11 @@
 #   plexusMetadataClasses    classes directory (default: build/classes)
 #   plexusMetadataSources    list of source roots for the javadoc-tag
 #                            extractor
-#                            (default: <subdir>/src/main/java when it exists)
+#                            (default: src/main/java when it exists)
 #   plexusMetadataStaticDescriptors
 #                            directory of hand-written descriptor fragments
 #                            merged into the output
-#                            (default: <subdir>/src/main/resources/META-INF/plexus,
+#                            (default: src/main/resources/META-INF/plexus,
 #                            the mojo's default — passed even when absent,
 #                            which routes the output through the generator's
 #                            merge path: the writer upstream's jars carry)
@@ -54,15 +54,15 @@ plexusMetadataGenerate() {
 
     local sourceArgs=()
     local sources="${plexusMetadataSources:-}"
-    if [ -z "$sources" ] && [ -d "${subdir:+$subdir/}src/main/java" ]; then
-        sources="${subdir:+$subdir/}src/main/java"
+    if [ -z "$sources" ] && [ -d "src/main/java" ]; then
+        sources="src/main/java"
     fi
     local src
     for src in $sources; do
         sourceArgs+=(--source-dir "$src")
     done
 
-    local staticDir="${plexusMetadataStaticDescriptors:-${subdir:+$subdir/}src/main/resources/META-INF/plexus}"
+    local staticDir="${plexusMetadataStaticDescriptors:-src/main/resources/META-INF/plexus}"
 
     mkdir -p "$(dirname "$output")"
 

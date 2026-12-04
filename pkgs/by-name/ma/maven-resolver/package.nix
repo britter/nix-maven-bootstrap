@@ -42,7 +42,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-api";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-api";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
@@ -52,7 +52,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-spi";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-spi";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-spi";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
@@ -67,7 +67,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-util";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-util";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-util";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.resolver";
       meta.license = lib.licenses.asl20;
@@ -78,7 +78,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-named-locks";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-named-locks";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-named-locks";
       compileDependencies = [
         slf4j-api
       ];
@@ -98,7 +98,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-impl";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-impl";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-impl";
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -121,7 +121,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-connector-basic";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-connector-basic";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-connector-basic";
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -142,7 +142,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-transport-file";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-transport-file";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-transport-file";
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi
@@ -161,7 +161,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-transport-apache";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-transport-apache";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-transport-apache";
       # httpclient compiles against jcl-over-slf4j standing in for its pom's
       # commons-logging (excluded from it here, as in the pom) — the jar rides
       # httpclient's propagating runtime closure
@@ -188,7 +188,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "maven-resolver-transport-wagon";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "maven-resolver-transport-wagon";
+      sourceRoot = "${finalAttrs.src.name}/maven-resolver-transport-wagon";
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi

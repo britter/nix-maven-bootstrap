@@ -34,7 +34,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "wagon-provider-api";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "wagon-provider-api";
+      sourceRoot = "${finalAttrs.src.name}/wagon-provider-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
       meta.license = lib.licenses.asl20;
@@ -45,7 +45,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "wagon-file";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "wagon-providers/wagon-file";
+      sourceRoot = "${finalAttrs.src.name}/wagon-providers/wagon-file";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
       meta.license = lib.licenses.asl20;
@@ -83,7 +83,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "wagon-http-shared";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "wagon-providers/wagon-http-shared";
+      sourceRoot = "${finalAttrs.src.name}/wagon-providers/wagon-http-shared";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
       meta.license = lib.licenses.asl20;
@@ -106,7 +106,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "wagon-http";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "wagon-providers/wagon-http";
+      sourceRoot = "${finalAttrs.src.name}/wagon-providers/wagon-http";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.apache.maven.wagon";
       meta.license = lib.licenses.asl20;

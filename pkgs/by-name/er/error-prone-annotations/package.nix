@@ -6,7 +6,7 @@
   buildJavaPackage,
   maven-pom-hook,
 }:
-buildJavaPackage {
+buildJavaPackage (finalAttrs: {
   pname = "error-prone-annotations";
   version = "2.50.0";
 
@@ -17,11 +17,11 @@ buildJavaPackage {
     hash = "sha256-0ZlVJWTQy/bW3Iz3bo/gU9mgt0t4d8la6XbhYgM4Uy8=";
   };
 
-  subdir = "annotations";
+  sourceRoot = "${finalAttrs.src.name}/annotations";
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "com.google.errorprone";
   mavenArtifactId = "error_prone_annotations";
 
   meta.license = lib.licenses.asl20;
-}
+})

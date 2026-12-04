@@ -15,7 +15,7 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-fSe7sQaVO3d/gAn3ibGHh3pSMEogYPpwBQElUpjYWGA=";
   };
 
-  subdir = "api";
+  sourceRoot = "${finalAttrs.src.name}/api";
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "jakarta.annotation";

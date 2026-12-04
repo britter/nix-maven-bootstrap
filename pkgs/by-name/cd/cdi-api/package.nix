@@ -18,7 +18,7 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-tncTXdEL2wL3tKSOZirWHT3TKNu0rFEYeTyLr5aZb44=";
   };
 
-  subdir = "api";
+  sourceRoot = "${finalAttrs.src.name}/api";
 
   # compile scope in the api pom, via weld-parent dependencyManagement
   compileDependencies = [

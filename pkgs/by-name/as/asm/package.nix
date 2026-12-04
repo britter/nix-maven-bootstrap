@@ -18,7 +18,7 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-e+NupQ0caya+FJlrYWLSWvMHNOoZP7CsGuZGv6G7Mac=";
   };
 
-  subdir = "asm";
+  sourceRoot = "${finalAttrs.src.name}/asm";
   javaRelease = 11;
 
   nativeBuildInputs = [ maven-pom-hook ];

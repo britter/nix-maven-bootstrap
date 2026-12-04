@@ -61,9 +61,8 @@ so arguments can reference each other). Attributes consumed by the builder:
 
 | Attribute | Meaning | Default |
 |---|---|---|
-| `src`, `pname`, `version` | as in `mkDerivation` | |
-| `subdir` | subdirectory of the checkout to build | `""` |
-| `mainSourcesDir` | Java source root, relative to `subdir` | `src/main/java` |
+| `src`, `pname`, `version`, `sourceRoot` | as in `mkDerivation` | |
+| `mainSourcesDir` | Java source root, relative to `sourceRoot` | `src/main/java` |
 | `compileDependencies` | jars javac compiles against; they propagate at runtime. Maven's transitivity is flattened by hand: transitives become explicit, test-scope deps are omitted | `[]` |
 | `runtimeDependencies` | jars only the runtime graph needs — kept off javac's classpath, still in the runtime closure (Maven runtime scope, or pom compile scope the sources never import) | `[]` |
 | `compileOnlyDependencies` | jars javac compiles against that do not propagate: Maven's provided scope (the container provides them at runtime), or compile scope the runtime graph satisfies some other way (e.g. classes merged into the module's own jar). They — and their transitive closures — stay out of `passthru.runtimeClasspath` | `[]` |
@@ -151,12 +150,13 @@ maven-model = buildJavaPackage (moduleFinalAttrs: {
   pname = "maven-model";
   version = finalAttrs.version;
   src = finalAttrs.src;
-  subdir = moduleFinalAttrs.pname;
+  # the checkout unpacks to the fetcher's name (src.name)
+  sourceRoot = "${finalAttrs.src.name}/${moduleFinalAttrs.pname}";
   nativeBuildInputs = [ modello maven-pom-hook ];
   mavenGroupId = "org.apache.maven";
   compileDependencies = [ plexus-utils ];
   manifest."Automatic-Module-Name" = "org.apache.maven.v3.model";
-  modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
+  modelloModels = [ "src/main/mdo/maven.mdo" ];
   modelloVersion = "4.0.0";
 });
 ```

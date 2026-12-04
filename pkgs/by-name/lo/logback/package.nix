@@ -56,7 +56,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "logback-core";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "logback-core";
+      sourceRoot = "${finalAttrs.src.name}/logback-core";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "ch.qos.logback";
 

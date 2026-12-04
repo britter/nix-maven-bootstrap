@@ -16,7 +16,7 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-Z6Ciixpi415JzF96ZACH9YR2Aq15uS/oPz1TxhQGRUQ=";
   };
 
-  subdir = "gson";
+  sourceRoot = "${finalAttrs.src.name}/gson";
 
   # error_prone_annotations is compile scope in the pom, but the CLASS-retained
   # annotations are absent from the released jar — the runtime can do without
@@ -31,7 +31,7 @@ buildJavaPackage (finalAttrs: {
   # with the project version
   preBuild = ''
     install -Dm644 \
-      gson/src/main/java-templates/com/google/gson/internal/GsonBuildConfig.java \
+      src/main/java-templates/com/google/gson/internal/GsonBuildConfig.java \
       build/generated-sources/com/google/gson/internal/GsonBuildConfig.java
     substituteInPlace build/generated-sources/com/google/gson/internal/GsonBuildConfig.java \
       --replace-fail 'public static final String VERSION = "''${project.version}"' \

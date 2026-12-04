@@ -23,8 +23,9 @@ groupId=$mavenGroupId
 version=$version
 EOF
 
-    # upstream jars embed the module's own pom.xml alongside
-    local pom="${subdir:+$subdir/}pom.xml"
+    # upstream jars embed the module's own pom.xml alongside (the phases run
+    # inside sourceRoot, so the pom sits in the working directory)
+    local pom="pom.xml"
     if [ -f "$pom" ]; then
         cp "$pom" "$dir/pom.xml"
     fi

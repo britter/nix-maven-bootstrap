@@ -29,7 +29,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "slf4j-api";
       version = "2.0.20";
       inherit (finalAttrs) src;
-      subdir = "slf4j-api";
+      sourceRoot = "${finalAttrs.src.name}/slf4j-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
       meta.license = lib.licenses.mit;
@@ -42,7 +42,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "slf4j-simple";
       version = "2.0.20";
       inherit (finalAttrs) src;
-      subdir = "slf4j-simple";
+      sourceRoot = "${finalAttrs.src.name}/slf4j-simple";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
       meta.license = lib.licenses.mit;
@@ -56,7 +56,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "jcl-over-slf4j";
       version = "2.0.20";
       inherit (finalAttrs) src;
-      subdir = "jcl-over-slf4j";
+      sourceRoot = "${finalAttrs.src.name}/jcl-over-slf4j";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
       # the module's own pom declares Apache-2.0 (it reimplements the

@@ -60,7 +60,7 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-Q8Jdv1jWuxGAGsaxJbn2p2pOolf4goXPIROkkY4mR14=";
   };
 
-  subdir = "plexus-component-metadata";
+  sourceRoot = "${finalAttrs.src.name}/plexus-component-metadata";
 
   nativeBuildInputs = [
     maven-pom-hook
@@ -90,12 +90,14 @@ buildJavaPackage (finalAttrs: {
   ];
 
   # merge the generator engine (mojos need maven-plugin-api's annotations and
-  # are not invoked by the CLI) and the in-repo Main into one source root
+  # are not invoked by the CLI) and the in-repo Main into one source root.
+  # postUnpack runs before stdenv cds into sourceRoot, so the paths go
+  # through the variable rather than the working directory
   postUnpack = ''
-    rm -rf "$sourceRoot/plexus-component-metadata/src/main/java/org/codehaus/plexus/maven"
-    mkdir -p "$sourceRoot/plexus-component-metadata/src/main/java/org/codehaus/plexus/metadata/cli"
+    rm -rf "$sourceRoot/src/main/java/org/codehaus/plexus/maven"
+    mkdir -p "$sourceRoot/src/main/java/org/codehaus/plexus/metadata/cli"
     cp ${./src/org/codehaus/plexus/metadata/cli/Main.java} \
-      "$sourceRoot/plexus-component-metadata/src/main/java/org/codehaus/plexus/metadata/cli/Main.java"
+      "$sourceRoot/src/main/java/org/codehaus/plexus/metadata/cli/Main.java"
   '';
 
   postInstall = ''

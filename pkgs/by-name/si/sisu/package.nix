@@ -78,7 +78,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "org.eclipse.sisu.inject";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "org.eclipse.sisu.inject";
+      sourceRoot = "${finalAttrs.src.name}/org.eclipse.sisu.inject";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.eclipse.sisu";
       meta.license = lib.licenses.epl20;
@@ -105,7 +105,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "org.eclipse.sisu.plexus";
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
-      subdir = "org.eclipse.sisu.plexus";
+      sourceRoot = "${finalAttrs.src.name}/org.eclipse.sisu.plexus";
       nativeBuildInputs = [ maven-pom-hook ];
       annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
       annotationProcessorDependencies = [ finalAttrs.passthru.modules.sisu-inject ];

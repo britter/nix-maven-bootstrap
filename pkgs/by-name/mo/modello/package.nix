@@ -100,7 +100,7 @@ stdenvNoCC.mkDerivation (
         pname = "modello-core";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "modello-core";
+        sourceRoot = "${finalAttrs.src.name}/modello-core";
         nativeBuildInputs = [ maven-pom-hook ];
         annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
         annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
@@ -131,7 +131,7 @@ stdenvNoCC.mkDerivation (
         pname = "modello-plugin-java";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "modello-plugins/modello-plugin-java";
+        sourceRoot = "${finalAttrs.src.name}/modello-plugins/modello-plugin-java";
         nativeBuildInputs = [ maven-pom-hook ];
         annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
         annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
@@ -151,7 +151,7 @@ stdenvNoCC.mkDerivation (
         pname = "modello-plugin-xml";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "modello-plugins/modello-plugin-xml";
+        sourceRoot = "${finalAttrs.src.name}/modello-plugins/modello-plugin-xml";
         nativeBuildInputs = [ maven-pom-hook ];
         annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
         annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
@@ -175,7 +175,7 @@ stdenvNoCC.mkDerivation (
         pname = "modello-plugin-xpp3";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "modello-plugins/modello-plugin-xpp3";
+        sourceRoot = "${finalAttrs.src.name}/modello-plugins/modello-plugin-xpp3";
         nativeBuildInputs = [ maven-pom-hook ];
         annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
         annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];

@@ -9,15 +9,17 @@
 #   buildJavaPackage (finalAttrs: {
 #     pname = "maven-model";
 #     ...
-#     subdir = finalAttrs.pname;
+#     # sourceRoot is relative to the unpacked checkout, named after the
+#     # fetcher's `name` (src.name — "source" for a default fetchFromGitHub)
+#     sourceRoot = "${finalAttrs.src.name}/${finalAttrs.pname}";
 #     manifest."Automatic-Module-Name" = "org.apache.maven.${finalAttrs.pname}";
 #   })
 #
 # Attributes consumed by the builder itself:
 #
-#   src, pname, version
-#   subdir                subdirectory of the checkout to build (default: "")
-#   mainSourcesDir        java source root, relative to subdir (default:
+#   src, pname, version, sourceRoot
+#                         as in mkDerivation
+#   mainSourcesDir        java source root, relative to sourceRoot (default:
 #                         "src/main/java"; overridable for repos with a
 #                         non-standard layout)
 #   compileDependencies   jars javac compiles against: the module pom's
@@ -27,7 +29,8 @@
 #                         classpath, still propagated (Maven runtime scope,
 #                         or pom compile scope the sources never import)
 #                         (default: [])
-#   compileOnlyDependencies  jars javac compiles against that do not
+#   compileOnlyDependencies
+#                         jars javac compiles against that do not
 #                         propagate at runtime (Maven's provided scope, or
 #                         compile scope the runtime graph satisfies some
 #                         other way, e.g. classes merged into the module's
@@ -81,7 +84,7 @@
 # modelloTypes, modelloVersion and modelloPluralExceptions — none of which
 # this builder knows about (see the hook's header for their meaning).
 #
-# Expected source layout (inside `src`, optionally under `subdir`):
+# Expected source layout (inside `sourceRoot`, i.e. the build directory):
 #
 #   src/main/java        main sources
 #   src/main/java<N>     optional multi-release sources for release N
@@ -102,7 +105,6 @@ let
       # Attributes consumed by the builder; everything else is forwarded to
       # the derivation untouched.
       forwarded = builtins.removeAttrs args [
-        "subdir"
         "mainSourcesDir"
         "compileDependencies"
         "runtimeDependencies"
@@ -119,16 +121,14 @@ let
         "runtimeClasspath"
       ];
 
-      root = if (args.subdir or "") == "" then "" else args.subdir + "/";
+      # stdenv cds into sourceRoot after unpacking, so every build-phase
+      # path (sources, resources, generated-sources) is relative to the
+      # build directory — the builder needs no path prefixing of its own
+      #
       # Maven standard layout; overridable for repos that keep their java
       # root elsewhere (e.g. javax-inject's sources sit in src/ directly)
       mainSourcesDir = args.mainSourcesDir or "src/main/java";
-      mainSources = "${root}${mainSourcesDir}";
-      # Some modules (e.g. maven-repository-metadata) generate their entire
-      # main source set from .mdo models and have no checked-in java directory
-      mainSourcesArgs = lib.optionalString (builtins.pathExists (
-        args.src + "/${root}${mainSourcesDir}"
-      )) "${mainSources} ";
+      mainSources = mainSourcesDir;
 
       # The classpath concepts (see the header comment):
       #
@@ -211,9 +211,6 @@ let
 
       inherit jarName;
 
-      # re-exported for hooks (e.g. maven-pom-hook locating the module pom)
-      subdir = args.subdir or "";
-
       # The classpath graph, for consumers (distribution assembly, run
       # scripts). See the header comment for the semantics.
       passthru = (args.passthru or { }) // {
@@ -235,8 +232,14 @@ let
         # module-info.java is never compiled: a JPMS descriptor only compiles
         # as a whole module (--module-source-path), and consumers here run on
         # the classpath where META-INF/versions/9/module-info.class is dead
-        # weight anyway
-        find ${mainSourcesArgs}build/generated-sources -name '*.java' \
+        # weight anyway. Some modules (e.g. maven-repository-metadata)
+        # generate their entire main source set from .mdo models and have no
+        # checked-in java directory
+        mainSourcesArgs=""
+        if [ -d "${mainSources}" ]; then
+          mainSourcesArgs="${mainSources} "
+        fi
+        find ''${mainSourcesArgs}build/generated-sources -name '*.java' \
           ! -name module-info.java > build/sources.txt
 
         # annotation processor path: the declared processor dependencies'
@@ -285,8 +288,8 @@ let
         done
 
         # Copy resources
-        if [ -d "${root}src/main/resources" ]; then
-          cp -r "${root}src/main/resources/." build/classes/
+        if [ -d "src/main/resources" ]; then
+          cp -r "src/main/resources/." build/classes/
         fi
 
         runHook postBuild

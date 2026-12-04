@@ -21,7 +21,7 @@ let
     hash = "sha256-j6VgkBRxJwTFp2gZ44/rcM1p7o3G/5OnLGI1uBdO3r4=";
   };
 in
-buildJavaPackage {
+buildJavaPackage (finalAttrs: {
   pname = "httpclient";
   version = "4.5.14";
 
@@ -32,7 +32,7 @@ buildJavaPackage {
     hash = "sha256-WrOA/EQ+Y3HWkYXQgiEdTcfYyZ+16aIJ0HCwiYISxEY=";
   };
 
-  subdir = "httpclient";
+  sourceRoot = "${finalAttrs.src.name}/httpclient";
 
   # upstream compiles a second source root — src/main/java-deprecated, the
   # pre-4.3 API kept for binary compatibility, added by
@@ -40,7 +40,7 @@ buildJavaPackage {
   # it into the build via the builder's extra-sources channel
   preBuild = ''
     mkdir -p build/generated-sources
-    cp -r httpclient/src/main/java-deprecated/. build/generated-sources/
+    cp -r src/main/java-deprecated/. build/generated-sources/
   '';
 
   nativeBuildInputs = [
@@ -71,4 +71,4 @@ buildJavaPackage {
     httpcore
     jcl-over-slf4j
   ];
-}
+})

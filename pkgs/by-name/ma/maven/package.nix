@@ -221,7 +221,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-model";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = moduleFinalAttrs.pname;
+        sourceRoot = "${finalAttrs.src.name}/${moduleFinalAttrs.pname}";
         nativeBuildInputs = [
           modello
           maven-pom-hook
@@ -230,7 +230,7 @@ stdenvNoCC.mkDerivation (
         meta.license = lib.licenses.asl20;
         compileDependencies = [ plexus-utils ];
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.model";
-        modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/maven.mdo" ];
+        modelloModels = [ "src/main/mdo/maven.mdo" ];
         modelloTypes = [
           "java"
           "xpp3-reader"
@@ -245,7 +245,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-settings";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = moduleFinalAttrs.pname;
+        sourceRoot = "${finalAttrs.src.name}/${moduleFinalAttrs.pname}";
         nativeBuildInputs = [
           modello
           maven-pom-hook
@@ -254,7 +254,7 @@ stdenvNoCC.mkDerivation (
         meta.license = lib.licenses.asl20;
         compileDependencies = [ plexus-utils ];
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.settings";
-        modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/settings.mdo" ];
+        modelloModels = [ "src/main/mdo/settings.mdo" ];
         modelloVersion = "1.3.0";
         # modello pluralExceptions: makes the generated Server class expose
         # addAlias, not addAliasesItem
@@ -265,7 +265,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-repository-metadata";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = moduleFinalAttrs.pname;
+        sourceRoot = "${finalAttrs.src.name}/${moduleFinalAttrs.pname}";
         compileDependencies = [ plexus-utils ];
         nativeBuildInputs = [
           modello
@@ -274,7 +274,7 @@ stdenvNoCC.mkDerivation (
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.repository.metadata";
-        modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/metadata.mdo" ];
+        modelloModels = [ "src/main/mdo/metadata.mdo" ];
         modelloVersion = "1.1.0";
       });
 
@@ -282,7 +282,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-plugin-api";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = moduleFinalAttrs.pname;
+        sourceRoot = "${finalAttrs.src.name}/${moduleFinalAttrs.pname}";
         compileDependencies = [
           finalAttrs.passthru.modules.maven-model
           finalAttrs.passthru.modules.maven-artifact
@@ -298,7 +298,7 @@ stdenvNoCC.mkDerivation (
         meta.license = lib.licenses.asl20;
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.plugin";
         # only lifecycle.mdo generates code; plugin.mdo is pre-site docs only
-        modelloModels = [ "${moduleFinalAttrs.pname}/src/main/mdo/lifecycle.mdo" ];
+        modelloModels = [ "src/main/mdo/lifecycle.mdo" ];
         modelloVersion = "1.0.0";
       });
 
@@ -306,7 +306,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-artifact";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-artifact";
+        sourceRoot = "${finalAttrs.src.name}/maven-artifact";
         nativeBuildInputs = [ maven-pom-hook ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
@@ -318,7 +318,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-builder-support";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-builder-support";
+        sourceRoot = "${finalAttrs.src.name}/maven-builder-support";
         nativeBuildInputs = [ maven-pom-hook ];
         mavenGroupId = "org.apache.maven";
         meta.license = lib.licenses.asl20;
@@ -329,7 +329,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-settings-builder";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-settings-builder";
+        sourceRoot = "${finalAttrs.src.name}/maven-settings-builder";
         compileDependencies = [
           finalAttrs.passthru.modules.maven-settings
           finalAttrs.passthru.modules.maven-builder-support
@@ -350,7 +350,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-model-builder";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-model-builder";
+        sourceRoot = "${finalAttrs.src.name}/maven-model-builder";
         # guice/guava/failureaccess/sisu-plexus are test scope in the pom;
         # profiles.mdo is not modello-processed (no execution in the module pom)
         compileDependencies = [
@@ -376,7 +376,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-resolver-provider";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-resolver-provider";
+        sourceRoot = "${finalAttrs.src.name}/maven-resolver-provider";
         compileDependencies = [
           finalAttrs.passthru.modules.maven-model
           finalAttrs.passthru.modules.maven-model-builder
@@ -408,7 +408,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-core";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-core";
+        sourceRoot = "${finalAttrs.src.name}/maven-core";
         # guava and failureaccess are compile scope in the pom but imported by
         # no source — guice's runtime companions, so runtimeDependencies.
         # toolchains.mdo generates code; extension.mdo is pre-site docs only.
@@ -456,7 +456,7 @@ stdenvNoCC.mkDerivation (
         '';
         annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
         annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
-        modelloModels = [ "maven-core/src/main/mdo/toolchains.mdo" ];
+        modelloModels = [ "src/main/mdo/toolchains.mdo" ];
         modelloVersion = "1.1.0";
         compileDependencies = [
           finalAttrs.passthru.modules.maven-model
@@ -496,7 +496,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-compat";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = moduleFinalAttrs.pname;
+        sourceRoot = "${finalAttrs.src.name}/${moduleFinalAttrs.pname}";
         compileDependencies = [
           finalAttrs.passthru.modules.maven-model
           finalAttrs.passthru.modules.maven-model-builder
@@ -525,8 +525,8 @@ stdenvNoCC.mkDerivation (
         meta.license = lib.licenses.asl20;
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.compat";
         modelloModels = [
-          "${moduleFinalAttrs.pname}/src/main/mdo/profiles.mdo"
-          "${moduleFinalAttrs.pname}/src/main/mdo/paramdoc.mdo"
+          "src/main/mdo/profiles.mdo"
+          "src/main/mdo/paramdoc.mdo"
         ];
         modelloVersion = "1.0.0";
         # main sources carry no javax.inject components, so no SisuIndexAPT6
@@ -541,7 +541,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-jline";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-jline";
+        sourceRoot = "${finalAttrs.src.name}/maven-jline";
         # despite the name, no jline dependency: the org.fusesource.jansi
         # sources are vendored in-tree, so no jansi/jline jar on the classpath
         compileDependencies = [
@@ -561,7 +561,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-slf4j-provider";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = moduleFinalAttrs.pname;
+        sourceRoot = "${finalAttrs.src.name}/${moduleFinalAttrs.pname}";
         # slf4j-simple is test scope in the pom, but MavenSimpleLogger extends
         # SimpleLogger and reads its package-private constants, so its jar must
         # be on the compile classpath — compile-only, because the classes are
@@ -597,7 +597,7 @@ stdenvNoCC.mkDerivation (
         pname = "maven-embedder";
         inherit (finalAttrs) version;
         inherit (finalAttrs) src;
-        subdir = "maven-embedder";
+        sourceRoot = "${finalAttrs.src.name}/maven-embedder";
         compileDependencies = [
           finalAttrs.passthru.modules.maven-settings
           finalAttrs.passthru.modules.maven-settings-builder
@@ -647,7 +647,7 @@ stdenvNoCC.mkDerivation (
         meta.license = lib.licenses.asl20;
         annotationProcessors = [ "org.eclipse.sisu.space.SisuIndexAPT6" ];
         annotationProcessorDependencies = [ sisu.passthru.modules.sisu-inject ];
-        modelloModels = [ "maven-embedder/src/main/mdo/core-extensions.mdo" ];
+        modelloModels = [ "src/main/mdo/core-extensions.mdo" ];
         modelloVersion = "1.1.0";
       };
     };

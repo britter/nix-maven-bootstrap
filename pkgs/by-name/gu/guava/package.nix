@@ -24,7 +24,7 @@ let
     hash = "sha256-hNOhUFGEhfgUDqmbiphWVnSWKfZDPJK4DHWzaro7CZs=";
   };
 in
-buildJavaPackage {
+buildJavaPackage (finalAttrs: {
   pname = "guava";
   version = "33.8.0-jre";
 
@@ -35,7 +35,7 @@ buildJavaPackage {
     hash = "sha256-JN/XkNjhMf3MvkSe447BC9957ov47Bp4/ys5c47DMtg=";
   };
 
-  subdir = "guava";
+  sourceRoot = "${finalAttrs.src.name}/guava";
   mainSourcesDir = "src";
 
   nativeBuildInputs = [ maven-pom-hook ];
@@ -51,4 +51,4 @@ buildJavaPackage {
   compileOnlyDependencies = [ j2objc-annotations ];
 
   javaRelease = 11;
-}
+})

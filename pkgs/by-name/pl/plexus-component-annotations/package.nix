@@ -4,7 +4,7 @@
   buildJavaPackage,
   maven-pom-hook,
 }:
-buildJavaPackage {
+buildJavaPackage (finalAttrs: {
   pname = "plexus-component-annotations";
   version = "2.2.0";
 
@@ -15,10 +15,10 @@ buildJavaPackage {
     hash = "sha256-Q8Jdv1jWuxGAGsaxJbn2p2pOolf4goXPIROkkY4mR14=";
   };
 
-  subdir = "plexus-component-annotations";
+  sourceRoot = "${finalAttrs.src.name}/plexus-component-annotations";
 
   nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.codehaus.plexus";
 
   meta.license = lib.licenses.asl20;
-}
+})

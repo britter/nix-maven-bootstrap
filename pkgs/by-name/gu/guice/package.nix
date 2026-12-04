@@ -41,7 +41,7 @@ buildJavaPackage (finalAttrs: {
     hash = "sha256-4WwZXJnQ6gy/biGChzffhDjoY/ZdMOPMGsIgWWl6iBc=";
   };
 
-  subdir = "core";
+  sourceRoot = "${finalAttrs.src.name}/core";
   mainSourcesDir = "src";
 
   nativeBuildInputs = [ maven-pom-hook ];

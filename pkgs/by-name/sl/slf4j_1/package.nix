@@ -30,7 +30,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "slf4j-nop";
       version = "1.7.36";
       inherit (finalAttrs) src;
-      subdir = "slf4j-nop";
+      sourceRoot = "${finalAttrs.src.name}/slf4j-nop";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
       meta.license = lib.licenses.mit;
@@ -41,7 +41,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       pname = "slf4j-api";
       version = "1.7.36";
       inherit (finalAttrs) src;
-      subdir = "slf4j-api";
+      sourceRoot = "${finalAttrs.src.name}/slf4j-api";
       nativeBuildInputs = [ maven-pom-hook ];
       mavenGroupId = "org.slf4j";
       meta.license = lib.licenses.mit;
