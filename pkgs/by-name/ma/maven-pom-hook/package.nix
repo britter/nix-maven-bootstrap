@@ -19,10 +19,7 @@ stdenvNoCC.mkDerivation {
 
   dontUnpack = true;
 
-  installPhase = ''
-    mkdir -p $out/nix-support
-    cp ${./setup-hook.sh} $out/nix-support/setup-hook
-  '';
+  setupHook = ./setup-hook.sh;
 
   meta = {
     description = "Setup hook writing META-INF/maven pom.properties + pom.xml into the jar";

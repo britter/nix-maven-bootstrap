@@ -18,10 +18,7 @@ stdenvNoCC.mkDerivation {
 
   dontUnpack = true;
 
-  installPhase = ''
-    mkdir -p $out/nix-support
-    cp ${./setup-hook.sh} $out/nix-support/setup-hook
-  '';
+  setupHook = ./setup-hook.sh;
 
   meta = {
     description = "Setup hook substituting \${placeholder} tokens in text resources";

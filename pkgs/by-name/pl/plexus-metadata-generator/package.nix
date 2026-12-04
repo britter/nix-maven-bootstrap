@@ -101,17 +101,15 @@ buildJavaPackage (finalAttrs: {
   '';
 
   postInstall = ''
-    mkdir -p $out/bin $out/nix-support
+    mkdir -p $out/bin
 
     makeWrapper ${jdk}/bin/java $out/bin/plexus-metadata-generator \
       --add-flags "-cp" \
       --add-flags "$out/share/java/${finalAttrs.pname}-${finalAttrs.version}.jar:${lib.makeClasspath finalAttrs.passthru.runtimeClasspath}" \
       --add-flags "org.codehaus.plexus.metadata.cli.Main"
-
-    # setup hook: generates components.xml during postBuild (see the
-    # file-header comment for the configuration attributes)
-    cp ${./setup-hook.sh} $out/nix-support/setup-hook
   '';
+
+  setupHook = ./setup-hook.sh;
 
   meta.license = lib.licenses.asl20;
 })

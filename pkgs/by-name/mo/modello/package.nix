@@ -83,17 +83,15 @@ stdenvNoCC.mkDerivation (
     nativeBuildInputs = [ makeWrapper ];
 
     installPhase = ''
-      mkdir -p $out/bin $out/nix-support
+      mkdir -p $out/bin
 
       makeWrapper ${jdk}/bin/java $out/bin/modello \
         --add-flags "-cp" \
         --add-flags "${lib.makeClasspath cliJars}" \
         --add-flags "org.codehaus.modello.ModelloCli"
-
-      # setup hook: runs the generators configured via modelloModels/
-      # modelloTypes/modelloVersion during preBuild
-      cp ${./setup-hook.sh} $out/nix-support/setup-hook
     '';
+
+    setupHook = ./setup-hook.sh;
 
     passthru.modules = {
       modello-core = buildJavaPackage {
