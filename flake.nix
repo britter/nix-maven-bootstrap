@@ -100,6 +100,7 @@
           # the builder and the repo lib).
           cleaned = builtins.removeAttrs scope [
             "buildJavaPackage"
+            "buildJavaApplication"
             "classpathOrder"
             "lib"
             "callPackage"

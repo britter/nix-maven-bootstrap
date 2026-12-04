@@ -165,6 +165,13 @@ Two conventions carry the whole design:
    on `-processorpath` (never the compile classpath), and `annotationProcessors`
    names the processor entrypoint classes.
 
+Applications — the build-time tools the setup hooks drive — are declared
+with `pkgs/build-java-application`: a `buildJavaPackage` plus a `mainClass`,
+wrapped into a `bin/` entrypoint that runs the built jar against the
+package's runtime closure. Reactor projects that assemble a CLI from their
+module jars (`modello`) declare the modules as runtime dependencies and
+exclude the version conflicts their closures carry.
+
 ### Build hooks
 
 The builder knows nothing about Modello, Sisu, or Maven metadata; that is
@@ -292,7 +299,8 @@ pkgs/
 │   ├── pl/plexus-utils/
 │   └── ...
 ├── build-java-package/      the generic builder (README.md: builder reference)
-└── default.nix              scope wiring: builder + slf4j module-jar aliases
+├── build-java-application/  application layer on it: mainClass + bin wrapper
+└── default.nix              scope wiring: builders + slf4j module-jar aliases
 ```
 
 ## Known compromises

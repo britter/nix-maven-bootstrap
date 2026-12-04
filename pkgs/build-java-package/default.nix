@@ -36,6 +36,12 @@
 #                         other way, e.g. classes merged into the module's
 #                         own jar). They — and their transitive closures —
 #                         stay out of the runtime classpath (default: [])
+#   exclusions            derivations dropped from the runtime closure
+#                         wherever the fold finds them (compared by
+#                         outPath): a dependency's transitive graph carries
+#                         a jar a conflicting version supersedes on this
+#                         classpath. Every exclusion must be part of the
+#                         closure (default: [])
 #   annotationProcessorDependencies
 #                         jars on javac's -processorpath only: annotation
 #                         processors run during the main compilation. They
@@ -65,7 +71,8 @@
 #                               plus every dep's runtimeClasspath, applied
 #                               recursively: the transitive runtime
 #                               dependency closure — compile-only deps, and
-#                               their transitive closures, excluded.
+#                               their transitive closures, are never part of
+#                               it; `exclusions` are dropped from it.
 #                               Deduplicated and sorted by pname-version, so
 #                               reordering the declaration cannot change it. Does
 #                               not include the module's own jar (nor
@@ -109,6 +116,7 @@ let
         "compileDependencies"
         "runtimeDependencies"
         "compileOnlyDependencies"
+        "exclusions"
         "annotationProcessorDependencies"
         "annotationProcessors"
         "javaRelease"
@@ -139,23 +147,36 @@ let
       #                     each dep's runtimeClasspath; deps without the
       #                     attribute are leaves. Compile-only dependencies —
       #                     and their transitive closures — stay out of the
-      #                     fold. Both classpaths are in canonical order
+      #                     fold; exclusions are dropped from it. Both
+      #                     classpaths are in canonical order
       #                     (classpathOrder), so the order of a declaration
       #                     cannot change the derivation.
       compileDependencies = args.compileDependencies or [ ];
       runtimeDependencies = args.runtimeDependencies or [ ];
-      # The propagating half of the graph: what runtimeClasspath folds over.
-      # Compile-only deps are on javac's classpath only.
+      # The propagating half of the graph: what the runtime closure folds
+      # over. Compile-only deps are on javac's classpath only.
       propagatingDependencies = classpathOrder (lib.unique (compileDependencies ++ runtimeDependencies));
       compileClasspath = classpathOrder (
         lib.unique (compileDependencies ++ (args.compileOnlyDependencies or [ ]))
       );
-      runtimeClasspath = classpathOrder (
+
+      # The runtime closure before exclusions: direct deps plus each dep's
+      # own closure, deduplicated and canonically ordered
+      runtimeClosure = classpathOrder (
         lib.unique (
           propagatingDependencies
           ++ lib.concatMap (dep: dep.passthru.runtimeClasspath or [ ]) propagatingDependencies
         )
       );
+
+      # Exclusions name derivations; comparison by outPath, so the same jar
+      # is dropped wherever the fold finds it
+      excludedPaths = map (dep: dep.outPath) (args.exclusions or [ ]);
+      runtimeClasspath = lib.filter (dep: !lib.elem dep.outPath excludedPaths) runtimeClosure;
+
+      unknownExclusions = lib.filter (
+        dep: !lib.elem dep.outPath (map (dep: dep.outPath) runtimeClosure)
+      ) (args.exclusions or [ ]);
 
       # A dependency is either propagating (compile/runtime scope) or
       # compile-only, never both — a double declaration would leave the
@@ -204,6 +225,10 @@ let
     assert lib.assertMsg (compileOnlyOverlap == [ ])
       "${args.pname or "?"}: dependencies declared both in compileOnlyDependencies and in compileDependencies/runtimeDependencies (a dependency is either propagating or compile-only, never both): ${
         lib.concatMapStringsSep ", " (dep: dep.pname or (toString dep)) compileOnlyOverlap
+      }";
+    assert lib.assertMsg (unknownExclusions == [ ])
+      "${args.pname or "?"}: exclusions that are not part of the runtime closure (a no-op exclusion means the version conflict it resolves did not resolve): ${
+        lib.concatMapStringsSep ", " (dep: dep.pname or (toString dep)) unknownExclusions
       }";
     forwarded
     // {
@@ -298,35 +323,40 @@ let
       installPhase = ''
         runHook preInstall
 
-        mkdir -p $out/share/java
+        # The default install phase packs whatever the build produced; a
+        # derivation that builds nothing (an assembler, dontBuild) packs no
+        # jar and installs no share/java directory
+        if [ -d build/classes ]; then
+          mkdir -p $out/share/java
 
-        # jar manifest: fixed prefill, then user entries from the manifest
-        # attribute (attrSet name -> value)
-        {
-          echo "Manifest-Version: 1.0"
-          echo "Build-By: Nix"
-          echo "Multi-Release: true"
-          ${lib.concatStringsSep "\n" (
-            lib.mapAttrsToList (name: value: ''echo "${name}: ${value}"'') (args.manifest or { })
-          )}
-          echo ""
-        } > build/MANIFEST.MF
+          # jar manifest: fixed prefill, then user entries from the manifest
+          # attribute (attrSet name -> value)
+          {
+            echo "Manifest-Version: 1.0"
+            echo "Build-By: Nix"
+            echo "Multi-Release: true"
+            ${lib.concatStringsSep "\n" (
+              lib.mapAttrsToList (name: value: ''echo "${name}: ${value}"'') (args.manifest or { })
+            )}
+            echo ""
+          } > build/MANIFEST.MF
 
-        # Reproducible packing: `jar` stamps every entry with the current
-        # time unless given an explicit --date (ISO-8601). Derive it from
-        # stdenv's SOURCE_DATE_EPOCH, clamped to the zip timestamp floor:
-        # zip dates start at 1980-01-01T00:00:02Z (2-second DOS granularity),
-        # one tick above stdenv's fallback default 315532800. Entry order is
-        # the jar tool's own lexicographic sort, independent of the build
-        # filesystem's readdir order — with the timestamps fixed, the jar
-        # hash depends only on the entry contents.
-        jarEpoch=$(( SOURCE_DATE_EPOCH < 315532802 ? 315532802 : SOURCE_DATE_EPOCH ))
+          # Reproducible packing: `jar` stamps every entry with the current
+          # time unless given an explicit --date (ISO-8601). Derive it from
+          # stdenv's SOURCE_DATE_EPOCH, clamped to the zip timestamp floor:
+          # zip dates start at 1980-01-01T00:00:02Z (2-second DOS granularity),
+          # one tick above stdenv's fallback default 315532800. Entry order is
+          # the jar tool's own lexicographic sort, independent of the build
+          # filesystem's readdir order — with the timestamps fixed, the jar
+          # hash depends only on the entry contents.
+          jarEpoch=$(( SOURCE_DATE_EPOCH < 315532802 ? 315532802 : SOURCE_DATE_EPOCH ))
 
-        jar --create \
-          --date "$(date -u -d "@''${jarEpoch}" '+%Y-%m-%dT%H:%M:%SZ')" \
-          --file $out/share/java/${jarName} \
-          --manifest build/MANIFEST.MF \
-          -C build/classes .
+          jar --create \
+            --date "$(date -u -d "@''${jarEpoch}" '+%Y-%m-%dT%H:%M:%SZ')" \
+            --file $out/share/java/${jarName} \
+            --manifest build/MANIFEST.MF \
+            -C build/classes .
+        fi
 
         runHook postInstall
       '';

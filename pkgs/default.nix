@@ -9,9 +9,11 @@
 # The scope body below is the complete set of attributes that by-name cannot
 # express:
 #
-# - buildJavaPackage is the generic builder (pkgs/build-java-package), a
-#   function rather than a derivation, so it is wired here once and filtered
-#   out of the flake's packages output (flake.nix).
+# - buildJavaPackage is the generic builder (pkgs/build-java-package), and
+#   buildJavaApplication (pkgs/build-java-application) layers a mainClass
+#   wrapper on it. Both are functions rather than derivations, so they are
+#   wired here once and filtered out of the flake's packages output
+#   (flake.nix).
 # - lib is nixpkgs lib extended with java packaging helpers (getJar,
 #   makeClasspath): scope attributes win over nixpkgs, so every package's
 #   `lib` argument resolves to it.
@@ -54,6 +56,8 @@ lib.makeScope pkgs.newScope (
     # Wired with the scope's callPackage (not pkgs') so scope helpers like
     # classpathOrder reach the builder.
     buildJavaPackage = self.callPackage ./build-java-package { };
+
+    buildJavaApplication = self.callPackage ./build-java-application { };
 
     # Canonical order for classpath entries: sorted by pname-version, so the
     # order of a dependency declaration cannot change the classpath (and

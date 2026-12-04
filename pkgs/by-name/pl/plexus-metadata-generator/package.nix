@@ -14,11 +14,9 @@
 # ships in the distribution: this is a build-time tool, like Modello.
 {
   lib,
-  jdk,
-  makeWrapper,
   fetchFromGitHub,
   fetchMavenArtifact,
-  buildJavaPackage,
+  buildJavaApplication,
   maven-pom-hook,
   maven,
   sisu,
@@ -46,7 +44,7 @@ let
     hash = "sha256-/3DBAWVxT+lUbEGKZddOzV1XYjukCM7N6UKPCmCbXRw=";
   };
 in
-buildJavaPackage (finalAttrs: {
+buildJavaApplication (finalAttrs: {
   pname = "plexus-metadata-generator";
   # the plexus-containers release the generator sources come from
   version = "2.2.0";
@@ -62,10 +60,7 @@ buildJavaPackage (finalAttrs: {
 
   sourceRoot = "${finalAttrs.src.name}/plexus-component-metadata";
 
-  nativeBuildInputs = [
-    maven-pom-hook
-    makeWrapper
-  ];
+  nativeBuildInputs = [ maven-pom-hook ];
   mavenGroupId = "org.codehaus.plexus";
 
   # the extractor's error path throws org.apache.maven.plugin.MojoExecutionException:
@@ -100,14 +95,7 @@ buildJavaPackage (finalAttrs: {
       "$sourceRoot/src/main/java/org/codehaus/plexus/metadata/cli/Main.java"
   '';
 
-  postInstall = ''
-    mkdir -p $out/bin
-
-    makeWrapper ${jdk}/bin/java $out/bin/plexus-metadata-generator \
-      --add-flags "-cp" \
-      --add-flags "$out/share/java/${finalAttrs.pname}-${finalAttrs.version}.jar:${lib.makeClasspath finalAttrs.passthru.runtimeClasspath}" \
-      --add-flags "org.codehaus.plexus.metadata.cli.Main"
-  '';
+  mainClass = "org.codehaus.plexus.metadata.cli.Main";
 
   setupHook = ./setup-hook.sh;
 

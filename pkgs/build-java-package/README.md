@@ -71,6 +71,7 @@ so arguments can reference each other). Attributes consumed by the builder:
 | `javaRelease` | `javac --release` for the main sources | `8` |
 | `javacFlags` | extra flags appended to every `javac` invocation, one flag per list element (e.g. `-parameters`) | none |
 | `manifest` | extra jar manifest attributes (`name` → `value`), appended to the builder's prefill (`Manifest-Version: 1.0`, `Build-By: Nix`, `Multi-Release: true`) | `{}` |
+| `exclusions` | derivations dropped from the runtime closure wherever the fold finds them (by outPath) — a dependency's transitive graph carries a jar a conflicting version supersedes on this classpath. Must be part of the closure | `[]` |
 | `jarName` | installed jar name | `${pname}-${version}.jar` |
 | `resourceFilterVars` | `${placeholder}` substitutions for the filter-resources hook | none |
 
@@ -85,7 +86,7 @@ Every built package exposes its classpath graph through `passthru`:
 | Passthru attribute | Meaning |
 |---|---|
 | `passthru.compileClasspath` | the declared `compileDependencies` plus `compileOnlyDependencies` — what javac compiles against |
-| `passthru.runtimeClasspath` | the declared compile and runtime dependencies plus every dep's `runtimeClasspath`, applied recursively: the transitive runtime dependency closure, deduplicated and sorted by `pname`-`version`. Compile-only dependencies — and their transitive closures — are excluded. Excludes the module's own jar and build-time tools (hook jars, annotation processor jars); deps without the attribute (binary stopgaps from `fetchMavenArtifact`) are leaves and contribute themselves only |
+| `passthru.runtimeClasspath` | the declared compile and runtime dependencies plus every dep's `runtimeClasspath`, applied recursively: the transitive runtime dependency closure, deduplicated and sorted by `pname`-`version`. Compile-only dependencies — and their transitive closures — are excluded, and `exclusions` entries are dropped wherever the fold finds them. Excludes the module's own jar and build-time tools (hook jars, annotation processor jars); deps without the attribute (binary stopgaps from `fetchMavenArtifact`) are leaves and contribute themselves only |
 
 Both classpaths are in a canonical order (`classpathOrder` in
 `pkgs/default.nix`): reordering a dependency declaration cannot change the
@@ -107,6 +108,16 @@ in `boot/`) and adds the wagon wiring the upstream distribution pom
 declares (`wagon-file`, `wagon-http`, `maven-resolver-transport-wagon`) —
 every jar in it built from source.
 
+A dependency's transitive runtime graph can carry a jar that a conflicting
+version supersedes on this classpath — plexus-utils 3.x, propagated by
+sisu-plexus, against the 4.x the modello modules compile against.
+`exclusions` names such derivations: the runtime closure drops them wherever
+the fold finds it (compared by outPath), on the passthru with it. An
+exclusion that is not part of the closure is an error — a no-op exclusion
+means the conflict it resolves did not resolve. The compile classpath is
+never affected: it does not fold, it is exactly what is declared. A
+derivation that builds no classes (`dontBuild`) packs no jar.
+
 ## What the builder handles for you
 
 - Maven standard layout (`src/main/java`), plus multi-release sources under
@@ -125,6 +136,25 @@ every jar in it built from source.
   zip timestamp floor (1980-01-01T00:00:02Z). Entry order is the jar tool's
   own lexicographic sort — not the filesystem's directory order — so it does
   not vary between build machines
+
+## Java applications
+
+`pkgs/build-java-application` layers a runnable application on top of
+`buildJavaPackage`: the same attributes, plus `mainClass` — the entrypoint
+class — and the build installs a `makeWrapper` script at `$out/bin/<pname>`
+that runs the built jar against the package's transitive runtime closure:
+
+```nix
+buildJavaApplication {
+  pname = "plexus-metadata-generator";
+  # ... buildJavaPackage attributes: src, compileDependencies, ...
+  mainClass = "org.codehaus.plexus.metadata.cli.Main";
+}
+```
+
+An application that packs no jar of its own (`dontBuild`, the
+reactor-assembly case) wraps `passthru.runtimeClasspath` alone — shape the
+closure with `exclusions` (above).
 
 ## Build hooks
 

@@ -32,7 +32,7 @@ wrapper as a pre-commit hook (`pre-commit.nix`).
 - New package: create `pkgs/by-name/<first two letters>/<name>/package.nix`,
   done — no wiring edit. `callPackage` fills nixpkgs helpers like
   `fetchMavenArtifact` (defined in nixpkgs, not here) and resolves repo-local
-  siblings by name; `pkgs/default.nix` is the only wiring left (the builder
+  siblings by name; `pkgs/default.nix` is the only wiring left (the builders
   and the slf4j module-jar aliases, see the `compileDependencies` bullet
   below).
 - Jars install to `$out/share/java`, never `lib/`. The compile classpath is
@@ -67,9 +67,10 @@ wrapper as a pre-commit hook (`pre-commit.nix`).
 ## Pointers
 
 - `pkgs/build-java-package/README.md` is the builder reference: attributes,
-  classpath passthru, hook contract. The root `README.md` is the project
+  classpath passthru, hook contract; `pkgs/build-java-application` layers a
+  `mainClass` bin wrapper on it. The root `README.md` is the project
   doc: design story, reactor pattern, status, roadmap. Read both before
-  touching the builder or hooks.
+  touching the builders or hooks.
 - Comments say only what the code can't: deviations from the pom's scopes,
   non-obvious pins, layout quirks. Don't restate names, repos, versions or
   dependency lists; don't cross-reference the roadmap; a package with
