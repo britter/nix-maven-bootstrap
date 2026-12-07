@@ -7,6 +7,10 @@ builder, and the graph is reassembled bottom-up into a complete Maven
 distribution that can build Maven itself from Maven's own POM build
 descriptions.
 
+There is a companion blog post that walks through the design and the
+results: [Bootstrapping Apache Maven: Building Maven Without
+Maven](https://britter.dev/blog/2026/12/03/nix-maven-bootstrap).
+
 ## Why
 
 Bootstrapping Maven with Nix is awkward because the JVM ecosystem assumes
