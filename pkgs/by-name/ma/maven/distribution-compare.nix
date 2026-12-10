@@ -29,7 +29,7 @@
 let
   upstream = fetchurl {
     url = "https://archive.apache.org/dist/maven/maven-3/${maven.version}/binaries/apache-maven-${maven.version}-bin.tar.gz";
-    hash = "sha256-i6ExIXlCQ+YE28pQQ59q5knOYCZ1oWcSlVb9UClHskk=";
+    hash = "sha256-sXAOGzhsN68xuER0nDO0eLcHRkava9fzme7eR1OBdqE=";
   };
 
   # upstream artifactId of a distribution jar

@@ -22,6 +22,7 @@
   writeShellScriptBin,
   buildJavaPackage,
   commons-cli,
+  commons-logging,
   logback-core,
   asm,
   failureaccess,
@@ -42,6 +43,7 @@
   plexus-metadata-generator,
   slf4j-api,
   slf4j-simple,
+  jcl-over-slf4j,
   maven-resolver,
   maven-pom-hook,
   filter-resources-hook,
@@ -73,10 +75,11 @@ stdenvNoCC.mkDerivation (
     # closures (runtimeClasspath carries dep jars, not the roots themselves),
     # plus the distribution wiring. plexus-classworlds is filtered out: the
     # launcher script keeps it on -classpath alone (boot/), it must not load
-    # twice.
+    # twice. jcl-over-slf4j is filtered out: the distribution pom excludes it
+    # from wagon-http's runtime closure and ships commons-logging in its place.
     libJars = classpathOrder (
       lib.unique (
-        lib.filter (dep: dep != plexus-classworlds) (
+        lib.filter (dep: dep != plexus-classworlds && dep != jcl-over-slf4j) (
           lib.attrValues finalAttrs.passthru.modules
           ++ lib.concatMap (module: module.passthru.runtimeClasspath) (
             lib.attrValues finalAttrs.passthru.modules
@@ -133,13 +136,13 @@ stdenvNoCC.mkDerivation (
   in
   {
     pname = "maven";
-    version = "3.10.2";
+    version = "3.10.3";
 
     src = fetchFromGitHub {
       owner = "apache";
       repo = "maven";
       tag = "maven-${finalAttrs.version}";
-      hash = "sha256-/5YEZnasuBSWZE6QP8rsG2gFbQnzmFHsIHG3/GYOtVw=";
+      hash = "sha256-q0Y7U8xkWsV7QDHaJ+cFx3iuoHYQd3wMu9uBw3zbA0M=";
       # The commit the tag resolves to, for maven-core's buildNumber (the
       # `mvn -version` banner): the fetch is the only place that sees git —
       # the packed tree carries no .git.
@@ -396,6 +399,7 @@ stdenvNoCC.mkDerivation (
           sisu.passthru.modules.sisu-inject
           slf4j-api
         ];
+        runtimeDependencies = [ commons-logging ];
         manifest."Automatic-Module-Name" = "org.apache.maven.v3.resolver.provider";
         nativeBuildInputs = [ maven-pom-hook ];
         mavenGroupId = "org.apache.maven";
@@ -424,7 +428,7 @@ stdenvNoCC.mkDerivation (
         # `mvn -version` banner, so filtering is user-visible.
         # plugin-versions.properties' ${version.*} placeholders are filtered
         # upstream by maven-parent's <properties> (inherited, not in this
-        # repo); values are what the 3.10.2 distribution ships
+        # repo); values are what the 3.10.3 distribution ships
         resourceFilterVars = {
           "project.version" = finalAttrs.version;
           distributionId = "apache-maven";
@@ -432,7 +436,7 @@ stdenvNoCC.mkDerivation (
           distributionName = "Apache Maven";
           # plugin-versions.properties' ${version.*} placeholders are filtered
           # upstream by maven-parent's <properties> (inherited, not in this
-          # repo); values are what the 3.10.2 distribution ships
+          # repo); values are what the 3.10.3 distribution ships
           "version.maven-clean-plugin" = "3.5.0";
           "version.maven-site-plugin" = "3.22.0";
           "version.maven-resources-plugin" = "3.5.0";

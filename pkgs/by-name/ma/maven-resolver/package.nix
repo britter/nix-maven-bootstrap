@@ -20,13 +20,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "maven-resolver";
-  version = "2.0.26";
+  version = "2.0.27";
 
   src = fetchFromGitHub {
     owner = "apache";
     repo = "maven-resolver";
     tag = "maven-resolver-${finalAttrs.version}";
-    hash = "sha256-FJfuad1+Cm/zDfa8ys7Jv7cO6/HEeb4+rtrjjOjaBnA=";
+    hash = "sha256-069GkY1mXEP+l4d3QDccRGhc/cpbUeXDyx7uz7VD9S8=";
   };
 
   dontUnpack = true;
@@ -162,9 +162,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       inherit (finalAttrs) version;
       inherit (finalAttrs) src;
       sourceRoot = "${finalAttrs.src.name}/maven-resolver-transport-apache";
-      # httpclient compiles against jcl-over-slf4j standing in for its pom's
-      # commons-logging (excluded from it here, as in the pom) — the jar rides
-      # httpclient's propagating runtime closure
+      # the pom excludes commons-logging from httpclient; with no exclusion
+      # channel it stays on the compile classpath via httpclient's closure
+      # (which is also how it reaches the distribution's lib/)
       compileDependencies = [
         finalAttrs.passthru.modules.maven-resolver-api
         finalAttrs.passthru.modules.maven-resolver-spi

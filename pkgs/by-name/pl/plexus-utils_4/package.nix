@@ -1,6 +1,6 @@
-# plexus-utils 4.x, kept alongside 3.6.4 the way slf4j 1.x/2.x are: Modello
-# 2.10.0 pins 4.1.0 (its root pom), while the maven 3.10.2 graph builds
-# against 3.6.4 — the xml classes this version's deprecated factories import
+# plexus-utils 4.x, kept alongside 3.7.0 the way slf4j 1.x/2.x are: Modello
+# 2.10.0 pins 4.1.0 (its root pom), while the maven 3.10.3 graph builds
+# against 3.7.0 — the xml classes this version's deprecated factories import
 # moved out of plexus-utils into plexus-xml.
 {
   lib,

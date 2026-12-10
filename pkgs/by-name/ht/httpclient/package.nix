@@ -5,8 +5,8 @@
   maven-pom-hook,
   filter-resources-hook,
   commons-codec,
+  commons-logging,
   httpcore,
-  jcl-over-slf4j,
 }:
 # The build downloads the public suffix list at build time
 # (download-maven-plugin, generate-sources) into mozilla/. The dist's jar
@@ -62,13 +62,9 @@ buildJavaPackage (finalAttrs: {
     cp ${public-suffix-list}/public_suffix_list.dat \
       build/classes/mozilla/public-suffix-list.txt
   '';
-  # the pom's commons-logging compile dep never ships in the dist; the
-  # source-built jcl-over-slf4j stands in — the same API, and the jar lib/
-  # actually provides at runtime (resolver's transport-apache excludes
-  # commons-logging from this artifact for the same reason)
   compileDependencies = [
     commons-codec
+    commons-logging
     httpcore
-    jcl-over-slf4j
   ];
 })

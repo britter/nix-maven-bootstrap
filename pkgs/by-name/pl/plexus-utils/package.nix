@@ -6,13 +6,13 @@
 }:
 buildJavaPackage (finalAttrs: {
   pname = "plexus-utils";
-  version = "3.6.4";
+  version = "3.7.0";
 
   src = fetchFromGitHub {
     owner = "codehaus-plexus";
     repo = "plexus-utils";
     tag = "plexus-utils-${finalAttrs.version}";
-    hash = "sha256-LXIVIH+yvFy2srcdKaOX9Lk0A5RxkUdkyT2UdDpihac=";
+    hash = "sha256-4xRREimZCDDh7dWvfjdAKgTXvpEbAsr+nf+ySDgfCWw=";
   };
 
   nativeBuildInputs = [ maven-pom-hook ];

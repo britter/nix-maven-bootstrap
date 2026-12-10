@@ -6,13 +6,13 @@
 }:
 buildJavaPackage (finalAttrs: {
   pname = "plexus-classworlds";
-  version = "2.12.1";
+  version = "2.12.2";
 
   src = fetchFromGitHub {
     owner = "codehaus-plexus";
     repo = "plexus-classworlds";
     tag = "plexus-classworlds-${finalAttrs.version}";
-    hash = "sha256-HRZydCK/ru/DEJTNFAWpso0eJGOrRJw1WMaGX/Pb3lE=";
+    hash = "sha256-4pjH0llphSIlgcHQtjFsh2oNmkpgbrNJ50VOw/4yZWE=";
   };
 
   nativeBuildInputs = [ maven-pom-hook ];

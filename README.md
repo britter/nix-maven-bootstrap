@@ -226,7 +226,7 @@ plexus-classworlds) is built from source.
 
 The distribution builds Maven from Maven's own POM build descriptions:
 running `mvn -DskipTests package` on Apache Maven's source tree (tag
-`maven-3.10.2`) with the distribution's `mvn` compiles the full reactor and
+`maven-3.10.3`) with the distribution's `mvn` compiles the full reactor and
 assembles a Maven distribution from it; plugins and dependencies are fetched
 from Maven Central (see [Usage](#usage) for the exact steps). The result
 matches the upstream binary release where compared: the launcher banner
@@ -242,20 +242,21 @@ only manual wiring (the builder and the slf4j module-jar aliases).
 
 Built from source:
 
-- `plexus-utils` (two versions: 3.6.4, and 4.1.0 as `plexus-utils_4`
+- `plexus-utils` (two versions: 3.7.0, and 4.1.0 as `plexus-utils_4`
   compiling Modello's source build),
   `plexus-classworlds`, `plexus-interpolation`,
   `plexus-cipher`, `plexus-sec-dispatcher`
 - `javax-inject`, `asm`, `slf4j` (two versions: 1.7.36 and 2.0.20; the 2.0.20
   build also produces slf4j-simple, merged into maven-slf4j-provider's jar,
-  and jcl-over-slf4j for maven-resolver-transport-apache; the 1.7.36 build
-  also produces slf4j-nop, the Modello CLI's runtime binding)
+  and jcl-over-slf4j, which wagon-http's pom pins at runtime scope while the
+  distribution excludes it from lib/ in favor of commons-logging; the
+  1.7.36 build also produces slf4j-nop, the Modello CLI's runtime binding)
 - the API-only tier: `servlet-api`, `osgi-core`,
   `javax-annotation-api`, `jakarta-annotation-api`, `javax-el-api`,
   `javax-interceptor-api`, `cdi-api`, `failureaccess`,
   `error-prone-annotations`, `jspecify`, `aopalliance`
 - the plain single-module tier: `commons-cli`,
-  `commons-codec`, `gson`, `guava`, `guice`, `httpclient`, `httpcore`,
+  `commons-codec`, `commons-logging`, `gson`, `guava`, `guice`, `httpclient`, `httpcore`,
   `plexus-component-annotations`
   (2.2.0, the pin of the source-built sisu whose runtime carries it into the
   Modello CLI's classpath),
@@ -289,8 +290,9 @@ A handful of jars are still fetched as binary artifacts via
 `fetchMavenArtifact`: pins that never ship in the distribution, namely
 sisu's test dependencies, logback-classic and
 logback's optional compile pins, the annotation-only compile pins (guava's
-j2objc-annotations, guice's jsr305), and the metadata generator's build
-pins (jdom2, qdox).
+j2objc-annotations, guice's jsr305), the metadata generator's build
+pins (jdom2, qdox), and commons-logging's adapter compile pins
+(log4j-1.2-api, log4j-api, jakarta.servlet-api, avalon-framework, logkit).
 
 ## Repository layout
 
@@ -328,7 +330,7 @@ accepted to keep the bootstrap moving:
   from source. The tooling's own classpath is not binary-free: the metadata
   generator runs against fetched jdom2 and qdox jars. The distribution's
   inventory is exactly the 51 jars of archive.apache.org's
-  apache-maven-3.10.2 tarball. Binary pins that never ship there stay fetched
+  apache-maven-3.10.3 tarball. Binary pins that never ship there stay fetched
   (the list is under [Current status](#current-status)); the goal is a
   distribution with no binary jars, not a flake with none.
 - Upstream build-tooling resources are absent. The distribution's jars carry
